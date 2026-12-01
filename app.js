@@ -38,8 +38,8 @@ function render(){
 }
 function show(){
  const m=/^#p=([a-z0-9]+)$/.exec(location.hash),d=m&&data.find(x=>lid(x)==m[1]);
- if(!d){$("detail").hidden=true;$("listview").hidden=false;document.title="أطباء مصر";return}
- document.title=d["الاسم"]+" - أطباء مصر";
+ if(!d){$("detail").hidden=true;$("listview").hidden=false;document.title="ميعادك | دليل أطباء مصر";return}
+ document.title=d["الاسم"]+" - ميعادك";
  const note=d["ملاحظات"]&&!/تجريبي/.test(d["ملاحظات"])?d["ملاحظات"]:"";
  $("detail").innerHTML=`<a class="back" href="#" id="back">› رجوع للقائمة</a><div class="card"><h1>${esc(d["الاسم"])}</h1>
   <span class="tag">${esc(d["النوع"])}</span>${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""}
@@ -51,7 +51,7 @@ function show(){
  $("back").addEventListener("click",e=>{e.preventDefault();if(history.length>1&&window.__inapp){history.back()}else{location.hash=""}});
  $("share").addEventListener("click",async()=>{
   const u=location.origin+location.pathname+"#p="+lid(d);ev("share",{name:d["الاسم"],type:d["النوع"]});
-  try{if(navigator.share){await navigator.share({title:d["الاسم"],text:d["الاسم"]+" - أطباء مصر",url:u});return}}catch(e){if(e&&e.name=="AbortError")return}
+  try{if(navigator.share){await navigator.share({title:d["الاسم"],text:d["الاسم"]+" - ميعادك",url:u});return}}catch(e){if(e&&e.name=="AbortError")return}
   try{await navigator.clipboard.writeText(u);$("shmsg").textContent="تم نسخ الرابط"}catch(e){$("shmsg").textContent=u}
  });
 }
