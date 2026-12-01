@@ -22,10 +22,12 @@ function render(){
  $("count").textContent=res.length+" نتيجة";
  $("list").innerHTML=res.map(d=>{
   const ph=(d["التليفون"]||"").replace(/\s/g,""),wa=intl(d["واتساب"]);
+  const ml=(d["رابط الموقع"]||"").trim();const mq=[d["الاسم"],d["العنوان"],d["المنطقة"]].filter(Boolean).join(" ");
+  const mp=/^https?:\/\//i.test(ml)?ml:(mq?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mq):"");
   return `<div class="card"><h2>${esc(d["الاسم"])}</h2>
   <span class="tag">${esc(d["النوع"])}</span>${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""}
   <div class="addr">${esc(d["المنطقة"])}${d["العنوان"]?" - "+esc(d["العنوان"]):""}</div>
-  <div class="btns">${ph?`<a class="call" href="tel:${encodeURIComponent(ph)}">اتصال</a>`:""}${wa?`<a class="wa" href="https://wa.me/${wa}">واتساب</a>`:""}</div>
+  <div class="btns">${ph?`<a class="call" href="tel:${encodeURIComponent(ph)}">اتصال</a>`:""}${wa?`<a class="wa" href="https://wa.me/${wa}">واتساب</a>`:""}${mp?`<a class="map" target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:""}</div>
   ${d["تاريخ التأكيد"]?`<div class="upd">آخر تأكيد: ${esc(d["تاريخ التأكيد"])}</div>`:""}</div>`}).join("")||'<p class="muted">مفيش نتائج.</p>';
 }
 async function init(){
