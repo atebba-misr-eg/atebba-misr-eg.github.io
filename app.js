@@ -11,7 +11,8 @@ const norm=s=>(s||"").replace(/[\u064B-\u065F]/g,"").replace(/[أإآ]/g,"ا").r
 function intl(p){p=(p||"").replace(/\D/g,"");if(p.startsWith("0020"))p=p.slice(2);if(p.startsWith("20"))return p;if(p.startsWith("0"))return "2"+p;return p?"20"+p:""}
 let data=[];
 const $=id=>document.getElementById(id);
-function fill(sel,key){const v=[...new Set(data.map(d=>d[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));
+const TYPES=["دكتور","مستشفى","مركز أشعة","معمل تحاليل","مركز طبي","صيدلية"];
+function fill(sel,key,base){const ex=[...new Set(data.map(d=>d[key]).filter(Boolean))].filter(x=>!(base||[]).includes(x)).sort((a,b)=>a.localeCompare(b,"ar"));const v=[...(base||[]),...ex];
  v.forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;$(sel).appendChild(o)})}
 function esc(s){return (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function render(){
@@ -32,7 +33,7 @@ async function init(){
  try{const r=await fetch(url);data=parseCSV(await r.text())}catch(e){$("list").textContent="تعذر تحميل البيانات";return}
  // ينشر بس اللي موافقته "نعم" واسمه موجود
  data=data.filter(d=>d["الاسم"]&&d["موافقة النشر"]=="نعم");
- fill("type","النوع");fill("spec","التخصص");fill("area","المنطقة");
+ fill("type","النوع",TYPES);fill("spec","التخصص");fill("area","المنطقة");
  ["q","type","spec","area"].forEach(i=>$(i).addEventListener("input",render));render();
 }
 init();
