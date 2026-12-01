@@ -22,13 +22,13 @@ function render(){
   (!q||norm([d["الاسم"],d["التخصص"],d["المنطقة"],d["العنوان"],d["النوع"]].join(" ")).includes(q)));
  $("count").textContent=res.length+" نتيجة";
  $("list").innerHTML=res.map(d=>{
-  const ph=(d["التليفون"]||"").replace(/\s/g,""),wa=intl(d["واتساب"]);
+  const phs=(d["التليفون"]||"").split("/").map(x=>x.replace(/\s/g,"")).filter(Boolean),wa=intl(d["واتساب"]);
   const ml=(d["رابط الموقع"]||"").trim();const mq=[d["الاسم"],d["العنوان"],d["المنطقة"]].filter(Boolean).join(" ");
   const mp=/^https?:\/\//i.test(ml)?ml:(mq?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mq):"");
   return `<div class="card"><h2>${esc(d["الاسم"])}</h2>
   <span class="tag">${esc(d["النوع"])}</span>${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""}
   <div class="addr">${esc(d["المنطقة"])}${d["العنوان"]?" - "+esc(d["العنوان"]):""}</div>
-  <div class="btns">${ph?`<a class="call" data-ev="call" data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}" href="tel:${encodeURIComponent(ph)}">اتصال</a>`:""}${wa?`<a class="wa" data-ev="whatsapp" data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}" href="https://wa.me/${wa}">واتساب</a>`:""}${mp?`<a class="map" data-ev="map" data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}" target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:""}</div>
+  <div class="btns">${phs.map((p,i)=>`<a class="call" data-ev="call" data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}" href="tel:${encodeURIComponent(p)}">اتصال${phs.length>1?" "+(i+1):""}</a>`).join("")}${wa?`<a class="wa" data-ev="whatsapp" data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}" href="https://wa.me/${wa}">واتساب</a>`:""}${mp?`<a class="map" data-ev="map" data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}" target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:""}</div>
   ${d["تاريخ التأكيد"]?`<div class="upd">آخر تأكيد: ${esc(d["تاريخ التأكيد"])}</div>`:""}</div>`}).join("")||'<p class="muted">مفيش نتائج.</p>';
 }
 async function init(){
