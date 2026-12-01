@@ -15,6 +15,7 @@ const TYPES=["دكتور","مستشفى","مركز أشعة","معمل تحال�
 function fill(sel,key,base){const ex=[...new Set(data.map(d=>d[key]).filter(Boolean))].filter(x=>!(base||[]).includes(x)).sort((a,b)=>a.localeCompare(b,"ar"));const v=[...(base||[]),...ex];
  v.forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;$(sel).appendChild(o)})}
 function esc(s){return (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function ev(n,d){try{if(window.umami)umami.track(n,d||{})}catch(e){}}
 function render(){
  const q=norm($("q").value),t=$("type").value,s=$("spec").value,a=$("area").value;
  const res=data.filter(d=>(!t||d["النوع"]==t)&&(!s||d["التخصص"]==s)&&(!a||d["المنطقة"]==a)&&
@@ -27,7 +28,7 @@ function render(){
   return `<div class="card"><h2>${esc(d["الاسم"])}</h2>
   <span class="tag">${esc(d["النوع"])}</span>${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""}
   <div class="addr">${esc(d["المنطقة"])}${d["العنوان"]?" - "+esc(d["العنوان"]):""}</div>
-  <div class="btns">${ph?`<a class="call" href="tel:${encodeURIComponent(ph)}">اتصال</a>`:""}${wa?`<a class="wa" href="https://wa.me/${wa}">واتساب</a>`:""}${mp?`<a class="map" target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:""}</div>
+  <div class="btns">${ph?`<a class="call" data-ev="call" data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}" href="tel:${encodeURIComponent(ph)}">اتصال</a>`:""}${wa?`<a class="wa" data-ev="whatsapp" data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}" href="https://wa.me/${wa}">واتساب</a>`:""}${mp?`<a class="map" data-ev="map" data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}" target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:""}</div>
   ${d["تاريخ التأكيد"]?`<div class="upd">آخر تأكيد: ${esc(d["تاريخ التأكيد"])}</div>`:""}</div>`}).join("")||'<p class="muted">مفيش نتائج.</p>';
 }
 async function init(){
@@ -37,5 +38,8 @@ async function init(){
  data=data.filter(d=>d["الاسم"]&&d["موافقة النشر"]=="نعم");
  fill("type","النوع",TYPES);fill("spec","التخصص");fill("area","المنطقة");
  ["q","type","spec","area"].forEach(i=>$(i).addEventListener("input",render));render();
+ $("list").addEventListener("click",e=>{const a=e.target.closest("a[data-ev]");if(!a)return;ev(a.getAttribute("data-ev"),{name:a.getAttribute("data-name")||"",type:a.getAttribute("data-type")||""})});
+ ["type","spec","area"].forEach(i=>$(i).addEventListener("change",()=>ev("filter",{field:i,value:$(i).value||"all"})));
+ $("q").addEventListener("change",()=>{if($("q").value.trim())ev("search",{})});
 }
 init();
