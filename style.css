@@ -13,6 +13,6 @@ input,select{width:100%;padding:12px;font-size:16px;border:1px solid #c5d3d1;bor
 .addr{margin:8px 0;color:#41524f;font-size:15px}
 .btns{display:flex;gap:8px}
 .btns a{flex:1;text-align:center;padding:11px;border-radius:10px;text-decoration:none;color:#fff;font-weight:bold}
-.call{background:#0f766e}.wa{background:#1fa855}
+.call{background:#0f766e}.wa{background:#1fa855}.map{background:#2563eb}
 .upd{font-size:12px;color:#7a8a88;margin-top:8px}
 footer{text-align:center;color:#6b7b79;font-size:13px;padding:20px}
