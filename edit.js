@@ -34,3 +34,40 @@ function scan(){var d=document.getElementById("detail");if(d&&!d.hidden)build(d)
 new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
 scan();
 })();
+(function(){
+var KEY="487be004-0905-426c-b214-da8012acb66a";
+var st=document.createElement("style");
+st.textContent=".addbtn{width:100%;margin:0 0 10px;padding:13px;border:1px dashed #0f766e;background:#f2faf8;color:#0f766e;border-radius:10px;font-size:16px;font-weight:bold;font-family:inherit}"+
+".af{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}.af label{display:block;font-size:14px;color:#41524f;margin:10px 0 4px}.af textarea{width:100%;min-height:70px;padding:12px;font-size:16px;border:1px solid #c5d3d1;border-radius:10px;font-family:inherit}.af .send{width:100%;margin-top:12px;padding:13px;border:0;background:#0f766e;color:#fff;border-radius:10px;font-size:16px;font-weight:bold;font-family:inherit}.af .send[disabled]{opacity:.6}.af .msg{margin-top:10px;font-size:15px}.af .ok{color:#0f766e;font-weight:bold}.af .err{color:#b42318}.af .hp{display:none}";
+document.head.appendChild(st);
+function init(){
+ var lv=document.getElementById("listview");if(!lv||document.getElementById("addbtn"))return;
+ var b=document.createElement("button");b.type="button";b.id="addbtn";b.className="addbtn";b.textContent="أنت دكتور؟ سجّل نفسك في ميعادك";
+ var f=document.createElement("form");f.className="af";f.hidden=true;
+ f.innerHTML='<div class="muted">املا بياناتك وهنراجعها ونضيفك في الدليل بعد التأكد.</div>'+
+ '<label>الاسم</label><input name="name" required maxlength="100">'+
+ '<label>النوع</label><select name="kind"><option>دكتور</option><option>صيدلية</option><option>معمل تحاليل</option><option>مركز أشعة</option><option>مستشفى</option><option>أخرى</option></select>'+
+ '<label>التخصص</label><input name="spec" required maxlength="100" placeholder="مثال: باطنة، أسنان، قلب">'+
+ '<label>المنطقة والمدينة</label><input name="area" required maxlength="100">'+
+ '<label>العنوان بالتفصيل</label><input name="address" required maxlength="200">'+
+ '<label>رقم التليفون</label><input name="phone" type="tel" inputmode="tel" required maxlength="40" autocomplete="tel">'+
+ '<label>رقم واتساب (اختياري)</label><input name="wa" type="tel" inputmode="tel" maxlength="40">'+
+ '<label>مواعيد العمل أو أي معلومات تانية (اختياري)</label><textarea name="notes" maxlength="1000"></textarea>'+
+ '<input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off">'+
+ '<button class="send" type="submit">إرسال</button><div class="msg"></div>';
+ b.addEventListener("click",function(){f.hidden=!f.hidden;if(!f.hidden)f.scrollIntoView({behavior:"smooth",block:"nearest"})});
+ f.addEventListener("submit",function(e){e.preventDefault();
+  var m=f.querySelector(".msg"),s=f.querySelector(".send"),d=new FormData(f);
+  var body={access_key:KEY,subject:"طلب تسجيل جديد - "+d.get("name"),from_name:"ميعادك",type:"طلب تسجيل جديد",
+   name:d.get("name"),kind:d.get("kind"),specialty:d.get("spec"),area:d.get("area"),address:d.get("address"),phone:d.get("phone"),whatsapp:d.get("wa"),notes:d.get("notes"),page:location.href,botcheck:f.botcheck.checked?"1":""};
+  s.disabled=true;m.className="msg";m.textContent="جاري الإرسال...";
+  fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)})
+  .then(function(r){return r.json()}).then(function(j){
+   if(j&&j.success){m.className="msg ok";m.textContent="وصلنا طلبك، هنراجع البيانات ونضيفك في الدليل قريب.";f.reset();s.disabled=false;try{if(window.umami)umami.track("add-request")}catch(x){}}
+   else{throw 1}})
+  .catch(function(){m.className="msg err";m.textContent="حصلت مشكلة في الإرسال، جرّب تاني.";s.disabled=false});
+ });
+ lv.insertBefore(f,lv.firstChild);lv.insertBefore(b,lv.firstChild);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
