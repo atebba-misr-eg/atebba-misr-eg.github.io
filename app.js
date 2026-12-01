@@ -32,7 +32,7 @@ function render(){
 }
 async function init(){
  const url=window.SHEET_CSV_URL||"data.csv";
- try{const r=await fetch(url);data=parseCSV(await r.text())}catch(e){$("list").textContent="تعذر تحميل البيانات";return}
+ try{const u=window.SHEET_CSV_URL?url:url+"?t="+Date.now();const r=await fetch(u,{cache:"no-store"});data=parseCSV(await r.text())}catch(e){$("list").textContent="تعذر تحميل البيانات";return}
  // ينشر بس اللي موافقته "نعم" واسمه موجود
  data=data.filter(d=>d["الاسم"]&&d["موافقة النشر"]=="نعم");
  fill("type","النوع",TYPES);fill("spec","التخصص");fill("area","المنطقة");
