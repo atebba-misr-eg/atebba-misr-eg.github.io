@@ -25,3 +25,4 @@ footer{text-align:center;color:#6b7b79;font-size:13px;padding:20px}
 dl{margin:12px 0}dt{font-size:13px;color:#7a8a88;margin-top:10px}dd{margin:2px 0 0;font-size:16px}
 .btns.big{flex-wrap:wrap;margin-top:14px}.btns.big a{min-width:40%}
 .share{width:100%;margin-top:10px;padding:12px;border:1px solid #0f766e;background:#fff;color:#0f766e;border-radius:10px;font-size:16px;font-weight:bold;font-family:inherit}
+header p.desc{font-size:17px;font-weight:700;opacity:1;margin-bottom:4px}
