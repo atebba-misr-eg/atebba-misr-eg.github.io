@@ -29,12 +29,29 @@ function btns(d){
  const da=`data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}"`;
  return phs.map((p,i)=>`<a class="call" data-ev="call" ${da} href="tel:${encodeURIComponent(p)}">اتصال${phs.length>1?" "+(i+1):""}</a>`).join("")+(wa?`<a class="wa" data-ev="whatsapp" ${da} href="https://wa.me/${wa}">واتساب</a>`:"")+(mp?`<a class="map" data-ev="map" ${da} target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:"");
 }
+let cat="";
+const CATRX=[["مخ وأعصاب","🧠",/مخ|أعصاب|اعصاب/],["عظام","🦴",/عظام|علاج طبيعي/],["أطفال","👶",/أطفال|اطفال/],["نساء وتوليد","🤰",/نساء|توليد/],["قلب","❤️",/قلب/],["صدر","🫁",/صدر/],["باطنة","🩺",/باطنة/],["جراحة عامة","✂️",/جراحة/],["جلدية","🧴",/جلد/],["تغذية","🥗",/تغذية/],["أسنان","🦷",/أسنان|اسنان/]];
+const CATICON={"معامل التحاليل":"🧪","مراكز الأشعة":"📷","الصيدليات":"💊","المستشفيات والمراكز الطبية":"🏥"};
+CATRX.forEach(c=>CATICON[c[0]]=c[1]);
+function catOf(d){const t=d["النوع"],sp=d["التخصص"]||"";
+ if(t=="معمل تحاليل")return "معامل التحاليل";if(t=="مركز أشعة")return "مراكز الأشعة";if(t=="صيدلية")return "الصيدليات";if(t=="مستشفى"||t=="مركز طبي")return "المستشفيات والمراكز الطبية";
+ const m=CATRX.find(c=>c[2].test(sp));return m?m[0]:(sp||"تخصصات أخرى")}
+function paintCats(){const m=new Map();data.forEach(d=>{const c=catOf(d);if(!m.has(c))m.set(c,new Set());m.get(c).add(d["الاسم"])});
+ const order=[...CATRX.map(c=>c[0]),"معامل التحاليل","مراكز الأشعة","المستشفيات والمراكز الطبية","الصيدليات"];
+ const keys=[...m.keys()].sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||m.get(b).size-m.get(a).size});
+ $("cats").innerHTML=keys.map(k=>'<button type="button" class="cat" data-cat="'+esc(k)+'"><span class="ci">'+(CATICON[k]||"🩺")+'</span><span class="cn">'+esc(k)+'</span><span class="cc">'+m.get(k).size+'</span></button>').join("")}
 function rowOK(d){const q=norm($("q").value),t=$("type").value,sp=$("spec").value,a=$("area").value,g=$("gov").value;
- return (!t||d["النوع"]==t)&&(!sp||d["التخصص"]==sp)&&(!g||govOf(d)==g)&&(!a||d["المنطقة"]==a)&&
+ return (!cat||catOf(d)==cat)&&(!t||d["النوع"]==t)&&(!sp||d["التخصص"]==sp)&&(!g||govOf(d)==g)&&(!a||d["المنطقة"]==a)&&
   (!q||norm([d["الاسم"],d["التخصص"],govOf(d),d["المنطقة"],d["العنوان"],d["النوع"]].join(" ")).includes(q))}
 function groupBy(rows){const m=new Map();rows.forEach(d=>{const k=d["الاسم"];if(!m.has(k))m.set(k,[]);m.get(k).push(d)});return [...m.values()]}
 function render(){
  const res=groupBy(data.filter(rowOK));
+ if(!$("cats")){const r0=document.querySelector(".row");r0.insertAdjacentHTML("beforebegin",'<div id="cats" class="cats"></div><div id="catbar" class="catbar" hidden><button type="button" id="catback">‹ كل الأقسام</button><b id="cattitle"></b></div>');
+  $("cats").addEventListener("click",e=>{const b=e.target.closest(".cat");if(!b)return;cat=b.getAttribute("data-cat");ev("category",{name:cat});window.scrollTo(0,0);render()});
+  $("catback").addEventListener("click",()=>{cat="";$("q").value="";$("gov").value="";$("type").value="";$("spec").value="";$("area").value="";$("area").hidden=true;render()});paintCats()}
+ const home=!cat&&!$("q").value.trim();
+ $("cats").hidden=!home;document.querySelector(".row").hidden=home;$("count").hidden=home;$("list").hidden=home;
+ $("catbar").hidden=!cat;if(cat)$("cattitle").textContent=(CATICON[cat]||"🩺")+" "+cat;
  $("count").textContent=res.length+" نتيجة";
  $("list").innerHTML=res.map(rs=>{const d=rs[0],tot=data.filter(x=>x["الاسم"]==d["الاسم"]).length,others=rs.slice(1).map(x=>x["المنطقة"]).filter(Boolean);
   return `<div class="card" data-id="${lid(d)}"><h2>${esc(d["الاسم"])}</h2>
