@@ -34,6 +34,7 @@ const CATRX=[["مخ وأعصاب","🧠",/مخ|أعصاب|اعصاب/],["عظا�
 const CATICON={"معامل التحاليل":"🧪","مراكز الأشعة":"📷","الصيدليات":"💊","المستشفيات والمراكز الطبية":"🏥"};
 CATRX.forEach(c=>CATICON[c[0]]=c[1]);
 function catOf(d){const t=d["النوع"],sp=d["التخصص"]||"";
+ if(/قلب/.test(sp))return "قلب";
  if(t=="معمل تحاليل")return "معامل التحاليل";if(t=="مركز أشعة")return "مراكز الأشعة";if(t=="صيدلية")return "الصيدليات";if(t=="مستشفى"||t=="مركز طبي")return "المستشفيات والمراكز الطبية";
  const m=CATRX.find(c=>c[2].test(sp));return m?m[0]:(sp||"تخصصات أخرى")}
 function paintCats(){const m=new Map();data.forEach(d=>{const c=catOf(d);if(!m.has(c))m.set(c,new Set());m.get(c).add(d["الاسم"])});
