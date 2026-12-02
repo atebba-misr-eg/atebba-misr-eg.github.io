@@ -29,27 +29,34 @@ function btns(d){
  const da=`data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}"`;
  return phs.map((p,i)=>`<a class="call" data-ev="call" ${da} href="tel:${encodeURIComponent(p)}">اتصال${phs.length>1?" "+(i+1):""}</a>`).join("")+(wa?`<a class="wa" data-ev="whatsapp" ${da} href="https://wa.me/${wa}">واتساب</a>`:"")+(mp?`<a class="map" data-ev="map" ${da} target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:"");
 }
+function rowOK(d){const q=norm($("q").value),t=$("type").value,sp=$("spec").value,a=$("area").value,g=$("gov").value;
+ return (!t||d["النوع"]==t)&&(!sp||d["التخصص"]==sp)&&(!g||govOf(d)==g)&&(!a||d["المنطقة"]==a)&&
+  (!q||norm([d["الاسم"],d["التخصص"],govOf(d),d["المنطقة"],d["العنوان"],d["النوع"]].join(" ")).includes(q))}
+function groupBy(rows){const m=new Map();rows.forEach(d=>{const k=d["الاسم"];if(!m.has(k))m.set(k,[]);m.get(k).push(d)});return [...m.values()]}
 function render(){
- const q=norm($("q").value),t=$("type").value,s=$("spec").value,a=$("area").value,g=$("gov").value;
- const res=data.filter(d=>(!t||d["النوع"]==t)&&(!s||d["التخصص"]==s)&&(!g||govOf(d)==g)&&(!a||d["المنطقة"]==a)&&
-  (!q||norm([d["الاسم"],d["التخصص"],govOf(d),d["المنطقة"],d["العنوان"],d["النوع"]].join(" ")).includes(q)));
+ const res=groupBy(data.filter(rowOK));
  $("count").textContent=res.length+" نتيجة";
- $("list").innerHTML=res.map(d=>`<div class="card" data-id="${lid(d)}"><h2>${esc(d["الاسم"])}</h2>
-  <span class="tag">${esc(d["النوع"])}</span>${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""}
+ $("list").innerHTML=res.map(rs=>{const d=rs[0],tot=data.filter(x=>x["الاسم"]==d["الاسم"]).length,others=rs.slice(1).map(x=>x["المنطقة"]).filter(Boolean);
+  return `<div class="card" data-id="${lid(d)}"><h2>${esc(d["الاسم"])}</h2>
+  <span class="tag">${esc(d["النوع"])}</span>${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""}${tot>1?`<span class="tag">${tot} فروع</span>`:""}
   <div class="addr">${esc(d["المنطقة"])}${d["العنوان"]?" - "+esc(d["العنوان"]):""}</div>
+  ${others.length?`<div class="muted">وكمان في: ${esc(others.join("، "))}</div>`:""}
   <div class="btns">${btns(d)}</div>
-  <a class="more" href="#p=${lid(d)}">التفاصيل ‹</a>
-  ${d["تاريخ التأكيد"]?`<div class="upd">آخر تأكيد: ${esc(d["تاريخ التأكيد"])}</div>`:""}</div>`).join("")||'<p class="muted">مفيش نتائج.</p>';
+  <a class="more" href="#p=${lid(d)}">${tot>1?"كل الفروع":"التفاصيل"} ‹</a>
+  ${d["تاريخ التأكيد"]?`<div class="upd">آخر تأكيد: ${esc(d["تاريخ التأكيد"])}</div>`:""}</div>`}).join("")||'<p class="muted">مفيش نتائج.</p>';
 }
 function show(){
- const m=/^#p=([a-z0-9]+)$/.exec(location.hash),d=m&&data.find(x=>lid(x)==m[1]);
- if(!d){$("detail").hidden=true;$("listview").hidden=false;document.title="ميعادك | دليل أطباء مصر";return}
+ const m=/^#p=([a-z0-9]+)$/.exec(location.hash),g0=m&&data.find(x=>lid(x)==m[1]);
+ if(!g0){$("detail").hidden=true;$("listview").hidden=false;document.title="ميعادك | دليل أطباء مصر";return}
+ const rows=data.filter(x=>x["الاسم"]==g0["الاسم"]).sort((a,b)=>Number(rowOK(b))-Number(rowOK(a))),d=rows[0];
  document.title=d["الاسم"]+" - ميعادك";
- const note=d["ملاحظات"]&&!/تجريبي/.test(d["ملاحظات"])?d["ملاحظات"]:"";
+ const noteOf=b=>b["ملاحظات"]&&!/تجريبي/.test(b["ملاحظات"])?b["ملاحظات"]:"";
+ const dl=b=>`<dl>${govOf(b)?`<dt>المحافظة</dt><dd>${esc(govOf(b))}</dd>`:""}${b["المنطقة"]?`<dt>المدينة أو المركز</dt><dd>${esc(b["المنطقة"])}</dd>`:""}${b["العنوان"]?`<dt>العنوان</dt><dd>${esc(b["العنوان"])}</dd>`:""}${noteOf(b)?`<dt>ملاحظات</dt><dd>${esc(noteOf(b))}</dd>`:""}${b["تاريخ التأكيد"]?`<dt>آخر تأكيد</dt><dd>${esc(b["تاريخ التأكيد"])}</dd>`:""}</dl>`;
+ const body=rows.length==1?dl(d)+`<div class="btns big">${btns(d)}</div>`:
+  rows.map((b,i)=>`<div class="branch"><h3>${esc(b["المنطقة"]||("فرع "+(i+1)))}</h3>${dl(b)}<div class="btns big">${btns(b)}</div></div>`).join("");
  $("detail").innerHTML=`<a class="back" href="#" id="back">› رجوع للقائمة</a><div class="card"><h1>${esc(d["الاسم"])}</h1>
-  <span class="tag">${esc(d["النوع"])}</span>${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""}
-  <dl>${govOf(d)?`<dt>المحافظة</dt><dd>${esc(govOf(d))}</dd>`:""}${d["المنطقة"]?`<dt>المدينة أو المركز</dt><dd>${esc(d["المنطقة"])}</dd>`:""}${d["العنوان"]?`<dt>العنوان</dt><dd>${esc(d["العنوان"])}</dd>`:""}${note?`<dt>ملاحظات</dt><dd>${esc(note)}</dd>`:""}${d["تاريخ التأكيد"]?`<dt>آخر تأكيد</dt><dd>${esc(d["تاريخ التأكيد"])}</dd>`:""}</dl>
-  <div class="btns big">${btns(d)}</div>
+  <span class="tag">${esc(d["النوع"])}</span>${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""}${rows.length>1?`<span class="tag">${rows.length} فروع</span>`:""}
+  ${body}
   <button type="button" class="share" id="share">مشاركة</button><div id="shmsg" class="muted"></div></div>`;
  $("listview").hidden=true;$("detail").hidden=false;window.scrollTo(0,0);
  ev("view-listing",{name:d["الاسم"],type:d["النوع"]});
