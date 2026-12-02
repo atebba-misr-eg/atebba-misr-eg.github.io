@@ -91,6 +91,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 
 (function(){
-function wf(){var a=document.getElementById("wafoot");if(a)a.href=waLink("السلام عليكم، عندي استفسار بخصوص ميعادك")}
+function wf(){var a=document.getElementById("wafoot");if(a)a.href=waLink("السلام عليكم، عندي استفسار بخصوص ميعادك");var r=document.getElementById("ratefoot");if(r)r.href=waLink("تقييمي لموقع ميعادك:\n⭐ التقييم من 1 إلى 5: \nرأيي في الموقع: ")}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wf);else wf();
 })();
