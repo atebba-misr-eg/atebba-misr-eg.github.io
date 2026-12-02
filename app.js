@@ -21,7 +21,7 @@ function fill(sel,key,base){const ex=[...new Set(data.map(d=>d[key]).filter(Bool
  v.forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;$(sel).appendChild(o)})}
 function esc(s){return (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function ev(n,d){try{if(window.umami)umami.track(n,d||{})}catch(e){}}
-function lid(d){let h=5381,n=d["الاسم"]||"";for(let i=0;i<n.length;i++)h=((h*33)^n.charCodeAt(i))>>>0;return h.toString(36)}
+function lid(d){let h=5381,n=gk(d);for(let i=0;i<n.length;i++)h=((h*33)^n.charCodeAt(i))>>>0;return h.toString(36)}
 function btns(d){
  const phs=(d["التليفون"]||"").split("/").map(x=>x.replace(/\s/g,"")).filter(Boolean),wa=intl(d["واتساب"]);
  const ml=(d["رابط الموقع"]||"").trim();const mq=[d["الاسم"],d["العنوان"],d["المنطقة"]].filter(Boolean).join(" ");
@@ -40,10 +40,11 @@ function paintCats(){const m=new Map();data.forEach(d=>{const c=catOf(d);if(!m.h
  const order=[...CATRX.map(c=>c[0]),"معامل التحاليل","مراكز الأشعة","المستشفيات والمراكز الطبية","الصيدليات"];
  const keys=[...m.keys()].sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||m.get(b).size-m.get(a).size});
  $("cats").innerHTML=keys.map(k=>'<button type="button" class="cat" data-cat="'+esc(k)+'"><span class="ci">'+(CATICON[k]||"🩺")+'</span><span class="cn">'+esc(k)+'</span><span class="cc">'+m.get(k).size+'</span></button>').join("")}
+function gk(d){return (d["الاسم"]||"")+"|"+catOf(d)}
 function rowOK(d){const q=norm($("q").value),t=$("type").value,sp=$("spec").value,a=$("area").value,g=$("gov").value;
  return (!cat||catOf(d)==cat)&&(!t||d["النوع"]==t)&&(!sp||d["التخصص"]==sp)&&(!g||govOf(d)==g)&&(!a||d["المنطقة"]==a)&&
   (!q||norm([d["الاسم"],d["التخصص"],govOf(d),d["المنطقة"],d["العنوان"],d["النوع"]].join(" ")).includes(q))}
-function groupBy(rows){const m=new Map();rows.forEach(d=>{const k=d["الاسم"];if(!m.has(k))m.set(k,[]);m.get(k).push(d)});return [...m.values()]}
+function groupBy(rows){const m=new Map();rows.forEach(d=>{const k=gk(d);if(!m.has(k))m.set(k,[]);m.get(k).push(d)});return [...m.values()]}
 function render(){
  const res=groupBy(data.filter(rowOK));
  if(!$("cats")){const r0=document.querySelector(".row");r0.insertAdjacentHTML("beforebegin",'<div id="cats" class="cats"></div><div id="catbar" class="catbar" hidden><button type="button" id="catback">‹ كل الأقسام</button><b id="cattitle"></b></div>');
@@ -57,7 +58,7 @@ function render(){
   $("feat").hidden=!home;
   $("feat").innerHTML=fr.length?'<h3 class="feath">⭐ مميز</h3>'+fr.map(rs=>{const d=rs[0];return '<div class="card featc"><h2>'+esc(d["الاسم"])+'</h2><span class="tag">'+esc(d["النوع"])+'</span>'+(d["التخصص"]?'<span class="tag">'+esc(d["التخصص"])+'</span>':"")+'<div class="addr">'+esc(d["المنطقة"])+'</div><div class="btns">'+btns(d)+'</div><a class="more" href="#p='+lid(d)+'">التفاصيل ‹</a></div>'}).join(""):'<h3 class="feath">⭐ مميز</h3><div class="card featc featph"><h2>مكانك هنا</h2><div class="addr">اظهر هنا في أول الصفحة</div><div class="btns"><a class="wa" href="https://wa.me/201147515077?text='+encodeURIComponent("السلام عليكم، عايز أعرف تفاصيل باقة الظهور المميز في ميعادك")+'" target="_blank" rel="noopener">اسأل على واتساب</a></div></div>'}
  $("count").textContent=res.length+" نتيجة";
- $("list").innerHTML=res.map(rs=>{const d=rs[0],tot=data.filter(x=>x["الاسم"]==d["الاسم"]).length,others=rs.slice(1).map(x=>x["المنطقة"]).filter(Boolean);
+ $("list").innerHTML=res.map(rs=>{const d=rs[0],tot=data.filter(x=>gk(x)==gk(d)).length,others=rs.slice(1).map(x=>x["المنطقة"]).filter(Boolean);
   return `<div class="card" data-id="${lid(d)}"><h2>${esc(d["الاسم"])}</h2>
   <span class="tag">${esc(d["النوع"])}</span>${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""}${tot>1?`<span class="tag">${tot} فروع</span>`:""}
   <div class="addr">${esc(d["المنطقة"])}${d["العنوان"]?" - "+esc(d["العنوان"]):""}</div>
@@ -69,7 +70,7 @@ function render(){
 function show(){
  const m=/^#p=([a-z0-9]+)$/.exec(location.hash),g0=m&&data.find(x=>lid(x)==m[1]);
  if(!g0){$("detail").hidden=true;$("listview").hidden=false;document.title="ميعادك | دليل أطباء مصر";return}
- const rows=data.filter(x=>x["الاسم"]==g0["الاسم"]).sort((a,b)=>Number(rowOK(b))-Number(rowOK(a))),d=rows[0];
+ const rows=data.filter(x=>gk(x)==gk(g0)).sort((a,b)=>Number(rowOK(b))-Number(rowOK(a))),d=rows[0];
  document.title=d["الاسم"]+" - ميعادك";
  const noteOf=b=>b["ملاحظات"]&&!/تجريبي/.test(b["ملاحظات"])?b["ملاحظات"]:"";
  const dl=b=>`<dl>${govOf(b)?`<dt>المحافظة</dt><dd>${esc(govOf(b))}</dd>`:""}${b["المنطقة"]?`<dt>المدينة أو المركز</dt><dd>${esc(b["المنطقة"])}</dd>`:""}${b["العنوان"]?`<dt>العنوان</dt><dd>${esc(b["العنوان"])}</dd>`:""}${noteOf(b)?`<dt>ملاحظات</dt><dd>${esc(noteOf(b))}</dd>`:""}${b["تاريخ التأكيد"]?`<dt>آخر تأكيد</dt><dd>${esc(b["تاريخ التأكيد"])}</dd>`:""}</dl>`;
