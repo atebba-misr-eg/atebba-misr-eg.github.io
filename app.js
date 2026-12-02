@@ -52,6 +52,10 @@ function render(){
  const home=!cat&&!$("q").value.trim();
  $("cats").hidden=!home;document.querySelector(".row").hidden=home;$("count").hidden=home;$("list").hidden=home;
  $("catbar").hidden=!cat;if(cat)$("cattitle").textContent=(CATICON[cat]||"🩺")+" "+cat;
+ if(!$("feat"))$("cats").insertAdjacentHTML("beforebegin",'<div id="feat" hidden></div>');
+ {const fr=(window.FEATURED_ON===true&&home)?groupBy(data.filter(d=>d["مميز"]=="نعم")):[];
+  $("feat").hidden=!fr.length;
+  $("feat").innerHTML=fr.length?'<h3 class="feath">⭐ مميز</h3>'+fr.map(rs=>{const d=rs[0];return '<div class="card featc"><h2>'+esc(d["الاسم"])+'</h2><span class="tag">'+esc(d["النوع"])+'</span>'+(d["التخصص"]?'<span class="tag">'+esc(d["التخصص"])+'</span>':"")+'<div class="addr">'+esc(d["المنطقة"])+'</div><div class="btns">'+btns(d)+'</div><a class="more" href="#p='+lid(d)+'">التفاصيل ‹</a></div>'}).join(""):""}
  $("count").textContent=res.length+" نتيجة";
  $("list").innerHTML=res.map(rs=>{const d=rs[0],tot=data.filter(x=>x["الاسم"]==d["الاسم"]).length,others=rs.slice(1).map(x=>x["المنطقة"]).filter(Boolean);
   return `<div class="card" data-id="${lid(d)}"><h2>${esc(d["الاسم"])}</h2>
