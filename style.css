@@ -100,7 +100,7 @@ body{background:var(--bg);font-size:16px}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-header{position:relative;text-align:center;color:#fff;padding:16px 18px 64px;border-radius:0 0 34px 34px;background:radial-gradient(circle at 12% 18%,#ffffff22 0,transparent 42%),radial-gradient(circle at 92% 95%,#f59e0b55 0,transparent 38%),linear-gradient(160deg,#08524c 0%,#0f766e 58%,#14917f 100%);box-shadow:0 10px 30px #0f766e30}
+header{position:relative;text-align:center;color:#fff;padding:16px 18px 64px;border-radius:0 0 34px 34px;background:radial-gradient(circle at 12% 18%,#ffffff22 0,transparent 42%),radial-gradient(circle at 92% 95%,#f59e0b30 0,transparent 36%),linear-gradient(160deg,#08524c 0%,#0f766e 58%,#14917f 100%);box-shadow:0 10px 30px #0f766e30}
 header .brand{display:flex;align-items:center;justify-content:center;gap:9px;font-size:22px;font-weight:800;height:46px}
 header .logo{width:32px;height:32px;border-radius:10px;background:#fff;display:grid;place-items:center;box-shadow:0 4px 10px #0003}
 header .logo::before{content:"✚";color:#0f766e;font-size:17px;line-height:1}
@@ -184,3 +184,5 @@ footer span{color:#8fb5b0!important}
 #nav .nfoot a[data-k=rt]{background:#fff2d6}
 #nav .nfoot a[data-k=cw]{flex:1;background:linear-gradient(135deg,#2bc16f,#1fa855);color:#fff;font-size:15px}
 #nav .nfoot a:active{transform:scale(.95)}
+/*v2fix*/
+#listview #q{position:relative;z-index:3}
