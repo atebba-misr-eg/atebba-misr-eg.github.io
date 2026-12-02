@@ -1,3 +1,11 @@
+window.govCity=function(f){var g=f.querySelector('[name="gov"]'),c=f.querySelector('[name="city"]'),o=f.querySelector('[name="cityo"]');
+ GOVS.forEach(function(x){var op=document.createElement("option");op.value=x;op.textContent=x;g.appendChild(op)});
+ function upd(){c.innerHTML="";o.hidden=true;o.required=false;if(!g.value){c.disabled=true;c.innerHTML='<option value="">اختار المحافظة الأول</option>';return}
+  c.disabled=false;var h=document.createElement("option");h.value="";h.textContent="اختار المدينة أو المركز";c.appendChild(h);
+  govCities(g.value).forEach(function(x){var op=document.createElement("option");op.value=x;op.textContent=x;c.appendChild(op)});
+  var ot=document.createElement("option");ot.value="__other";ot.textContent="أخرى (اكتبها)";c.appendChild(ot)}
+ g.addEventListener("change",upd);
+ c.addEventListener("change",function(){var on=c.value=="__other";o.hidden=!on;o.required=on})};
 window.WA_NUM="201147515077";
 window.waLink=function(t){return "https://wa.me/"+window.WA_NUM+"?text="+encodeURIComponent(t)};
 window.waOpen=function(t){var u=window.waLink(t);var w=null;try{w=window.open(u,"_blank")}catch(x){}if(!w)location.href=u};
@@ -64,7 +72,8 @@ function init(){
  '<label>الاسم</label><input name="name" required maxlength="100">'+
  '<label>النوع</label><select name="kind"><option>دكتور</option><option>صيدلية</option><option>معمل تحاليل</option><option>مركز أشعة</option><option>مستشفى</option><option>أخرى</option></select>'+
  '<label>التخصص</label><input name="spec" required maxlength="100" placeholder="مثال: باطنة، أسنان، قلب">'+
- '<label>المنطقة والمدينة</label><input name="area" required maxlength="100">'+
+ '<label>المحافظة</label><select name="gov" required><option value="">اختار المحافظة</option></select>'+
+ '<label>المدينة أو المركز</label><select name="city" required disabled><option value="">اختار المحافظة الأول</option></select><input name="cityo" hidden maxlength="100" placeholder="اكتب اسم المدينة أو المركز" style="margin-top:8px">'+
  '<label>العنوان بالتفصيل</label><input name="address" required maxlength="200">'+
  '<label>الموقع على الخريطة (اختياري)</label><div class="locrow"><input name="loc" maxlength="300" placeholder="رابط جوجل ماب أو الإحداثيات"><button type="button" class="locbtn">📍 موقعي الحالي</button></div><div class="locmsg" style="font-size:13px;margin-top:6px"></div>'+
  '<label>رقم التليفون</label><input name="phone" type="tel" inputmode="tel" required maxlength="40" autocomplete="tel">'+
@@ -74,10 +83,10 @@ function init(){
  '<button class="send" type="submit">إرسال</button><div class="msg"></div>';
  b.addEventListener("click",function(){f.hidden=!f.hidden;if(!f.hidden)f.scrollIntoView({behavior:"smooth",block:"nearest"})});
  var lb=f.querySelector(".locbtn"),li=f.querySelector('input[name="loc"]');
- wireLoc(f);;
+ wireLoc(f);govCity(f);
  f.addEventListener("submit",function(e){e.preventDefault();
   var m=f.querySelector(".msg"),s=f.querySelector(".send"),d=new FormData(f);
-  var lines=["طلب تسجيل جديد في ميعادك","الاسم: "+d.get("name"),"النوع: "+d.get("kind"),"التخصص: "+d.get("spec"),"المنطقة: "+d.get("area"),"العنوان: "+d.get("address"),"التليفون: "+d.get("phone")];
+  var lines=["طلب تسجيل جديد في ميعادك","الاسم: "+d.get("name"),"النوع: "+d.get("kind"),"التخصص: "+d.get("spec"),"المحافظة: "+d.get("gov"),"المدينة أو المركز: "+(d.get("city")=="__other"?d.get("cityo"):d.get("city")),"العنوان: "+d.get("address"),"التليفون: "+d.get("phone")];
   if(d.get("wa"))lines.push("واتساب: "+d.get("wa"));
   if(d.get("loc"))lines.push("الموقع: "+d.get("loc"));
   if(d.get("notes"))lines.push("مواعيد/معلومات: "+d.get("notes"));
