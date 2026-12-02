@@ -28,3 +28,4 @@ dl{margin:12px 0}dt{font-size:13px;color:#7a8a88;margin-top:10px}dd{margin:2px 0
 header p.desc{font-size:17px;font-weight:700;opacity:1;margin-bottom:4px}
 
 select[hidden]{display:none}
+.branch{border-top:1px solid #e3ecea;margin-top:14px;padding-top:12px}.branch h3{margin:0 0 6px;font-size:17px;color:#0f766e}
