@@ -4,7 +4,7 @@ var st=document.createElement("style");
 st.textContent=".editbtn{width:100%;margin-top:10px;padding:12px;border:1px dashed #0f766e;background:#f2faf8;color:#0f766e;border-radius:10px;font-size:16px;font-weight:bold;font-family:inherit}"+
 ".ef{margin-top:12px;padding-top:12px;border-top:1px solid #e3ecea}.ef label{display:block;font-size:14px;color:#41524f;margin:10px 0 4px}.ef textarea{width:100%;min-height:96px;padding:12px;font-size:16px;border:1px solid #c5d3d1;border-radius:10px;font-family:inherit;box-sizing:border-box}.ef .send{width:100%;margin-top:12px;padding:13px;border:0;background:#0f766e;color:#fff;border-radius:10px;font-size:16px;font-weight:bold;font-family:inherit}.ef .send[disabled]{opacity:.6}.ef .msg{margin-top:10px;font-size:15px}.ef .ok{color:#0f766e;font-weight:bold}.ef .err{color:#b42318}.ef .hp{display:none}";
 document.head.appendChild(st);
-function wireLoc(f){var lb=f.querySelector(".locbtn"),li=f.querySelector('input[name="loc"]');
+window.wireLoc=function(f){var lb=f.querySelector(".locbtn"),li=f.querySelector('input[name="loc"]');
  var lm=f.querySelector(".locmsg");
  function say(x,g){lm.textContent=x;lm.style.color=g?"#0f766e":"#b91c1c"}
  lb.addEventListener("click",function(){
