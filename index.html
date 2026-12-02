@@ -22,9 +22,19 @@
 #page .pbtn{display:block;text-align:center;margin:16px 0 4px;padding:14px;border-radius:14px;background:linear-gradient(180deg,#25b866,#1fa855);color:#fff;font-weight:800;text-decoration:none;font-size:16px;box-shadow:0 2px 8px #00000018}
 #page .pbtn.alt{background:#fff;color:#0f766e;border:2px solid #0f766e;box-shadow:none}
 </style>
-</head>
+<style>
+header{position:relative}
+#mb{position:absolute;top:16px;right:16px;width:46px;height:46px;border:0;border-radius:14px;background:#ffffff2e;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mb span{display:block;width:24px;height:3px;border-radius:2px;background:#fff}
+#ov{position:fixed;inset:0;background:#0b1f1d80;z-index:55}
+#ov[hidden]{display:none}
+#nav{position:fixed;top:0;bottom:0;right:0;left:auto;width:78%;max-width:300px;margin:0;border-radius:22px 0 0 22px;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:24px 14px;gap:8px;transform:translateX(105%);transition:transform .25s ease;z-index:60;box-shadow:-8px 0 30px #0003;border:0}
+#nav.open{transform:none}
+#nav::before{content:"ميعادك";display:block;font-size:24px;font-weight:800;color:#0f766e;padding:6px 10px 14px;border-bottom:1px solid #dfeae8;margin-bottom:6px}
+#nav a{font-size:16px;padding:14px 16px;border-radius:14px;white-space:normal}
+</style></head>
 <body>
-<header><h1>ميعادك</h1><p class="desc">دليل أطباء مصر</p><p>الأطباء والصيدليات والمعامل ومراكز الأشعة</p></header>
+<header><button id="mb" type="button" aria-label="القائمة"><span></span><span></span><span></span></button><h1>ميعادك</h1><p class="desc">دليل أطباء مصر</p><p>الأطباء والصيدليات والمعامل ومراكز الأشعة</p></header>
 <nav id="nav"><a href="#" data-p="home">🏠 الرئيسية</a><a href="#/about" data-p="about">ℹ️ من نحن</a><a href="#/support" data-p="support">💬 الدعم</a><a href="#/contact" data-p="contact">📞 تواصل معنا</a><a href="#/register" data-p="register">📝 سجل نفسك</a><a href="#/privacy" data-p="privacy">🔒 الخصوصية</a></nav>
 <main>
 <div id="page" hidden></div>
@@ -70,5 +80,12 @@ setInterval(function(){var m=/^#\/([a-z]+)$/.exec(location.hash);if(m&&P[m[1]]){
 route();
 })();
 </script>
-</body>
+<script>
+(function(){var n=document.getElementById("nav"),o=document.createElement("div");o.id="ov";o.hidden=true;document.body.appendChild(o);
+function cl(){n.classList.remove("open");o.hidden=true}
+document.getElementById("mb").addEventListener("click",function(){n.classList.add("open");o.hidden=false});
+o.addEventListener("click",cl);document.addEventListener("keydown",function(e){if(e.key==="Escape")cl()});
+[].forEach.call(n.querySelectorAll("a"),function(a){a.addEventListener("click",function(e){cl();if(a.getAttribute("data-p")==="home"){e.preventDefault();if(location.hash)location.href=location.pathname;else location.reload()}})});
+})();
+</script></body>
 </html>
