@@ -1,5 +1,7 @@
+window.WA_NUM="201147515077";
+window.waLink=function(t){return "https://wa.me/"+window.WA_NUM+"?text="+encodeURIComponent(t)};
+window.waOpen=function(t){var u=window.waLink(t);var w=null;try{w=window.open(u,"_blank")}catch(x){}if(!w)location.href=u};
 (function(){
-var KEY="487be004-0905-426c-b214-da8012acb66a";
 var st=document.createElement("style");
 st.textContent=".editbtn{width:100%;margin-top:10px;padding:12px;border:1px dashed #0f766e;background:#f2faf8;color:#0f766e;border-radius:10px;font-size:16px;font-weight:bold;font-family:inherit}"+
 ".ef{margin-top:12px;padding-top:12px;border-top:1px solid #e3ecea}.ef label{display:block;font-size:14px;color:#41524f;margin:10px 0 4px}.ef textarea{width:100%;min-height:96px;padding:12px;font-size:16px;border:1px solid #c5d3d1;border-radius:10px;font-family:inherit;box-sizing:border-box}.ef .send{width:100%;margin-top:12px;padding:13px;border:0;background:#0f766e;color:#fff;border-radius:10px;font-size:16px;font-weight:bold;font-family:inherit}.ef .send[disabled]{opacity:.6}.ef .msg{margin-top:10px;font-size:15px}.ef .ok{color:#0f766e;font-weight:bold}.ef .err{color:#b42318}.ef .hp{display:none}";
@@ -36,14 +38,11 @@ function build(box){
  b.addEventListener("click",function(){f.hidden=!f.hidden;if(!f.hidden)f.scrollIntoView({behavior:"smooth",block:"nearest"})});
  f.addEventListener("submit",function(e){e.preventDefault();
   var m=f.querySelector(".msg"),s=f.querySelector(".send"),d=new FormData(f);
-  var body={access_key:KEY,subject:"طلب تعديل - "+name,from_name:"ميعادك",listing:name,
-   change:d.get("change"),sender:d.get("sender"),location:d.get("loc"),phone:d.get("phone"),page:location.href,botcheck:f.botcheck.checked?"1":""};
-  s.disabled=true;m.className="msg";m.textContent="جاري الإرسال...";
-  fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)})
-  .then(function(r){return r.json()}).then(function(j){
-   if(j&&j.success){m.className="msg ok";m.textContent="وصلنا طلبك، هنراجعه ونحدّث الصفحة قريب.";f.reset();try{if(window.umami)umami.track("edit-request",{name:name})}catch(x){}}
-   else{throw 1}})
-  .catch(function(){m.className="msg err";m.textContent="حصلت مشكلة في الإرسال، جرّب تاني.";s.disabled=false});
+  var lines=["طلب تعديل بيانات في ميعادك","الصفحة: "+name,"المطلوب تعديله: "+d.get("change"),"الاسم: "+d.get("sender"),"التليفون: "+d.get("phone")];
+  if(d.get("loc"))lines.push("الموقع: "+d.get("loc"));
+  if(f.botcheck.checked)return;
+  waOpen(lines.join("\n"));
+  m.className="msg ok";m.textContent="فتحنالك واتساب والرسالة جاهزة. اضغط إرسال هناك عشان الطلب يوصلنا.";try{if(window.umami)umami.track("edit-request",{name:name})}catch(x){}
  });
  var card=box.querySelector(".card")||box;card.appendChild(b);card.appendChild(f);
 }
@@ -52,7 +51,6 @@ new MutationObserver(scan).observe(document.documentElement,{childList:true,subt
 scan();
 })();
 (function(){
-var KEY="487be004-0905-426c-b214-da8012acb66a";
 var st=document.createElement("style");
 st.textContent=".addbtn{width:100%;margin:0 0 10px;padding:13px;border:1px dashed #0f766e;background:#f2faf8;color:#0f766e;border-radius:10px;font-size:16px;font-weight:bold;font-family:inherit}"+
 ".af{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}.af label{display:block;font-size:14px;color:#41524f;margin:10px 0 4px}.af textarea{width:100%;min-height:70px;padding:12px;font-size:16px;border:1px solid #c5d3d1;border-radius:10px;font-family:inherit}.af .send{width:100%;margin-top:12px;padding:13px;border:0;background:#0f766e;color:#fff;border-radius:10px;font-size:16px;font-weight:bold;font-family:inherit}.af .send[disabled]{opacity:.6}.af .msg{margin-top:10px;font-size:15px}.af .ok{color:#0f766e;font-weight:bold}.af .err{color:#b42318}.af .hp{display:none}"+
@@ -79,16 +77,20 @@ function init(){
  wireLoc(f);;
  f.addEventListener("submit",function(e){e.preventDefault();
   var m=f.querySelector(".msg"),s=f.querySelector(".send"),d=new FormData(f);
-  var body={access_key:KEY,subject:"طلب تسجيل جديد - "+d.get("name"),from_name:"ميعادك",type:"طلب تسجيل جديد",
-   name:d.get("name"),kind:d.get("kind"),specialty:d.get("spec"),area:d.get("area"),address:d.get("address"),location:d.get("loc"),phone:d.get("phone"),whatsapp:d.get("wa"),notes:d.get("notes"),page:location.href,botcheck:f.botcheck.checked?"1":""};
-  s.disabled=true;m.className="msg";m.textContent="جاري الإرسال...";
-  fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)})
-  .then(function(r){return r.json()}).then(function(j){
-   if(j&&j.success){m.className="msg ok";m.textContent="وصلنا طلبك، هنراجع البيانات ونضيفك في الدليل قريب.";f.reset();s.disabled=false;try{if(window.umami)umami.track("add-request")}catch(x){}}
-   else{throw 1}})
-  .catch(function(){m.className="msg err";m.textContent="حصلت مشكلة في الإرسال، جرّب تاني.";s.disabled=false});
+  var lines=["طلب تسجيل جديد في ميعادك","الاسم: "+d.get("name"),"النوع: "+d.get("kind"),"التخصص: "+d.get("spec"),"المنطقة: "+d.get("area"),"العنوان: "+d.get("address"),"التليفون: "+d.get("phone")];
+  if(d.get("wa"))lines.push("واتساب: "+d.get("wa"));
+  if(d.get("loc"))lines.push("الموقع: "+d.get("loc"));
+  if(d.get("notes"))lines.push("مواعيد/معلومات: "+d.get("notes"));
+  if(f.botcheck.checked)return;
+  waOpen(lines.join("\n"));
+  m.className="msg ok";m.textContent="فتحنالك واتساب والرسالة جاهزة. اضغط إرسال هناك عشان الطلب يوصلنا.";try{if(window.umami)umami.track("add-request")}catch(x){}
  });
  lv.insertBefore(f,lv.firstChild);lv.insertBefore(b,lv.firstChild);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+(function(){
+function wf(){var a=document.getElementById("wafoot");if(a)a.href=waLink("السلام عليكم، عندي استفسار بخصوص ميعادك")}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wf);else wf();
 })();
