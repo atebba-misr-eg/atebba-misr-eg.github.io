@@ -53,10 +53,16 @@ function gdist(rs){let m=1e9;if(!userPos)return m;rs.forEach(d=>{const c=coords(
 function dtag(rs){const k=gdist(rs);return k<1e9?`<div class="muted">📍 يبعد حوالي ${k<1?"أقل من 1":k<10?k.toFixed(1):Math.round(k)} كم (تقريبًا)</div>`:""}
 function shurl(d){return location.origin+location.pathname+"#p="+lid(d)}
 function shbtn(d){const t=d["الاسم"]+(d["التخصص"]?" - "+d["التخصص"]:"")+(d["المنطقة"]?" - "+d["المنطقة"]:"")+"\nميعادك: "+shurl(d);return `<a class="shbtn" data-ev="share" data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t)}">↗ شارك على واتساب</a>`}
-function nearTap(){const b=$("near");if(userPos){userPos=null;b.textContent="📍 رتّب الأقرب ليا";render();return}
- if(!navigator.geolocation){b.textContent="المتصفح مش بيدعم تحديد الموقع";return}
+function nearMsg(h){let m=$("nearmsg");if(!m){$("near").insertAdjacentHTML("afterend",'<div id="nearmsg" class="nearmsg" hidden></div>');m=$("nearmsg")}m.innerHTML=h||"";m.hidden=!h}
+function nearErr(e){const b=$("near");b.textContent="📍 جرب تاني";const inapp=/FBAN|FBAV|Instagram|WhatsApp|Line|Messenger/i.test(navigator.userAgent);
+ const code=e&&e.code;
+ if(code===1)nearMsg("<b>الموقع مقفول للموقع ده.</b><br>على الآيفون: الإعدادات ‹ الخصوصية والأمان ‹ خدمات الموقع (تأكد إنها شغالة) ‹ مواقع Safari (Safari Websites) ‹ اختار «أثناء استخدام التطبيق». وبعدين ارجع هنا واضغط تاني."+(inapp?"<br>وانت فاتح الموقع من جوه تطبيق، الأفضل تفتحه من Safari.":""));
+ else if(code===3)nearMsg("<b>تحديد الموقع أخد وقت.</b><br>اتأكد إن الإنترنت وخدمات الموقع شغالين وجرب تاني.");
+ else nearMsg("<b>مقدرناش نلاقي موقعك دلوقتي.</b><br>اتأكد إن خدمات الموقع شغالة وإنك مش في مكان مقفول، وجرب تاني.")}
+function nearTap(){const b=$("near");nearMsg("");if(userPos){userPos=null;b.textContent="📍 رتّب الأقرب ليا";render();return}
+ if(!navigator.geolocation){nearMsg("المتصفح ده مش بيدعم تحديد الموقع. جرب تفتح الموقع من Safari.");b.textContent="📍 جرب تاني";return}
  b.textContent="جاري تحديد موقعك...";
- navigator.geolocation.getCurrentPosition(p=>{userPos=[p.coords.latitude,p.coords.longitude];ev("near",{});render();b.textContent="✅ مرتب بالأقرب (اضغط للإلغاء)"},()=>{b.textContent="مقدرناش نحدد موقعك. اسمح بالموقع وجرب تاني"},{timeout:10000,maximumAge:60000})}
+ navigator.geolocation.getCurrentPosition(p=>{userPos=[p.coords.latitude,p.coords.longitude];ev("near",{});render();b.textContent="✅ مرتب بالأقرب (اضغط للإلغاء)"},nearErr,{enableHighAccuracy:false,timeout:15000,maximumAge:300000})}
 function render(){
  const res=groupBy(data.filter(rowOK));if(userPos)res.sort((a,b)=>gdist(a)-gdist(b));
  if(!$("cats")){const r0=document.querySelector(".row");r0.insertAdjacentHTML("beforebegin",'<div id="cats" class="cats"></div><div id="catbar" class="catbar" hidden><button type="button" id="catback">‹ كل الأقسام</button><b id="cattitle"></b></div>');
