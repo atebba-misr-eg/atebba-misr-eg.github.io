@@ -8,10 +8,26 @@
 <meta http-equiv="Pragma" content="no-cache">
 <link rel="stylesheet" href="style.css?v=23">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="37e0c2f7-07ae-4382-b650-4fd3b61615a5"></script>
+<style>
+#nav{position:sticky;top:8px;z-index:20;margin:12px 12px 0;background:#fff;border:1px solid #dfeae8;border-radius:16px;display:flex;gap:6px;overflow-x:auto;padding:8px;box-shadow:0 4px 14px #0f2f2c14;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#nav::-webkit-scrollbar{display:none}
+#nav a{flex:0 0 auto;padding:9px 14px;border-radius:999px;font-weight:700;font-size:14px;color:#3d5350;text-decoration:none;background:#f2f6f5;white-space:nowrap}
+#nav a.on{background:#0f766e;color:#fff}
+#page .pc{background:#fff;border:1px solid #dfeae8;border-radius:18px;padding:20px 18px;box-shadow:0 2px 10px #0f2f2c0f;margin-top:4px}
+#page h2{margin:0 0 10px;font-size:22px;color:#0b5f58}
+#page h3{margin:18px 0 6px;font-size:16px;color:#16302d}
+#page p,#page li{line-height:1.9;color:#2f4744;font-size:15px}
+#page ul{padding:0 20px 0 0;margin:6px 0}
+#page .sig{margin-top:18px;color:#0f766e;font-weight:800}
+#page .pbtn{display:block;text-align:center;margin:16px 0 4px;padding:14px;border-radius:14px;background:linear-gradient(180deg,#25b866,#1fa855);color:#fff;font-weight:800;text-decoration:none;font-size:16px;box-shadow:0 2px 8px #00000018}
+#page .pbtn.alt{background:#fff;color:#0f766e;border:2px solid #0f766e;box-shadow:none}
+</style>
 </head>
 <body>
 <header><h1>ميعادك</h1><p class="desc">دليل أطباء مصر</p><p>الأطباء والصيدليات والمعامل ومراكز الأشعة</p></header>
+<nav id="nav"><a href="#" data-p="home">🏠 الرئيسية</a><a href="#/about" data-p="about">ℹ️ من نحن</a><a href="#/support" data-p="support">💬 الدعم</a><a href="#/contact" data-p="contact">📞 تواصل معنا</a><a href="#/register" data-p="register">📝 سجل نفسك</a><a href="#/privacy" data-p="privacy">🔒 الخصوصية</a></nav>
 <main>
+<div id="page" hidden></div>
 <div id="detail" hidden></div>
 <div id="listview">
   <input id="q" type="search" placeholder="ابحث بالاسم أو التخصص أو المنطقة">
@@ -29,5 +45,30 @@
 <script src="config.js?v=9"></script>
 <script src="app.js?v=22"></script>
 <script src="edit.js?v=8"></script>
+<script>
+(function(){
+var SIG='<p class="sig">دعم ميعادك</p>';
+function wa(t){return window.waLink?waLink(t):"#"}
+function btn(txt,msg,alt){return '<a class="pbtn'+(alt?' alt':'')+'" target="_blank" rel="noopener" href="'+wa(msg)+'">'+txt+'</a>'}
+var P={
+about:{t:"من نحن",h:function(){return '<h2>من نحن</h2><p>ميعادك دليل مجاني وبسيط لأطباء مصر. بنساعدك توصل لدكتور أو صيدلية أو معمل أو مركز أشعة قريب منك، وتلاقي رقم التليفون والعنوان ومواعيد الشغل في مكان واحد.</p><h3>إحنا بنعمل إيه</h3><ul><li>بنجمع بيانات الأطباء والمراكز من أصحابها ومن إعلاناتهم.</li><li>بنحاول نحدّث البيانات باستمرار.</li><li>التسجيل والاستخدام مجاني.</li></ul><h3>تنبيه</h3><p>ميعادك دليل للتواصل فقط. مش مستشفى ومش بنقدم استشارات طبية. وقبل ما تروح، كلّم المكان وتأكد من الموعد.</p>'+SIG}},
+support:{t:"الدعم",h:function(){return '<h2>الدعم</h2><p>لو عندك أي مشكلة أو سؤال، كلمنا على واتساب ونرد عليك في أقرب وقت.</p><h3>نقدر نساعدك في</h3><ul><li>الإبلاغ عن معلومة غلط (رقم، عنوان، مواعيد)</li><li>تعديل بياناتك لو انت دكتور أو صاحب مكان</li><li>حذف بياناتك من الموقع</li><li>أي اقتراح أو مشكلة في استخدام الموقع</li></ul>'+btn("💬 كلّم الدعم على واتساب","السلام عليكم، عندي طلب دعم بخصوص ميعادك:")+btn("⚠️ بلّغ عن معلومة غلط","السلام عليكم، عايز أبلّغ عن معلومة غلط في ميعادك:\nاسم الدكتور أو المكان:\nالمعلومة الغلط:\nالصح:",true)+SIG}},
+contact:{t:"تواصل معنا",h:function(){return '<h2>تواصل معنا</h2><p>تقدر تكلمنا في أي وقت من خلال واتساب، للاستفسار أو الاقتراح أو الإعلان على ميعادك.</p>'+btn("📞 تواصل معنا على واتساب","السلام عليكم، عايز أتواصل معاكم بخصوص ميعادك:")+btn("⭐ قيّم الموقع أو قول رأيك","تقييمي لموقع ميعادك:\n⭐ التقييم من 1 إلى 5: \nرأيي في الموقع: ",true)+'<p><a href="https://www.facebook.com/share/19rGqZN1kr/?mibextid=wwXIfr" target="_blank" rel="noopener" style="color:#0f766e;font-weight:bold">تابعنا على فيسبوك</a></p>'+SIG}},
+register:{t:"سجل نفسك",h:function(){return '<h2>سجل نفسك في ميعادك</h2><p>انت دكتور أو صيدلية أو معمل أو مركز أشعة؟ سجّل بياناتك مجانًا وخلّي الناس توصلك بسهولة.</p><h3>هنحتاج منك</h3><ul><li>الاسم</li><li>التخصص أو نوع المكان</li><li>المحافظة والمدينة</li><li>العنوان بالتفصيل</li><li>رقم التليفون ومواعيد الشغل</li></ul><p>ابعت البيانات على واتساب وهنضيفك بعد المراجعة.</p>'+btn("📝 سجّل بياناتك على واتساب","السلام عليكم، عايز أسجل بياناتي في ميعادك:\nالاسم:\nالتخصص أو نوع المكان:\nالمحافظة والمدينة:\nالعنوان:\nرقم التليفون:\nمواعيد الشغل:")+SIG}},
+privacy:{t:"سياسة الخصوصية",h:function(){return '<h2>سياسة الخصوصية</h2><h3>البيانات المعروضة</h3><p>البيانات اللي بتظهر في الموقع (الاسم والتخصص والعنوان والتليفون ومواعيد الشغل) بيانات مهنية، بنجمعها من أصحابها أو من إعلاناتهم المنشورة.</p><h3>بياناتك كزائر</h3><p>الموقع مش بيطلب منك حساب ولا بيانات شخصية. بنستخدم إحصائيات زيارات عامة من غير ما نعرف انت مين، عشان نحسّن الموقع.</p><h3>لو بعتلنا على واتساب</h3><p>أي بيانات بتبعتها لنا بنستخدمها بس في إضافة أو تعديل أو حذف الإعلان بتاعك.</p><h3>حذف بياناتك</h3><p>لو عايز بياناتك تتحذف أو تتعدل، كلمنا وهننفذ الطلب.</p>'+btn("🗑️ اطلب حذف أو تعديل بياناتك","السلام عليكم، عايز أطلب حذف أو تعديل بياناتي من ميعادك:\nالاسم:\nرقم التليفون المسجل:",true)+SIG}}
+};
+function route(){
+ var m=/^#\/([a-z]+)$/.exec(location.hash),k=m&&P[m[1]]?m[1]:"",pg=document.getElementById("page");if(!pg)return;
+ [].forEach.call(document.querySelectorAll("#nav a"),function(a){a.className=a.getAttribute("data-p")===(k||"home")?"on":""});
+ if(k){
+  if(pg.getAttribute("data-k")!==k){pg.innerHTML='<div class="pc">'+P[k].h()+'</div>';pg.setAttribute("data-k",k);window.scrollTo(0,0)}
+  document.getElementById("detail").hidden=true;document.getElementById("listview").hidden=true;pg.hidden=false;document.title=P[k].t+" - ميعادك";
+ }else{pg.hidden=true;pg.removeAttribute("data-k")}
+}
+window.addEventListener("hashchange",function(){setTimeout(route,0)});
+setInterval(function(){var m=/^#\/([a-z]+)$/.exec(location.hash);if(m&&P[m[1]]){var lv=document.getElementById("listview");if(!lv.hidden||document.getElementById("page").hidden)route()}else if(!document.getElementById("page").hidden)route()},400);
+route();
+})();
+</script>
 </body>
 </html>
