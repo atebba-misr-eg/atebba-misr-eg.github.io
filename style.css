@@ -91,3 +91,5 @@ footer{margin-top:18px;padding:24px 16px 34px;line-height:1.9;background:#fff;bo
 .nw span{font-size:13px;color:#5f7471}
 /*mapfix*/
 .btns a.map{background:#fff;color:#1d4ed8;border:1.5px solid #bcd0fb}
+/*nearmsg*/
+.nearmsg{margin-top:10px;padding:12px 14px;border-radius:14px;background:#fff7e6;border:1px solid #f2d08a;color:#6b4a0a;line-height:1.8;font-size:14px}
