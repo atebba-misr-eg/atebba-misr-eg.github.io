@@ -32,3 +32,49 @@ select[hidden]{display:none}
 .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.cat{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px 4px;background:#fff;border:1px solid #d9e6e4;border-radius:12px;font-family:inherit;color:#1b2b2a;min-height:96px}.cat .ci{font-size:30px;line-height:1}.cat .cn{font-size:13px;font-weight:bold;text-align:center}.cat .cc{position:absolute;top:6px;left:6px;background:#0f766e;color:#fff;border-radius:10px;font-size:11px;padding:1px 7px}
 .catbar{display:flex;align-items:center;gap:10px;margin-top:10px}.catbar button{padding:10px 14px;border:1px solid #0f766e;background:#fff;color:#0f766e;border-radius:10px;font-size:15px;font-weight:bold;font-family:inherit}.catbar b{font-size:18px}
 .feath{margin:14px 0 8px;font-size:17px;color:#b45309}.featc{border:2px solid #f59e0b}
+/*polish*/
+:root{--g:#0f766e;--g2:#0b5f58;--ink:#16302d;--mut:#5f7471;--bg:#f2f6f5;--line:#dfeae8}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,"SF Arabic","Segoe UI","Noto Sans Arabic",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(160deg,#0b5f58 0%,#0f766e 55%,#14917f 100%);padding:26px 16px 30px;border-radius:0 0 26px 26px;box-shadow:0 6px 18px #0f766e33}
+header h1{font-size:32px;letter-spacing:.5px;font-weight:800}
+header p.desc{font-size:17px;font-weight:700}
+header p{font-size:14px;opacity:.92}
+main{padding:16px 14px 8px}
+input,select{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px #0000000a;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 4px #0f766e22}
+#q{font-size:17px;margin-top:4px;box-shadow:0 4px 14px #0f766e14}
+.row{gap:10px;margin-top:10px}
+.muted{color:var(--mut)}
+.card{border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px #0f2f2c0f;transition:transform .12s,box-shadow .12s}
+.card[data-id]:active{transform:scale(.99)}
+.card h2{font-size:19px;font-weight:800;color:var(--ink);margin-bottom:6px}
+.tag{background:#e3f4f1;color:var(--g2);font-weight:600;padding:3px 11px;margin:0 0 4px 6px}
+.addr{color:#3d5350;line-height:1.7}
+.btns{gap:10px}
+.btns a{border-radius:12px;padding:12px 8px;font-weight:700;box-shadow:0 2px 6px #00000014}
+.btns a:active{transform:scale(.97)}
+.call{background:linear-gradient(180deg,#14867c,#0f766e)}
+.wa{background:linear-gradient(180deg,#25b866,#1fa855)}
+.map{background:#fff;color:#1d4ed8;border:1.5px solid #bcd0fb;box-shadow:none}
+.more{margin-top:12px;color:var(--g);font-weight:700}
+.upd{color:#8a9a97;margin-top:6px}
+.cats{gap:10px;margin-top:14px}
+.cat{background:#fff;border:1px solid var(--line);border-radius:18px;min-height:102px;box-shadow:0 2px 8px #0f2f2c0d;transition:transform .12s,box-shadow .12s,border-color .12s;-webkit-tap-highlight-color:transparent}
+.cat:active{transform:scale(.96);border-color:var(--g)}
+.cat .ci{font-size:32px}
+.cat .cn{font-size:13px;color:var(--ink);line-height:1.35;padding:0 4px}
+.cat .cc{background:var(--g);top:8px;left:8px;min-width:22px;text-align:center;font-weight:700}
+.catbar{margin-top:14px}
+.catbar button,.back{border-radius:12px}
+.catbar button{background:#fff;border:1.5px solid var(--g);padding:10px 16px}
+.catbar b{font-size:19px}
+.feath{margin:18px 0 10px;font-size:16px;color:#a15c07;font-weight:800}
+.featc{border:2px solid #f2b44c;background:linear-gradient(180deg,#fffaf0,#fff);box-shadow:0 6px 20px #f2b44c33;padding:10px}
+.featc img{border-radius:12px}
+.share{border-radius:12px;border-width:1.5px}
+.branch{background:#f7fbfa;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.branch h3{font-size:17px}
+dt{color:#7b8f8c}
+footer{margin-top:18px;padding:24px 16px 34px;line-height:1.9;background:#fff;border-top:1px solid var(--line);color:var(--mut)}
+@media(min-width:700px){.cats{grid-template-columns:repeat(4,1fr)}main{max-width:760px}.card:hover,.cat:hover{box-shadow:0 8px 22px #0f2f2c1c}.cat{cursor:pointer}}
