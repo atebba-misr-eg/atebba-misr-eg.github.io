@@ -4,7 +4,7 @@ header{background:#0f766e;color:#fff;padding:20px 16px;text-align:center}
 header h1{margin:0 0 4px;font-size:26px}header p{margin:0;opacity:.9;font-size:14px}
 main{max-width:720px;margin:0 auto;padding:12px}
 input,select{width:100%;padding:12px;font-size:16px;border:1px solid #c5d3d1;border-radius:10px;background:#fff;font-family:inherit}
-.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 @media(max-width:520px){.row{grid-template-columns:1fr}}
 .muted{color:#5b6e6c;font-size:14px}
 .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
@@ -26,3 +26,5 @@ dl{margin:12px 0}dt{font-size:13px;color:#7a8a88;margin-top:10px}dd{margin:2px 0
 .btns.big{flex-wrap:wrap;margin-top:14px}.btns.big a{min-width:40%}
 .share{width:100%;margin-top:10px;padding:12px;border:1px solid #0f766e;background:#fff;color:#0f766e;border-radius:10px;font-size:16px;font-weight:bold;font-family:inherit}
 header p.desc{font-size:17px;font-weight:700;opacity:1;margin-bottom:4px}
+
+select[hidden]{display:none}
