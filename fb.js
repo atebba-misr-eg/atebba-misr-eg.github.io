@@ -1,0 +1,39 @@
+(function(){
+var KEY="487be004-0905-426c-b214-da8012acb66a",URL="https://api.web3forms.com/submit";
+var css=document.createElement("style");css.textContent="#nav .nfoot{flex-wrap:wrap}#nav .nfoot a[data-k=sg]{flex:1 1 100%;height:46px;background:#e6f4f1;color:#0f766e;font-size:15px;order:-1;margin-bottom:2px}"+
+"#fbm{position:fixed;inset:0;background:rgba(10,30,28,.55);z-index:99999;display:none;align-items:flex-end;justify-content:center;direction:rtl}#fbm.on{display:flex}"+
+"#fbm .bx{background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:20px 18px 24px;font-family:inherit;box-shadow:0 -8px 30px rgba(0,0,0,.2)}"+
+"#fbm h3{margin:0 0 6px;font-size:19px;color:#0f766e}#fbm p{margin:0 0 12px;color:#445;font-size:14px}"+
+"#fbm .st{display:flex;gap:6px;justify-content:center;direction:ltr;margin:6px 0 12px}#fbm .st button{background:none;border:0;font-size:38px;line-height:1;color:#cfd8d6;padding:2px;cursor:pointer}#fbm .st button.on{color:#f5a623}"+
+"#fbm textarea,#fbm input[type=text]{width:100%;box-sizing:border-box;border:1.5px solid #cfe0dd;border-radius:12px;padding:11px;font:inherit;font-size:16px;margin-bottom:10px;direction:rtl}#fbm textarea{min-height:90px;resize:vertical}"+
+"#fbm .go{width:100%;border:0;border-radius:14px;background:#0f766e;color:#fff;font:inherit;font-weight:800;font-size:16px;padding:13px;cursor:pointer}#fbm .go[disabled]{opacity:.6}#fbm .cl{display:block;margin:10px auto 0;background:none;border:0;color:#667;font:inherit;font-size:14px;cursor:pointer}#fbm .er{color:#b3261e;font-size:13px;margin:0 0 8px;min-height:0}#fbm .ty{text-align:center;padding:14px 0}#fbm .ty b{display:block;font-size:20px;color:#0f766e;margin-bottom:6px}";
+document.head.appendChild(css);
+var m=document.createElement("div");m.id="fbm";document.body.appendChild(m);
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
+function close(){m.classList.remove("on");m.innerHTML=""}
+function thanks(t){m.innerHTML='<div class="bx"><div class="ty"><b>'+t+'</b>ربنا يكرمك.</div><button class="go" type="button" id="fbc">تمام</button></div>';document.getElementById("fbc").onclick=close}
+function send(data,btn,er,done){btn.disabled=true;er.textContent="";
+ var o={access_key:KEY,from_name:"ميعادك",botcheck:""};for(var k in data)o[k]=data[k];
+ var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},15000);
+ fetch(URL,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(o),signal:ctl?ctl.signal:undefined}).then(function(r){return r.json()}).then(function(j){clearTimeout(tm);if(j&&j.success)done();else throw 0}).catch(function(){clearTimeout(tm);btn.disabled=false;er.textContent="حصلت مشكلة في الإرسال. جرب تاني بعد شوية."})}
+function openRate(){
+ if(ls("miadak_rated")){m.innerHTML='<div class="bx"><div class="ty"><b>شكرا على تقييمك</b>إنت قيّمت الموقع قبل كده.</div><button class="go" type="button" id="fbc">تمام</button></div>';m.classList.add("on");document.getElementById("fbc").onclick=close;return}
+ var r=0;m.innerHTML='<div class="bx"><h3>قيّم ميعادك</h3><p>اختار من 1 لـ 5 نجوم.</p><div class="st">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-s="'+i+'" aria-label="'+i+'">★</button>'}).join("")+'</div><textarea id="fbt" maxlength="500" placeholder="تعليق (اختياري)"></textarea><div class="er" id="fbe"></div><button class="go" id="fbg" type="button">ابعت التقييم</button><button class="cl" type="button" id="fbc">إلغاء</button></div>';
+ m.classList.add("on");var bs=m.querySelectorAll(".st button");
+ bs.forEach(function(b){b.onclick=function(){r=+b.getAttribute("data-s");bs.forEach(function(x){x.classList.toggle("on",+x.getAttribute("data-s")<=r)})}});
+ document.getElementById("fbc").onclick=close;
+ document.getElementById("fbg").onclick=function(){var e=document.getElementById("fbe");if(!r){e.textContent="اختار عدد النجوم الأول.";return}
+  var c=document.getElementById("fbt").value.trim();
+  send({subject:"تقييم ميعادك: "+r+"/5",type:"تقييم",rating:r+"/5",message:c||"(من غير تعليق)"},this,e,function(){ls("miadak_rated",String(r));thanks("شكرا على تقييمك")})}}
+function openSug(){
+ m.innerHTML='<div class="bx"><h3>اقترح علينا</h3><p>اكتب اقتراحك ونقراه.</p><textarea id="fbt" maxlength="1000" placeholder="اقتراحك"></textarea><input type="text" id="fbn" maxlength="60" placeholder="اسمك (اختياري)"><div class="er" id="fbe"></div><button class="go" id="fbg" type="button">ابعت الاقتراح</button><button class="cl" type="button" id="fbc">إلغاء</button></div>';
+ m.classList.add("on");document.getElementById("fbc").onclick=close;
+ document.getElementById("fbg").onclick=function(){var e=document.getElementById("fbe"),t=document.getElementById("fbt").value.trim(),n=document.getElementById("fbn").value.trim();if(t.length<3){e.textContent="اكتب الاقتراح الأول.";return}
+  send({subject:"اقتراح جديد لميعادك",type:"اقتراح",name:n||"(من غير اسم)",message:t},this,e,function(){thanks("شكرا على اقتراحك")})}}
+m.addEventListener("click",function(e){if(e.target===m)close()});
+function drawer(){var ov=document.getElementById("ov");if(ov&&document.getElementById("nav").classList.contains("open"))ov.click()}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a,button");if(!a)return;var t=a.id,x=(a.textContent||"");
+ var rate=t==="nrt"||t==="ratefoot"||(a.classList.contains("pbtn")&&x.indexOf("قيّم")>-1);
+ var sug=t==="nsg"||t==="sugfoot"||(a.classList.contains("pbtn")&&x.indexOf("اقترح")>-1);
+ if(!rate&&!sug)return;e.preventDefault();e.stopPropagation();drawer();setTimeout(rate?openRate:openSug,0)},true);
+})();
