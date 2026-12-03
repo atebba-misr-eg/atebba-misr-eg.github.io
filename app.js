@@ -132,3 +132,12 @@ async function init(){
 }
 init();
 document.addEventListener("click",function(e){var l=e.target.closest&&e.target.closest("#nref");if(!l)return;e.preventDefault();e.stopPropagation();l.textContent="جاري التحديث...";(async function(){try{if(window.caches){var k=await caches.keys();await Promise.all(k.map(function(x){return caches.delete(x)}))}if(navigator.serviceWorker){var r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(function(x){return x.unregister()}))}}catch(x){}location.replace(location.pathname+"?r="+Date.now()+location.hash)})()},true);
+
+(function(){
+var st=document.createElement("style");
+st.textContent="#rfb{position:absolute;top:16px;left:68px;width:46px;height:46px;border:0;border-radius:14px;background:#ffffff2e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;font-family:inherit;font-size:10px;font-weight:700;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}#rfb i{font-style:normal;font-size:18px;line-height:1}#hb .rfb2{position:absolute;left:12px;top:5px;width:46px;height:38px;border:0;border-radius:12px;background:#ffffff2e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-family:inherit;font-size:10px;font-weight:700;line-height:1;cursor:pointer}#hb .rfb2 i{font-style:normal;font-size:15px;line-height:1}";
+document.head.appendChild(st);
+function mk(c,id){var b=document.createElement("button");b.type="button";b.className=c||"";if(id)b.id=id;b.setAttribute("aria-label","تحديث الصفحة");b.innerHTML="<i>🔄</i>تحديث";b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var n=document.getElementById("nref");if(n)n.click();else location.replace(location.pathname+"?r="+Date.now()+location.hash)});return b}
+var h=document.querySelector("header");if(h&&!document.getElementById("rfb"))h.appendChild(mk("","rfb"));
+setTimeout(function(){var hb=document.getElementById("hb");if(hb&&!hb.querySelector(".rfb2"))hb.appendChild(mk("rfb2"))},400);
+})();
