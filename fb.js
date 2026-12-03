@@ -46,3 +46,21 @@ function ap(){var n=document.getElementById("newest");if(n&&n.classList.contains
 ap();new MutationObserver(ap).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#newest .neww")){op=!op;ap()}});
 })();
+
+(function(){
+var st=document.createElement("style");st.textContent=".rpt{display:block;margin:10px 0 0 auto;background:none;border:0;color:#7a8b88;font:inherit;font-size:13px;padding:4px 0;cursor:pointer;text-decoration:underline}";
+document.head.appendChild(st);
+function add(){var cs=document.querySelectorAll("#list .card,#detail .card");for(var i=0;i<cs.length;i++){var c=cs[i];if(c.querySelector(".rpt"))continue;var b=document.createElement("button");b.type="button";b.className="rpt";b.textContent="🚩 بلّغ عن خطأ";c.appendChild(b)}}
+add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".rpt");if(!b)return;e.preventDefault();e.stopPropagation();
+ var c=b.closest(".card"),h=c&&c.querySelector("h2"),nm=h?h.textContent.trim():"";var m=document.getElementById("fbm");
+ m.innerHTML='<div class="bx"><h3>بلّغ عن خطأ</h3><p></p><textarea id="fbt" maxlength="800" placeholder="إيه الخطأ؟ (رقم غلط، عنوان قديم، مكان اتقفل...)"></textarea><div class="er" id="fbe"></div><button class="go" id="fbg" type="button">ابعت البلاغ</button><button class="cl" type="button" id="fbc">إلغاء</button></div>';
+ m.querySelector("p").textContent="عن: "+nm;m.classList.add("on");
+ document.getElementById("fbc").onclick=function(){m.classList.remove("on");m.innerHTML=""};
+ document.getElementById("fbg").onclick=function(){var t=document.getElementById("fbt").value.trim(),er=document.getElementById("fbe"),g=this;if(t.length<3){er.textContent="اكتب الخطأ الأول.";return}
+  var last=+(localStorage.getItem("miadak_rpt")||0);if(Date.now()-last<20000){er.textContent="استنى شوية قبل بلاغ تاني.";return}
+  g.disabled=true;er.textContent="";var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},15000);
+  fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:"487be004-0905-426c-b214-da8012acb66a",from_name:"ميعادك",botcheck:"",subject:"بلاغ خطأ في: "+nm,type:"بلاغ خطأ",listing:nm,page:location.href,message:t}),signal:ctl?ctl.signal:undefined}).then(function(r){return r.json()}).then(function(j){clearTimeout(tm);if(j&&j.success){try{localStorage.setItem("miadak_rpt",String(Date.now()))}catch(x){}
+   m.innerHTML='<div class="bx"><div class="ty"><b>شكرًا على بلاغك</b></div><button class="go" type="button" id="fbc2">تمام</button></div>';document.getElementById("fbc2").onclick=function(){m.classList.remove("on");m.innerHTML=""}}else throw 0}).catch(function(){clearTimeout(tm);g.disabled=false;er.textContent="حصلت مشكلة في الإرسال. جرب تاني بعد شوية."})}
+},true);
+})();
