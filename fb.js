@@ -41,8 +41,8 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
 (function(){
 var st=document.createElement("style");st.textContent="#newest .neww{cursor:pointer;display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #dfeae8;border-radius:14px;padding:10px 14px;margin:8px 0}#newest .neww::after{content:'\\25BE';font-size:16px;transition:transform .2s}#newest:not(.col) .neww::after{transform:rotate(180deg)}#newest.col .nw{display:none}";
 document.head.appendChild(st);
-var op=false,ne=document.getElementById("newest");if(!ne)return;
-function ap(){ne.classList.toggle("col",!op)}
-ap();new MutationObserver(ap).observe(ne,{childList:true});
-ne.addEventListener("click",function(e){if(e.target.closest(".neww")){op=!op;ap()}});
+var op=false;
+function ap(){var n=document.getElementById("newest");if(n&&n.classList.contains("col")===op)n.classList.toggle("col",!op)}
+ap();new MutationObserver(ap).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#newest .neww")){op=!op;ap()}});
 })();
