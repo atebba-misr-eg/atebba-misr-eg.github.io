@@ -31,16 +31,17 @@ function btns(d){
 }
 let cat="";
 const CATRX=[["مخ وأعصاب","🧠",/مخ|أعصاب|اعصاب/],["عظام","🦴",/عظام|علاج طبيعي/],["أطفال","👶",/أطفال|اطفال/],["نساء وتوليد","🤰",/نساء|توليد/],["قلب","❤️",/قلب/],["صدر","🫁",/صدر/],["باطنة","🩺",/باطنة/],["مسالك بولية","💧",/مسالك|بولية/],["عيون","👁️",/عيون|رمد/],["جراحة تجميل","💉",/جراحة التجميل|حروق|جراحة اليد/],["جراحة عامة","✂️",/جراحة/],["جلدية","🧴",/جلد/],["تغذية","🥗",/تغذية/],["أسنان","🦷",/أسنان|اسنان/]];
-const CATICON={"معامل التحاليل":"🧪","مراكز الأشعة":"📷","الصيدليات":"💊","المستشفيات والمراكز الطبية":"🛏️"};
+const EMPTYMSG={"المستشفيات":"لا يوجد مستشفيات حاليا","المراكز الطبية":"لا يوجد مركز طبي حاليا","مراكز الأشعة":"لا يوجد مركز أشعة حاليا","الصيدليات":"لا يوجد صيدليات حاليا","معامل التحاليل":"لا يوجد معامل حاليا"};const CATICON={"معامل التحاليل":"🧪","مراكز الأشعة":"📷","الصيدليات":"💊","المستشفيات":"🏥","المراكز الطبية":"🛏️"};
 CATRX.forEach(c=>CATICON[c[0]]=c[1]);
 function catOf(d){const t=d["النوع"],sp=d["التخصص"]||"";
  if(/قلب/.test(sp))return "قلب";
- if(t=="معمل تحاليل")return "معامل التحاليل";if(t=="مركز أشعة")return "مراكز الأشعة";if(t=="صيدلية")return "الصيدليات";if(t=="مستشفى"||t=="مركز طبي")return "المستشفيات والمراكز الطبية";
+ if(t=="معمل تحاليل")return "معامل التحاليل";if(t=="مركز أشعة")return "مراكز الأشعة";if(t=="صيدلية")return "الصيدليات";if(t=="مستشفى")return "المستشفيات";if(t=="مركز طبي")return "المراكز الطبية";
  const m=CATRX.find(c=>c[2].test(sp));return m?m[0]:(sp||"تخصصات أخرى")}
 function paintCats(){const m=new Map();data.forEach(d=>{const c=catOf(d);if(!m.has(c))m.set(c,new Set());m.get(c).add(d["الاسم"])});
- const order=[...CATRX.map(c=>c[0]),"معامل التحاليل","مراكز الأشعة","المستشفيات والمراكز الطبية","الصيدليات"];
- const PIN=["المستشفيات والمراكز الطبية","مراكز الأشعة","الصيدليات","معامل التحاليل"];const keys=[...m.keys()].sort((a,b)=>{const pa=PIN.indexOf(a),pb=PIN.indexOf(b);if(pa>=0||pb>=0)return (pa<0?99:pa)-(pb<0?99:pb);return a.localeCompare(b,"ar")});
- $("cats").innerHTML=keys.map(k=>'<button type="button" class="cat" data-cat="'+esc(k)+'"><span class="ci">'+(CATICON[k]||"🩺")+'</span><span class="cn">'+esc(k)+'</span><span class="cc">'+m.get(k).size+'</span></button>').join("")}
+ const order=[...CATRX.map(c=>c[0]),"معامل التحاليل","مراكز الأشعة","المستشفيات","المراكز الطبية","الصيدليات"];
+ const PIN=["المستشفيات","المراكز الطبية","مراكز الأشعة","الصيدليات","معامل التحاليل"];const keys=[...m.keys()].filter(k=>PIN.indexOf(k)<0).sort((a,b)=>a.localeCompare(b,"ar"));
+ const tile=k=>{const n=m.has(k)?m.get(k).size:0;return '<button type="button" class="cat'+(n?'':' soon')+'" data-cat="'+esc(k)+'"><span class="ci">'+(CATICON[k]||"🩺")+'</span><span class="cn">'+esc(k)+'</span><span class="cc">'+(n?n:"قريبًا")+'</span></button>'};
+ $("cats").innerHTML='<div class="catpin">'+PIN.map(tile).join("")+'</div>'+keys.map(tile).join("")}
 function gk(d){return (d["الاسم"]||"")+"|"+catOf(d)}
 function rowOK(d){const q=norm($("q").value),t=$("type").value,sp=$("spec").value,a=$("area").value,g=$("gov").value;
  return (!cat||catOf(d)==cat)&&(!t||d["النوع"]==t)&&(!sp||d["التخصص"]==sp)&&(!g||govOf(d)==g)&&(!a||d["المنطقة"]==a)&&
@@ -90,7 +91,7 @@ function render(){
   ${others.length?`<div class="muted">وكمان في: ${esc(others.join("، "))}</div>`:""}
   <div class="btns">${btns(d)}</div>${shbtn(d)}
   <a class="more" href="#p=${lid(d)}">${tot>1?"كل الفروع":"التفاصيل"} ‹</a>
-  ${d["تاريخ التأكيد"]?`<div class="upd">آخر تأكيد: ${esc(d["تاريخ التأكيد"])}</div>`:""}</div>`}).join("")||'<div class="empty"><div>🔎</div><b>مفيش نتائج</b><p class="muted">جرّب كلمة تانية أو شيّل الفلتر.</p></div>';
+  ${d["تاريخ التأكيد"]?`<div class="upd">آخر تأكيد: ${esc(d["تاريخ التأكيد"])}</div>`:""}</div>`}).join("")||(EMPTYMSG[cat]?'<div class="empty"><div>'+(CATICON[cat]||"🩺")+'</div><b>'+EMPTYMSG[cat]+'</b></div>':'<div class="empty"><div>🔎</div><b>مفيش نتائج</b><p class="muted">جرّب كلمة تانية أو شيّل الفلتر.</p></div>');
 }
 function show(){
  const m=/^#p=([a-z0-9]+)$/.exec(location.hash),g0=m&&data.find(x=>lid(x)==m[1]);
@@ -141,3 +142,5 @@ function mk(c,id){var b=document.createElement("button");b.type="button";b.class
 var h=document.querySelector("header");if(h&&!document.getElementById("rfb"))h.appendChild(mk("","rfb"));
 setTimeout(function(){var hb=document.getElementById("hb");if(hb&&!hb.querySelector(".rfb2"))hb.appendChild(mk("rfb2"))},400);
 })();
+
+(function(){var st=document.createElement("style");st.textContent=".catpin{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.catpin .cat{min-height:92px;padding:8px 2px 7px;gap:4px;border-radius:14px}.catpin .cat .ci{width:34px;height:34px;border-radius:11px;font-size:19px}.catpin .cat .cn{font-size:10.5px;line-height:1.25;padding:0}.catpin .cat .cc{font-size:9.5px;padding:0 5px}.catpin .cat.soon .cc{background:#fff3dc;color:#9a6200}.catpin .cat.soon .ci{opacity:.75}";document.head.appendChild(st)})();
