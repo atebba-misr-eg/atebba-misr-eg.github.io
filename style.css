@@ -186,3 +186,13 @@ footer span{color:#8fb5b0!important}
 #nav .nfoot a:active{transform:scale(.95)}
 /*v2fix*/
 #listview #q{position:relative;z-index:3}
+
+/*v3search*/
+header{padding-bottom:30px}
+#listview #q{display:none}
+#sb{position:absolute;top:14px;left:14px;width:46px;height:46px;border:0;border-radius:14px;background:#ffffff26;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#sb:active,#mb:active{transform:scale(.93)}
+#sx{display:none}
+body.sopen #listview #q{display:block;position:fixed;top:10px;left:10px;right:10px;width:auto;margin:0;height:56px;padding:0 54px 0 58px;z-index:80;order:0;animation:up .2s both}
+body.sopen #sx{display:grid;place-items:center;position:fixed;top:17px;left:18px;width:42px;height:42px;border:0;border-radius:13px;background:#eef3f2;color:#0b5f58;font-size:18px;font-weight:800;z-index:81;padding:0}
+body.sopen #sb,body.sopen #mb{visibility:hidden}
