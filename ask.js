@@ -113,8 +113,23 @@ function relevant(q){var D=(typeof data!="undefined"?data:[]),sp=specOf(q),ar=ar
  return rs}
 function line(d){return [d["الاسم"],d["التخصص"]||d["النوع"],d["المنطقة"]].filter(Boolean).join(" - ")}
 function clean(t){return (t||"").toString().replace(/<[^>]*>/g," ").replace(/https?:\/\/\S+/g,"").replace(/[0-9\u0660-\u0669+][0-9\u0660-\u0669\s\-]{5,}[0-9\u0660-\u0669]/g,"").replace(/\s+/g," ").trim().slice(0,600)}
+var STOP=N("و في موجود موجوده متخصص متخصصه هو هي ده دي اللي عنده عندها ممكن تقدر تقدري تكلم اتصل او لو علي على من الي بس كمان برضو يقدر يوجد متاح متاحه ليه ليها اللى له لها عيادة عياده بتاع بتاعه في فى").split(" ");
+var GEN=["طبي","طبيه","تحاليل","اشعه","التخصصي","التخصصيه","كبير","كبيره","قريب","قريبه","جديد","حكومي","خاص","خاصه","تاني","تانيه","اي","ايه","واحد"];
+function okNames(a,rs){var ents=rs.slice(0,8).map(function(d){return N(d["الاسم"]).replace(/^(ا\.د |ا د |د |دكتور |دكتوره )/,"")});
+ var A=N(a),w=A.split(" "),i,j;
+ function inEnt(t){return ents.some(function(e){return (" "+e+" ").indexOf(" "+t+" ")>-1})}
+ for(i=0;i<w.length;i++){
+  var isT=/^(د|دكتور|دكتوره|الدكتور|الدكتوره|ا\.د|ادكتور)$/.test(w[i]),isP=/^(مركز|معمل|معامل|مستشفي|مستشفى)$/.test(w[i]);
+  if(!isT&&!isP)continue;
+  var c=[];for(j=i+1;j<w.length&&c.length<4;j++){var x=w[j];if(STOP.indexOf(x)>-1)break;if(isP&&GEN.indexOf(x)>-1&&!c.length){c=null;break}c.push(x)}
+  if(c===null||!c.length)continue;
+  if(c.length==1&&isP&&STOP.indexOf(c[0])>-1)continue;
+  var t1=c[0];if(!inEnt(t1))return false;
+  for(j=1;j<c.length;j++){if(!inEnt(c.slice(0,j+1).join(" "))){if(ents.indexOf(c.slice(0,j).join(" "))>-1)break;return false}}
+ }
+ return true}
 function worker(raw,rs){var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},9000);
- return fetch(WURL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:raw.slice(0,200),list:rs.slice(0,8).map(line)}),signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return r.json()}).then(function(j){var a=clean(j&&j.answer);if(!a||j.error)throw 0;return a})}
+ return fetch(WURL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:raw.slice(0,200),list:rs.slice(0,8).map(line)}),signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return r.json()}).then(function(j){var a=clean(j&&j.answer);if(!a||j.error||!okNames(a,rs))throw 0;return a})}
 function answer(q,raw){
  var D=(typeof data!="undefined"?data:[]);
  if(!D.length){localAnswer(q,raw);return}
