@@ -196,3 +196,20 @@ header{padding-bottom:30px}
 body.sopen #listview #q{display:block;position:fixed;top:10px;left:10px;right:10px;width:auto;margin:0;height:56px;padding:0 54px 0 58px;z-index:80;order:0;animation:up .2s both}
 body.sopen #sx{display:grid;place-items:center;position:fixed;top:17px;left:18px;width:42px;height:42px;border:0;border-radius:13px;background:#eef3f2;color:#0b5f58;font-size:18px;font-weight:800;z-index:81;padding:0}
 body.sopen #sb,body.sopen #mb{visibility:hidden}
+
+/*carousel*/
+.car{position:relative;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 0 0 2px #f6c36a,0 12px 28px #f59e0b2e;margin-bottom:6px}
+.cview{overflow:hidden;direction:rtl;touch-action:pan-y}
+.trk{display:flex;transition:transform .5s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.trk.drag{transition:none}
+.sl{flex:0 0 100%;min-width:0;aspect-ratio:16/9;position:relative}
+.sl img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
+.sl a{display:block;height:100%}
+.adc{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;padding:10px 16px;background:linear-gradient(135deg,#0b5f58,#0f766e 60%,#13907e);color:#fff}
+.adc i{font-style:normal;font-size:26px;line-height:1.1}
+.adc b{font-size:20px}
+.adc p{margin:0;font-size:13.5px;opacity:.95;line-height:1.5}
+.adc a{margin-top:6px;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#ffb347,#ff8a3d);color:#fff;font-weight:800;font-size:14px;text-decoration:none;height:auto}
+.dots{display:flex;justify-content:center;gap:6px;padding:9px 0 10px;background:#fff}
+.dots button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:#cfdcda;transition:width .25s,background .25s}
+.dots button.on{width:22px;background:#f59e0b}
