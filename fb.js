@@ -78,13 +78,22 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 })();
 
 (function(){
-var st=document.createElement("style");st.textContent=".vfb{display:inline-block;background:#e3f4f1;color:#0b5f58;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:800;margin:0 4px}html.dark .vfb{background:#1b3a36;color:#9ee0d6}";
+var st=document.createElement("style");st.textContent=".vfb{display:inline-block;background:#e3f4f1;color:#0b5f58;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:800;margin:0 4px}html.dark .vfb{background:#1b3a36;color:#9ee0d6}.card.vip{border:2px solid #d4a017!important;background:linear-gradient(180deg,#fff8dc,#fff 55%)!important;box-shadow:0 10px 26px #d4a01742!important}.vipb{display:inline-block;background:linear-gradient(135deg,#f6d365,#d4a017);color:#4a3300;border-radius:999px;padding:2px 11px;font-size:12px;font-weight:900;margin:0 4px}.vx{margin:8px 0;display:grid;gap:6px;font-size:13px;line-height:1.5}.vx .ph{display:flex;gap:6px;overflow-x:auto}.vx img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid #ecd58a;flex:none}.vx .ch{display:inline-block;background:#fff1c2;color:#6b4a00;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px}html.dark .card.vip{background:#2a2410!important}";
 document.head.appendChild(st);
 function ok(){try{return typeof data!=="undefined"&&typeof lid==="function"}catch(e){return false}}
 function add(){if(!ok())return;var cs=document.querySelectorAll("#list .card[data-id],#detail .card");
  for(var i=0;i<cs.length;i++){var c=cs[i];if(c.getAttribute("data-vf"))continue;var id=c.getAttribute("data-id");if(!id){var h=document.querySelector("#detail .card")===c&&/^#p=([a-z0-9]+)$/.exec(location.hash);id=h&&h[1]}
   if(!id)continue;c.setAttribute("data-vf","1");var g=data.find(function(x){return lid(x)==id});if(!g)continue;
-  var yes=data.some(function(x){return gk(x)==gk(g)&&String(x["موثق"]||"").trim()==="نعم"});
-  if(yes){var s=document.createElement("span");s.className="vfb";s.textContent="🛡️ موثق";var h2=c.querySelector("h2");if(h2)h2.insertAdjacentElement("afterend",s)}}}
+  var rs=data.filter(function(x){return gk(x)==gk(g)});
+  var yes=rs.some(function(x){return String(x["محقق"]||"").trim()==="نعم"});
+  if(yes){var s=document.createElement("span");s.className="vfb";s.textContent="✓ محقق";var h2=c.querySelector("h2");if(h2)h2.insertAdjacentElement("afterend",s)}
+  var vip=rs.some(function(x){return String(x["الباقة"]||"").trim().toLowerCase()==="vip"});
+  if(vip){c.classList.add("vip");var b=document.createElement("span");b.className="vipb";b.textContent="⭐ موثق";var h3=c.querySelector("h2");if(h3)h3.insertAdjacentElement("afterend",b);
+   var pick=function(k){for(var j=0;j<rs.length;j++){var v=String(rs[j][k]||"").trim();if(v)return v}return ""};
+   var hrs=pick("مواعيد العمل"),svc=pick("الخدمات"),pics=pick("صور"),vx=document.createElement("div");vx.className="vx";
+   if(pics){var pw=document.createElement("div");pw.className="ph";pics.split("|").slice(0,6).forEach(function(u){u=u.trim();if(/^(https:\/\/|data:image\/)/.test(u)){var im=document.createElement("img");im.loading="lazy";im.alt="";im.src=u;pw.appendChild(im)}});if(pw.children.length)vx.appendChild(pw)}
+   if(hrs){var hd=document.createElement("div");hd.textContent="🕒 مواعيد العمل: "+hrs;vx.appendChild(hd)}
+   if(svc){var sd=document.createElement("div");svc.split(/[|،]/).forEach(function(t){t=t.trim();if(t){var ch=document.createElement("span");ch.className="ch";ch.textContent=t;sd.appendChild(ch)}});vx.appendChild(sd)}
+   if(vx.children.length){var bt=c.querySelector(".btns");if(bt)bt.insertAdjacentElement("beforebegin",vx);else c.appendChild(vx)}}}}
 add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true});
 })();
