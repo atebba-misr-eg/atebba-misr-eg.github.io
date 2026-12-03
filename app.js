@@ -132,7 +132,7 @@ async function init(){
  $("q").addEventListener("change",()=>{if($("q").value.trim())ev("search",{})});
 }
 init();
-document.addEventListener("click",function(e){var l=e.target.closest&&e.target.closest("#nref");if(!l)return;e.preventDefault();e.stopPropagation();l.textContent="جاري التحديث...";(async function(){try{if(window.caches){var k=await caches.keys();await Promise.all(k.map(function(x){return caches.delete(x)}))}if(navigator.serviceWorker){var r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(function(x){return x.unregister()}))}}catch(x){}location.replace(location.pathname+"?r="+Date.now()+location.hash)})()},true);
+document.addEventListener("click",function(e){var l=e.target.closest&&e.target.closest("#nref");if(!l)return;e.preventDefault();e.stopPropagation();l.textContent="جاري التحديث...";(async function(){try{if(window.caches){var k=await caches.keys();await Promise.all(k.map(function(x){return caches.delete(x)}))}if(navigator.serviceWorker){var r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(function(x){return x.unregister()}))}}catch(x){}window.__hardRefresh()})()},true);
 
 (function(){
 var st=document.createElement("style");
@@ -144,3 +144,11 @@ setTimeout(function(){var hb=document.getElementById("hb");if(hb&&!hb.querySelec
 })();
 
 (function(){var st=document.createElement("style");st.textContent=".cats{grid-template-columns:repeat(5,1fr)!important;gap:6px!important}.catpin{display:contents}.cats .cat{min-height:92px;padding:8px 2px 7px;gap:4px;border-radius:14px}.cats .cat .ci{width:34px;height:34px;border-radius:11px;font-size:19px}.cats .cat .cn{font-size:10.5px;line-height:1.25;padding:0}.cats .cat .cc{font-size:9.5px;padding:0 5px}.cats .cat.soon .cc{background:#fff3dc;color:#9a6200}.cats .cat.soon .ci{opacity:.75}";document.head.appendChild(st)})();
+
+window.MV="48";
+window.__hardRefresh=async function(){try{var u=[location.pathname,"./","index.html","data.csv","manifest.json"];document.querySelectorAll("script[src],link[rel=stylesheet][href]").forEach(function(e){var a=e.getAttribute("src")||e.getAttribute("href");if(a&&a.indexOf("http")!==0&&a.indexOf("data:")!==0)u.push(a)});await Promise.all(u.map(function(x){return fetch(x,{cache:"reload"}).catch(function(){})}))}catch(x){}location.replace(location.pathname+"?r="+Date.now()+location.hash)};
+(function(){var st=document.createElement("style");st.textContent="#ver{display:block;text-align:center;font-size:12px;color:#7b8c8a;padding:10px 0 18px;direction:rtl}#nav #ver{padding:14px 0 4px}#nwv{position:fixed;left:12px;right:12px;bottom:74px;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0f766e;color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 8px 22px #0f2f2c40;font-weight:800;font-size:14px;direction:rtl}#nwv button{border:0;background:#fff;color:#0f766e;border-radius:11px;padding:8px 16px;font-weight:800;font-family:inherit;font-size:14px}";document.head.appendChild(st);
+function put(){var t="النسخة v"+window.MV;var n=document.getElementById("nav");if(n&&!n.querySelector("#ver")){var a=document.createElement("span");a.id="ver";a.textContent=t;n.appendChild(a)}if(!document.getElementById("verf")){var b=document.createElement("span");b.id="ver";b.className="";b.setAttribute("data-f","1");b.textContent=t;b.style.cssText="";document.body.appendChild(b);b.id="verf";b.style.cssText="display:block;text-align:center;font-size:12px;color:#7b8c8a;padding:10px 0 18px"}}
+put();
+setTimeout(async function(){try{var r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});var h=await r.text();var m=h.match(/app\.js\?v=(\d+)/);if(m&&+m[1]>+window.MV){var d=document.createElement("div");d.id="nwv";d.innerHTML="<span>فيه نسخة جديدة من ميعادك</span><button type=\"button\">تحديث الآن</button>";d.querySelector("button").onclick=function(){window.__hardRefresh()};document.body.appendChild(d)}}catch(e){}},2500);
+})();
