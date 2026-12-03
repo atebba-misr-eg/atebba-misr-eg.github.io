@@ -25,7 +25,7 @@ function lid(d){let h=5381,n=gk(d);for(let i=0;i<n.length;i++)h=((h*33)^n.charCo
 function btns(d){
  const phs=(d["التليفون"]||"").split("/").map(x=>x.replace(/\s/g,"")).filter(Boolean),wa=intl(d["واتساب"]);
  const ml=(d["رابط الموقع"]||"").trim();const mq=[d["الاسم"],d["العنوان"],d["المنطقة"]].filter(Boolean).join(" ");
- const mp=/^https?:\/\//i.test(ml)?ml:(mq?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mq):"");
+ const mp=/^https?:\/\//i.test(ml)?ml:"";
  const da=`data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}"`;
  return phs.map((p,i)=>`<a class="call" data-ev="call" ${da} href="tel:${encodeURIComponent(p)}">اتصال${phs.length>1?" "+(i+1):""}</a>`).join("")+(wa?`<a class="wa" data-ev="whatsapp" ${da} href="https://wa.me/${wa}">واتساب</a>`:"")+(mp?`<a class="map" data-ev="map" ${da} target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:"");
 }
