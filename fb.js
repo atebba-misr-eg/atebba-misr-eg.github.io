@@ -64,3 +64,15 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
    m.innerHTML='<div class="bx"><div class="ty"><b>شكرًا على بلاغك</b></div><button class="go" type="button" id="fbc2">تمام</button></div>';document.getElementById("fbc2").onclick=function(){m.classList.remove("on");m.innerHTML=""}}else throw 0}).catch(function(){clearTimeout(tm);g.disabled=false;er.textContent="حصلت مشكلة في الإرسال. جرب تاني بعد شوية."})}
 },true);
 })();
+
+(function(){
+var K="miadak_dark",d=false;try{d=localStorage.getItem(K)==="1"}catch(e){}
+var s=document.createElement("style");
+s.textContent="html.dark{--bg:#0e1716;--ink:#e4efed;--mut:#9db4b0;--line:#243634}html.dark body{background:#0e1716;color:#e4efed}html.dark .card,html.dark .cat,html.dark .nw,html.dark .empty,html.dark .back,html.dark #page .pc,html.dark #nav,html.dark .catbar button,html.dark .dots,html.dark .car,html.dark #newest .neww,html.dark .share,html.dark .nearbtn{background:#16231f;color:#e4efed;border-color:#243634}html.dark input,html.dark select,html.dark textarea,html.dark #q{background:#16231f;color:#e4efed;border-color:#2c4440}html.dark .card h2,html.dark .nw b,html.dark .cat,html.dark #page h3{color:#e4efed}html.dark #page h2,html.dark #fbm h3,html.dark .feath{color:#7fd4c9}html.dark #page p,html.dark #page li,html.dark .addr{color:#c5d6d3}html.dark .muted,html.dark .nw span{color:#9db4b0}html.dark .tag{background:#1b3a36;color:#9ee0d6}html.dark .btns a.map,html.dark .map{background:#16231f;color:#8fb4ff;border-color:#2c4a8a}html.dark #nav a{background:#1d2e2a;color:#e4efed}html.dark #nav a.on{background:#0f766e;color:#fff}html.dark #nav a[data-k=rt]{background:#3a2f12}html.dark #nav .nfoot a[data-k=sg]{background:#1b3a36;color:#9ee0d6}html.dark #nav .nfoot{border-color:#243634}html.dark #fbm .bx{background:#16231f;color:#e4efed}html.dark #fbm p,html.dark #fbm .cl{color:#9db4b0}html.dark #fbm textarea,html.dark #fbm input[type=text]{background:#0e1716;color:#e4efed;border-color:#2c4440}html.dark #fbm .st button{color:#3a4a47}html.dark #fbm .st button.on{color:#f5a623}html.dark footer{background:#0a2a27}html.dark .sig{color:#9db4b0}#dmt{cursor:pointer}";
+document.head.appendChild(s);
+function mt(){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute("content",d?"#0a2a27":"#0f766e")}
+function ap(){document.documentElement.classList.toggle("dark",d);var b=document.getElementById("dmt");if(b)b.textContent=d?"☀️ الوضع النهاري":"🌙 الوضع الليلي";mt()}
+function mk(){var f=document.querySelector("#nav .nfoot");if(!f||document.getElementById("dmt"))return;var a=document.createElement("a");a.id="dmt";a.href="#";a.textContent="";f.parentNode.insertBefore(a,f);ap()}
+mk();ap();new MutationObserver(function(){if(!document.getElementById("dmt"))mk()}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#dmt");if(!b)return;e.preventDefault();e.stopPropagation();d=!d;try{localStorage.setItem(K,d?"1":"0")}catch(x){}ap()},true);
+})();
