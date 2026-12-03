@@ -64,7 +64,7 @@ function nearTap(){const b=$("near");nearMsg("");if(userPos){userPos=null;b.text
  b.textContent="جاري تحديد موقعك...";
  navigator.geolocation.getCurrentPosition(p=>{userPos=[p.coords.latitude,p.coords.longitude];ev("near",{});render();b.textContent="✅ مرتب بالأقرب (اضغط للإلغاء)"},nearErr,{enableHighAccuracy:false,timeout:15000,maximumAge:300000})}
 function render(){
- const res=groupBy(data.filter(rowOK));if(userPos)res.sort((a,b)=>gdist(a)-gdist(b));
+ const res=groupBy(data.filter(rowOK));if(userPos)res.sort((a,b)=>gdist(a)-gdist(b));else{const TOPT=["مستشفى","مركز طبي","مركز أشعة","صيدلية"],nk=s=>(s||"").replace(/^\s*(أ\.\s*د\.?|د\.|دكتورة|دكتور|الدكتورة|الدكتور)\s*/,"").replace(/[أإآ]/g,"ا").trim(),rk=r=>TOPT.includes(r[0]["النوع"])?0:1;res.sort((x,y)=>rk(x)-rk(y)||nk(x[0]["الاسم"]).localeCompare(nk(y[0]["الاسم"]),"ar"))}
  if(!$("cats")){const r0=document.querySelector(".row");r0.insertAdjacentHTML("beforebegin",'<div id="cats" class="cats"></div><div id="catbar" class="catbar" hidden><button type="button" id="catback">‹ كل الأقسام</button><b id="cattitle"></b></div>');
   $("cats").addEventListener("click",e=>{const b=e.target.closest(".cat");if(!b)return;cat=b.getAttribute("data-cat");ev("category",{name:cat});window.scrollTo(0,0);render()});
   $("catback").addEventListener("click",()=>{cat="";$("q").value="";$("gov").value="";$("type").value="";$("spec").value="";$("area").value="";$("area").hidden=true;render()});paintCats()}
@@ -131,3 +131,4 @@ async function init(){
  $("q").addEventListener("change",()=>{if($("q").value.trim())ev("search",{})});
 }
 init();
+document.addEventListener("click",function(e){var l=e.target.closest&&e.target.closest("#nref");if(!l)return;e.preventDefault();e.stopPropagation();l.textContent="جاري التحديث...";(async function(){try{if(window.caches){var k=await caches.keys();await Promise.all(k.map(function(x){return caches.delete(x)}))}if(navigator.serviceWorker){var r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(function(x){return x.unregister()}))}}catch(x){}location.replace(location.pathname+"?r="+Date.now()+location.hash)})()},true);
