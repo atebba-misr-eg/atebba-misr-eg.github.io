@@ -1,0 +1,110 @@
+(function(){
+function N(s){return (s||"").toString().toLowerCase().replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[؟?!.,،:؛"'()\-_/]/g," ").replace(/\s+/g," ").trim()}
+function E(s){return (s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var SPECS=[
+["عظام",/عظام|مفاصل|كسور|عمود فقري|علاج طبيعي|تاهيل/],
+["أطفال",/اطفال|طفل|اطفل|حديثي الولاده|نونو/],
+["نساء وتوليد",/نساء|توليد|ولاده|حمل|عقم|ستات|حريمي/],
+["قلب",/قلب|ايكو|اوعيه دمويه/],
+["مخ وأعصاب",/مخ|اعصاب|عصبيه|جراحه المخ/],
+["باطنة",/باطنه|باطني|حميات|سكر|غدد|كلى|كبد|جهاز هضمي/],
+["جلدية",/جلديه|جلد|تجميل|ليزر|بشره|شعر/],
+["عيون",/عيون|رمد|نظر/],
+["أسنان",/اسنان|سنان|ضروس|تقويم/],
+["مسالك بولية",/مسالك|بوليه|ذكوره/],
+["تغذية",/تغذيه|رجيم|سمنه|دايت|نحافه/],
+["صدر",/صدر|ربو|حساسيه/],
+["أنف وأذن وحنجرة",/انف|اذن|حنجره|لوز|سمعيات/],
+["أورام",/اورام|سرطان/],
+["تخاطب",/تخاطب|نطق|بلع/],
+["جراحة",/جراحه|جراح|مناظير/],
+["نفسي",/نفسي|نفسيه|اكتئاب/],
+["تحاليل",/تحاليل|تحليل|معمل|معامل|مختبر/],
+["أشعة",/اشعه|سونار|رنين|مقطعيه/],
+["صيدلية",/صيدليه|صيدليات|صيدلي/],
+["مستشفى",/مستشفي|مستشفيات|مركز طبي|طوارئ/]
+];
+function rowText(d){return N((d["التخصص"]||"")+" "+(d["النوع"]||"")+" "+(d["الاسم"]||""))}
+function specOf(q){for(var i=0;i<SPECS.length;i++){if(SPECS[i][1].test(q))return SPECS[i]}return null}
+function rowMatch(d,sp){var t=rowText(d),n=N(d["النوع"]);
+ if(sp[0]=="صيدلية")return n.indexOf("صيدل")>-1;
+ if(sp[0]=="تحاليل")return n.indexOf("معمل")>-1||t.indexOf("تحاليل")>-1;
+ if(sp[0]=="أشعة")return n.indexOf("اشعه")>-1||t.indexOf("اشعه")>-1;
+ if(sp[0]=="مستشفى")return n.indexOf("مستشف")>-1||n.indexOf("مركز طبي")>-1;
+ if(sp[0]=="جراحة"){return t.indexOf("جراح")>-1}
+ if(sp[0]=="نفسي")return t.indexOf("نفس")>-1;
+ return sp[1].test(t)}
+function areas(){var m={};(typeof data!="undefined"?data:[]).forEach(function(d){var a=d["المنطقة"];if(a)m[N(a)]=a;var g=d["المحافظة"];if(g)m[N(g)]=g});m[N("الشرقية")]="الشرقية";return m}
+function areaOf(q){var m=areas(),k=Object.keys(m).sort(function(a,b){return b.length-a.length});
+ for(var i=0;i<k.length;i++){var n=k[i],s=n.replace(/^ال/,"");if(n.length>3&&q.indexOf(n)>-1)return m[n];if(s.length>3&&(" "+q).replace(/ (ب|في|ف|ل)(?=[^ ])/g," ").indexOf(" "+s)>-1)return m[n]}return ""}
+function inArea(d,a){var na=N(a);return N(d["المنطقة"])==na||N(d["المحافظة"])==na||(na=="الشرقيه"&&!d["المحافظة"])||N(d["العنوان"]).indexOf(na)>-1}
+var R={
+reg:{k:/سجل|تسجيل|اضيف نفسي|ضيف نفسي|اضيف عيادتي|ضيف عيادتي|عيادتي|اسجل|عايز اتسجل|انضم/,a:'تقدر تسجل نفسك مجانًا من صفحة <a href="#/register" data-go>سجل نفسك</a>. املا بياناتك وهنراجعها وننشرها.'},
+ad:{k:/اعلان|اعلن|اعلانات|دعايه|اروج|ترويج|اسعار الاعلان/,a:'للإعلان على ميعادك ادخل <a href="#/advertise" data-go>أعلن معنا</a> وكلمنا على واتساب من هناك.'},
+rep:{k:/غلط|خطا|بلغ|ابلاغ|تعديل|عدل|رقم غلط|احذف|حذف|مش صح|قديم/,a:'لو في معلومة غلط أو عايز تعدل أو تحذف بيانات، افتح صفحة الدكتور واضغط «عدّل بيانات عيادتك» أو كلمنا من <a href="#/contact" data-go>تواصل معنا</a>.'},
+inst:{k:/تثبيت|اثبت|ثبت|شاشه|تطبيق|ايقونه|ايقونة|ابليكيشن|نزل/,a:'لتثبيت ميعادك على الموبايل: اضغط «تثبيت» في الشريط اللي تحت، أو من القائمة. على الآيفون افتح الموقع في Safari واختار «إضافة إلى الشاشة الرئيسية».'},
+how:{k:/ازاي استخدم|بيشتغل ازاي|استخدام الموقع|اعمل ايه|ازاي ادور|ازاي القي|طريقه الاستخدام|شرح/,a:'اكتب اسم الدكتور أو التخصص في خانة البحث، أو اختار نوع ومحافظة ومدينة من الفلاتر. افتح الدكتور وهتلاقي زر الاتصال. وممكن تسألني هنا مثلا: «عايز دكتور عظام في الزقازيق».'},
+con:{k:/تواصل|كلمكم|واتساب|رقمكم|دعم|مشكله في الموقع/,a:'للتواصل معنا افتح <a href="#/contact" data-go>تواصل معنا</a> أو <a href="#/support" data-go>الدعم</a>.'},
+hi:{k:/^(سلام|السلام|اهلا|مرحبا|هاي|صباح|مساء|ازيك|هلو)/,a:'أهلًا بيك في ميعادك! قولي إنت محتاج دكتور أو صيدلية أو معمل إيه، وفي أنهي مدينة.'},
+th:{k:/شكرا|تسلم|ميرسي|جزاك/,a:'العفو! لو محتاج حاجة تانية اسألني.'}
+};
+var MED=/عندي|بتوجعني|وجع|الم |اعراض|تشخيص|علاج|دوا|ادويه|جرعه|ينفع اخد|حاسس|مرض|التهاب|حراره/;
+var DIS="أنا بساعدك تلاقي دكتور بس، ومبقدرش أديك نصيحة طبية أو تشخيص. اسأل دكتور مختص.";
+var st=document.createElement("style");
+st.textContent="#askf{position:fixed;left:12px;bottom:86px;z-index:55;background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;border:0;border-radius:999px;padding:11px 16px;font:700 14px inherit;font-family:inherit;box-shadow:0 8px 20px #0f766e55;display:none}#askf.on{display:block}"+
+"#askp{position:fixed;left:0;right:0;bottom:0;z-index:90;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px #0004;height:min(76vh,580px);display:none;flex-direction:column;max-width:560px;margin:0 auto;direction:rtl;font-family:inherit}#askp.on{display:flex}"+
+"#askh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;border-radius:18px 18px 0 0;font-weight:800}#askh button{background:#ffffff33;color:#fff;border:0;border-radius:10px;padding:6px 12px;font:700 13px inherit;font-family:inherit}"+
+"#askn{font-size:12px;color:#7a4b00;background:#fff4dd;padding:6px 12px;line-height:1.5}#askm{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:#f4f8f7}"+
+".am{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.6;word-break:break-word}.am.b{align-self:flex-start;background:#fff;border:1px solid #dcebe8;color:#17322f}.am.u{align-self:flex-end;background:#0f766e;color:#fff}.am a{color:#0f766e;font-weight:700}"+
+".ac{background:#fff;border:1px solid #cfe5e1;border-radius:12px;padding:9px 11px;font-size:13.5px}.ac b{display:block;font-size:15px;color:#0f3f3a}.ac .ad{color:#4a6361;margin:3px 0 7px}.ac .at{display:inline-block;background:#e0f3ef;color:#0b5f58;border-radius:999px;padding:1px 9px;font-size:12px;margin:3px 0}.ac .ab{display:flex;gap:6px}.ac .ab a{flex:1;text-align:center;padding:8px;border-radius:9px;font-weight:700;font-size:13.5px;text-decoration:none}.ac .ab .askcall{background:#0f766e;color:#fff;flex:1.6}.ac .ab .askdet{background:#eef3f2;color:#0f5f58}"+
+"#askc{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;background:#f4f8f7}#askc button{flex:none;border:1px solid #0f766e;background:#fff;color:#0f766e;border-radius:999px;padding:6px 12px;font:600 13px inherit;font-family:inherit;white-space:nowrap}"+
+"#askr{display:flex;gap:6px;padding:8px 12px 12px;border-top:1px solid #e3ecea}#askr input{flex:1;min-width:0;padding:11px;border:1px solid #bcd4d0;border-radius:11px;font-size:16px;font-family:inherit}#askr button{border:0;background:#0f766e;color:#fff;border-radius:11px;padding:0 16px;font:700 15px inherit;font-family:inherit}";
+document.head.appendChild(st);
+var fab=document.createElement("button");fab.id="askf";fab.type="button";fab.textContent="💬 اسأل ميعادك";
+var p=document.createElement("div");p.id="askp";
+p.innerHTML='<div id="askh"><span>اسأل ميعادك</span><button type="button" id="askx">إغلاق</button></div><div id="askn">بساعدك تلاقي دكتور أو صيدلية أو معمل بس. مفيش نصايح طبية أو تشخيص.</div><div id="askm"></div><div id="askc"></div><form id="askr"><input id="aski" type="text" autocomplete="off" placeholder="اكتب سؤالك هنا..." maxlength="120"><button type="submit">إرسال</button></form>';
+document.body.appendChild(fab);document.body.appendChild(p);
+var M=document.getElementById("askm"),C=document.getElementById("askc"),I=document.getElementById("aski"),first=true;
+function msg(h,c){var d=document.createElement("div");d.className="am "+c;if(c=="u")d.textContent=h;else d.innerHTML=h;M.appendChild(d);M.scrollTop=M.scrollHeight;return d}
+function chips(a){C.innerHTML="";a.forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){ask(t)};C.appendChild(b)})}
+function card(d){var ph=(d["التليفون"]||"").split("/").map(function(x){return x.replace(/\s/g,"")}).filter(Boolean);
+ var id=typeof lid=="function"?lid(d):"";
+ return '<div class="ac"><b>'+E(d["الاسم"])+'</b><span class="at">'+E(d["التخصص"]||d["النوع"])+'</span><div class="ad">'+E([d["المنطقة"],d["العنوان"]].filter(Boolean).join(" - "))+'</div><div class="ab">'+
+ (ph[0]?'<a class="askcall" data-ph="'+E(ph[0])+'" data-ev="call" data-name="'+E(d["الاسم"])+'" data-type="'+E(d["النوع"])+'" href="#">اتصال</a>':'')+(id?'<a class="askdet" data-go href="#p='+id+'">التفاصيل</a>':'')+'</div></div>'}
+function open_(){p.classList.add("on");fab.classList.remove("on");if(first){first=false;msg("أهلًا بيك في ميعادك! اسألني عن دكتور أو صيدلية أو معمل وفي أنهي مدينة. مثال: «عايز دكتور عظام في الزقازيق».","b");chips(["دكتور عظام في الزقازيق","صيدلية في الحسينية","ازاي أسجل نفسي؟","ازاي أثبت الموقع؟","ازاي أعلن؟"])}setTimeout(function(){I.focus()},50)}
+function close_(){p.classList.remove("on");vis()}
+function vis(){var h=location.hash;var home=!h||h=="#"||h=="#home";fab.classList.toggle("on",home&&!p.classList.contains("on"))}
+fab.onclick=open_;document.getElementById("askx").onclick=close_;
+window.addEventListener("hashchange",vis);setTimeout(vis,300);
+p.addEventListener("click",function(e){var a=e.target.closest("a[data-go]");if(a)close_()});
+var last={sp:null,area:""};
+function ask(t){t=(t||"").trim();if(!t)return;msg(t,"u");I.value="";var q=N(t);setTimeout(function(){answer(q,t)},250)}
+function answer(q,raw){
+ var D=(typeof data!="undefined"?data:[]);
+ if(!D.length){msg("البيانات لسه بتتحمل، جرب كمان ثواني.","b");return}
+ var key;for(key in R){if(R[key].k.test(q)){msg(R[key].a,"b");chips(["دكتور عظام في الزقازيق","ازاي أسجل نفسي؟"]);return}}
+ var sp=specOf(q),ar=areaOf(q);
+ if(!sp&&MED.test(q)){msg(DIS+" لو قلتلي التخصص اللي محتاجه (مثلا عظام أو أطفال) هوريك الدكاترة.","b");chips(["دكتور عظام","دكتور أطفال","دكتور جلدية","دكتور أسنان"]);return}
+ if(/اقرب/.test(q)&&!ar){msg("الأقرب بيتحدد من زر «رتّب الأقرب ليا» في الصفحة الرئيسية. لو قلتلي اسم المدينة هوريك المتاح فيها.","b")}
+ if(!sp&&last.sp&&ar&&q.split(" ").length<=3)sp=last.sp;
+ if(!sp&&!ar){
+  var ex=D.filter(function(d){var n=N(d["الاسم"]).replace(/^(د |دكتور |دكتوره )/,"");return n.length>3&&q.indexOf(n)>-1}).slice(0,3);
+  if(ex.length){msg("لقيت:","b");ex.forEach(function(d){msg(card(d),"b")});return}
+  msg('مش لاقي إجابة على ده. جرب تكتب التخصص والمدينة (مثال: «دكتور عيون في الزقازيق»)، أو كلمنا من <a href="#/contact" data-go>تواصل معنا</a>، أو اقترح علينا من القائمة.',"b");chips(["دكتور عظام في الزقازيق","ازاي أسجل نفسي؟","ازاي أعلن؟"]);return}
+ if(sp&&!ar){last={sp:sp,area:""};var all=D.filter(function(d){return rowMatch(d,sp)});
+  if(!all.length){msg("مفيش "+sp[0]+" متسجل عندنا لسه. تقدر تقترح علينا من القائمة، أو <a href=\"#/register\" data-go>سجل نفسك</a> لو إنت صاحب مكان.","b");return}
+  var ma={};all.forEach(function(d){if(d["المنطقة"])ma[d["المنطقة"]]=1});var ks=Object.keys(ma);
+  msg("عندنا "+all.length+" نتيجة في "+sp[0]+". في أنهي مدينة؟","b");chips(ks.slice(0,8).map(function(a){return sp[0]+" في "+a}));return}
+ if(!sp&&ar){last={sp:null,area:ar};msg("تمام، محتاج إيه في "+E(ar)+"؟ دكتور (أي تخصص)، صيدلية، معمل ولا مركز أشعة؟","b");chips(["صيدلية في "+ar,"معمل في "+ar,"دكتور عظام في "+ar,"دكتور أطفال في "+ar]);return}
+ last={sp:sp,area:ar};
+ var rs=D.filter(function(d){return rowMatch(d,sp)&&inArea(d,ar)});
+ if(!rs.length){var any=D.filter(function(d){return rowMatch(d,sp)});
+  msg("مفيش "+E(sp[0])+" متسجل في "+E(ar)+" لسه."+(any.length?" عندنا "+any.length+" في مدن تانية، قولي أيها تحب.":""),"b");
+  if(any.length){var mm={};any.forEach(function(d){if(d["المنطقة"])mm[d["المنطقة"]]=1});chips(Object.keys(mm).slice(0,8).map(function(a){return sp[0]+" في "+a}))}return}
+ msg("لقيت "+rs.length+" "+E(sp[0])+" في "+E(ar)+(rs.length>5?" (بعرض أول 5)":"")+":","b");
+ rs.slice(0,5).forEach(function(d){msg(card(d),"b")});
+ if(rs.length>5){var b=msg('<a href="#" id="askall">اعرض كل النتائج في القائمة</a>',"b");b.querySelector("a").onclick=function(e){e.preventDefault();var qi=document.getElementById("q");if(qi){qi.value=sp[0]+" "+ar;qi.dispatchEvent(new Event("input",{bubbles:true}))}close_();location.hash="";window.scrollTo(0,0)}}
+ chips([]);
+}
+document.getElementById("askr").addEventListener("submit",function(e){e.preventDefault();ask(I.value)});
+})();
