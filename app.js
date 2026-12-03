@@ -27,7 +27,7 @@ function btns(d){
  const ml=(d["رابط الموقع"]||"").trim();const mq=[d["الاسم"],d["العنوان"],d["المنطقة"]].filter(Boolean).join(" ");
  const mp=/^https?:\/\//i.test(ml)?ml:"";
  const da=`data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}"`;
- return phs.map((p,i)=>`<a class="call" data-ev="call" ${da} href="tel:${encodeURIComponent(p)}">اتصال${phs.length>1?" "+(i+1):""}</a>`).join("")+(wa?`<a class="wa" data-ev="whatsapp" ${da} href="https://wa.me/${wa}">واتساب</a>`:"")+(mp?`<a class="map" data-ev="map" ${da} target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:"");
+ return phs.map((p,i)=>`<a class="call" data-ev="call" ${da} data-ph="${esc(p)}" href="#">اتصال${phs.length>1?" "+(i+1):""}</a>`).join("")+(wa?`<a class="wa" data-ev="whatsapp" ${da} href="https://wa.me/${wa}">واتساب</a>`:"")+(mp?`<a class="map" data-ev="map" ${da} target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:"");
 }
 let cat="";
 const CATRX=[["مخ وأعصاب","🧠",/مخ|أعصاب|اعصاب/],["عظام","🦴",/عظام|علاج طبيعي/],["أطفال","👶",/أطفال|اطفال/],["نساء وتوليد","🤰",/نساء|توليد/],["قلب","❤️",/قلب/],["صدر","🫁",/صدر/],["باطنة","🩺",/باطنة/],["مسالك بولية","💧",/مسالك|بولية/],["عيون","👁️",/عيون|رمد/],["جراحة تجميل","💉",/جراحة التجميل|حروق|جراحة اليد/],["جراحة عامة","✂️",/جراحة/],["جلدية","🧴",/جلد/],["تغذية","🥗",/تغذية/],["أسنان","🦷",/أسنان|اسنان/]];
