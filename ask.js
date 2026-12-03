@@ -78,8 +78,8 @@ fab.onclick=open_;document.getElementById("askx").onclick=close_;
 window.addEventListener("hashchange",vis);setTimeout(vis,300);
 p.addEventListener("click",function(e){var a=e.target.closest("a[data-go]");if(a)close_()});
 var last={sp:null,area:""};
-function ask(t){t=(t||"").trim();if(!t)return;msg(t,"u");I.value="";var q=N(t);setTimeout(function(){answer(q,t)},250)}
-function answer(q,raw){
+function ask(t){t=(t||"").trim();if(!t)return;msg(t,"u");I.value="";var q=N(t);setTimeout(function(){answer(q,t)},150)}
+function localAnswer(q,raw){
  var D=(typeof data!="undefined"?data:[]);
  if(!D.length){msg("البيانات لسه بتتحمل، جرب كمان ثواني.","b");return}
  var key;for(key in R){if(R[key].k.test(q)){msg(R[key].a,"b");chips(["دكتور عظام في الزقازيق","ازاي أسجل نفسي؟"]);return}}
@@ -106,5 +106,21 @@ function answer(q,raw){
  if(rs.length>5){var b=msg('<a href="#" id="askall">اعرض كل النتائج في القائمة</a>',"b");b.querySelector("a").onclick=function(e){e.preventDefault();var qi=document.getElementById("q");if(qi){qi.value=sp[0]+" "+ar;qi.dispatchEvent(new Event("input",{bubbles:true}))}close_();location.hash="";window.scrollTo(0,0)}}
  chips([]);
 }
+var WURL="https://miadak-ask.rizkm781.workers.dev";
+function relevant(q){var D=(typeof data!="undefined"?data:[]),sp=specOf(q),ar=areaOf(q),rs=[];
+ if(sp||ar)rs=D.filter(function(d){return (!sp||rowMatch(d,sp))&&(!ar||inArea(d,ar))});
+ if(!rs.length){var tk=q.split(" ").filter(function(w){return w.length>2});rs=D.filter(function(d){var t=N([d["الاسم"],d["التخصص"],d["المنطقة"],d["العنوان"]].join(" "));return tk.some(function(w){return t.indexOf(w)>-1})})}
+ return rs}
+function line(d){return [d["الاسم"],d["التخصص"]||d["النوع"],d["المنطقة"]].filter(Boolean).join(" - ")}
+function clean(t){return (t||"").toString().replace(/<[^>]*>/g," ").replace(/https?:\/\/\S+/g,"").replace(/[0-9\u0660-\u0669+][0-9\u0660-\u0669\s\-]{5,}[0-9\u0660-\u0669]/g,"").replace(/\s+/g," ").trim().slice(0,600)}
+function worker(raw,rs){var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},9000);
+ return fetch(WURL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:raw.slice(0,200),list:rs.slice(0,8).map(line)}),signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return r.json()}).then(function(j){var a=clean(j&&j.answer);if(!a||j.error)throw 0;return a})}
+function answer(q,raw){
+ var D=(typeof data!="undefined"?data:[]);
+ if(!D.length){localAnswer(q,raw);return}
+ var key;for(key in R){if(R[key].k.test(q)){localAnswer(q,raw);return}}
+ var sp=specOf(q);if(!sp&&MED.test(q)){localAnswer(q,raw);return}
+ var rs=relevant(q),wait=msg("ثواني بدور...","b");
+ worker(raw,rs).then(function(a){wait.textContent=a;var cs=rs.filter(function(d){return !sp||rowMatch(d,sp)}).slice(0,5);if(sp||areaOf(q)){cs.forEach(function(d){msg(card(d),"b")})}M.scrollTop=M.scrollHeight}).catch(function(){if(wait.parentNode)wait.parentNode.removeChild(wait);localAnswer(q,raw)})}
 document.getElementById("askr").addEventListener("submit",function(e){e.preventDefault();ask(I.value)});
 })();
