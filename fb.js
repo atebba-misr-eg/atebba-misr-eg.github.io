@@ -76,3 +76,15 @@ function mk(){var f=document.querySelector("#nav .nfoot");if(!f||document.getEle
 mk();ap();new MutationObserver(function(){if(!document.getElementById("dmt"))mk()}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#dmt");if(!b)return;e.preventDefault();e.stopPropagation();d=!d;try{localStorage.setItem(K,d?"1":"0")}catch(x){}ap()},true);
 })();
+
+(function(){
+var st=document.createElement("style");st.textContent=".vfb{display:inline-block;background:#e3f4f1;color:#0b5f58;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:800;margin:0 4px}html.dark .vfb{background:#1b3a36;color:#9ee0d6}";
+document.head.appendChild(st);
+function ok(){try{return typeof data!=="undefined"&&typeof lid==="function"}catch(e){return false}}
+function add(){if(!ok())return;var cs=document.querySelectorAll("#list .card[data-id],#detail .card");
+ for(var i=0;i<cs.length;i++){var c=cs[i];if(c.getAttribute("data-vf"))continue;var id=c.getAttribute("data-id");if(!id){var h=document.querySelector("#detail .card")===c&&/^#p=([a-z0-9]+)$/.exec(location.hash);id=h&&h[1]}
+  if(!id)continue;c.setAttribute("data-vf","1");var g=data.find(function(x){return lid(x)==id});if(!g)continue;
+  var yes=data.some(function(x){return gk(x)==gk(g)&&String(x["موثق"]||"").trim()==="نعم"});
+  if(yes){var s=document.createElement("span");s.className="vfb";s.textContent="🛡️ موثق";var h2=c.querySelector("h2");if(h2)h2.insertAdjacentElement("afterend",s)}}}
+add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true});
+})();
