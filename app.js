@@ -39,7 +39,7 @@ function catOf(d){const t=d["النوع"],sp=d["التخصص"]||"";
  const m=CATRX.find(c=>c[2].test(sp));return m?m[0]:(sp||"تخصصات أخرى")}
 function paintCats(){const m=new Map();data.forEach(d=>{const c=catOf(d);if(!m.has(c))m.set(c,new Set());m.get(c).add(d["الاسم"])});
  const order=[...CATRX.map(c=>c[0]),"معامل التحاليل","مراكز الأشعة","المستشفيات والمراكز الطبية","الصيدليات"];
- const PIN=["المستشفيات والمراكز الطبية","مراكز الأشعة","الصيدليات"];const keys=[...m.keys()].sort((a,b)=>{const pa=PIN.indexOf(a),pb=PIN.indexOf(b);if(pa>=0||pb>=0)return (pa<0?99:pa)-(pb<0?99:pb);return a.localeCompare(b,"ar")});
+ const PIN=["المستشفيات والمراكز الطبية","مراكز الأشعة","الصيدليات","معامل التحاليل"];const keys=[...m.keys()].sort((a,b)=>{const pa=PIN.indexOf(a),pb=PIN.indexOf(b);if(pa>=0||pb>=0)return (pa<0?99:pa)-(pb<0?99:pb);return a.localeCompare(b,"ar")});
  $("cats").innerHTML=keys.map(k=>'<button type="button" class="cat" data-cat="'+esc(k)+'"><span class="ci">'+(CATICON[k]||"🩺")+'</span><span class="cn">'+esc(k)+'</span><span class="cc">'+m.get(k).size+'</span></button>').join("")}
 function gk(d){return (d["الاسم"]||"")+"|"+catOf(d)}
 function rowOK(d){const q=norm($("q").value),t=$("type").value,sp=$("spec").value,a=$("area").value,g=$("gov").value;
