@@ -146,7 +146,7 @@ setTimeout(function(){var hb=document.getElementById("hb");if(hb&&!hb.querySelec
 
 (function(){var st=document.createElement("style");st.textContent=".cats{grid-template-columns:repeat(5,1fr)!important;gap:6px!important}.catpin{display:contents}.cats .cat{min-height:92px;padding:8px 2px 7px;gap:4px;border-radius:14px}.cats .cat .ci{width:34px;height:34px;border-radius:11px;font-size:19px}.cats .cat .cn{font-size:10.5px;line-height:1.25;padding:0}.cats .cat .cc{font-size:9.5px;padding:0 5px}.cats .cat.soon .cc{background:#fff3dc;color:#9a6200}.cats .cat.soon .ci{opacity:.75}";document.head.appendChild(st)})();
 
-window.MV="57";
+window.MV="58";
 window.__hardRefresh=async function(){try{var u=[location.pathname,"./","index.html","data.csv","manifest.json"];document.querySelectorAll("script[src],link[rel=stylesheet][href]").forEach(function(e){var a=e.getAttribute("src")||e.getAttribute("href");if(a&&a.indexOf("http")!==0&&a.indexOf("data:")!==0)u.push(a)});await Promise.all(u.map(function(x){return fetch(x,{cache:"reload"}).catch(function(){})}))}catch(x){}location.replace(location.pathname+"?r="+Date.now()+location.hash)};
 (function(){var st=document.createElement("style");st.textContent="#ver{display:block;text-align:center;font-size:12px;color:#7b8c8a;padding:10px 0 18px;direction:rtl}#nav #ver{padding:14px 0 4px}#nwv{position:fixed;left:12px;right:12px;bottom:74px;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0f766e;color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 8px 22px #0f2f2c40;font-weight:800;font-size:14px;direction:rtl}#nwv button{border:0;background:#fff;color:#0f766e;border-radius:11px;padding:8px 16px;font-weight:800;font-family:inherit;font-size:14px}";document.head.appendChild(st);
 function put(){var t="النسخة v"+window.MV;var n=document.getElementById("nav");if(n&&!n.querySelector("#ver")){var a=document.createElement("span");a.id="ver";a.textContent=t;n.appendChild(a)}if(!document.getElementById("verf")){var b=document.createElement("span");b.id="ver";b.className="";b.setAttribute("data-f","1");b.textContent=t;b.style.cssText="";document.body.appendChild(b);b.id="verf";b.style.cssText="display:block;text-align:center;font-size:12px;color:#7b8c8a;padding:10px 0 18px"}}
@@ -176,4 +176,14 @@ function wl(t){return window.waLink?waLink(t):"#"}
 function place(){var c=document.getElementById("cats");if(!c)return;var d=document.getElementById("sad");if(!d){d=document.createElement("div");d.id="sad";d.setAttribute("role","link");d.innerHTML='<span class="sp">عرض لفترة محدودة</span><span class="sm">الإعلان الصغير <b>60</b> جنيه/أسبوع <s>120</s></span><span class="sg">أول أسبوع مجاني لعيادات الحسينية</span><a target="_blank" rel="noopener" href="'+wl("السلام عليكم، عايز أحجز: الإعلان الصغير (عرض 60 جنيه في الأسبوع)")+'">احجز على واتساب</a>';d.addEventListener("click",function(e){if(e.target.closest("a"))return;location.hash="#/advertise"})}
 var n=document.getElementById("newest");if(n){if(d.nextSibling!==n)n.parentNode.insertBefore(d,n)}else if(d.previousSibling!==c)c.parentNode.insertBefore(d,c.nextSibling);d.hidden=c.hidden}
 setInterval(place,500);place();
+})();
+
+/* عداد تشغيل التطبيق من أيقونة الشاشة الرئيسية: حدث umami بدون أي بيانات شخصية */
+(function(){function sa(){try{return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||(window.matchMedia&&matchMedia("(display-mode: fullscreen)").matches)||navigator.standalone===true}catch(e){return false}}
+function os(){var u=navigator.userAgent||"";return /iPhone|iPad|iPod/.test(u)?"ios":/Android/.test(u)?"android":"other"}
+function send(n,d,k){k=k||0;if(window.umami&&typeof umami.track==="function"){try{umami.track(n,d)}catch(e){}return}if(k<40)setTimeout(function(){send(n,d,k+1)},500)}
+try{if(sa()){var d={os:os()};
+ if(!sessionStorage.getItem("mdk_sa")){sessionStorage.setItem("mdk_sa","1");send("standalone-launch",d)}
+ if(!localStorage.getItem("mdk_sa_dev")){localStorage.setItem("mdk_sa_dev","1");send("standalone-device",d)}}}catch(e){}
+window.addEventListener("appinstalled",function(){send("app-installed",{os:os()})});
 })();
