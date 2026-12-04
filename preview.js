@@ -26,7 +26,7 @@ function qf(){var h=!cat&&!$("q").value.trim(),q=document.getElementById("qf");i
  function row(t,kk,arr,cur){return arr.length>1?'<div><b>'+t+'</b><div class="r">'+arr.map(function(v){return '<button type="button" data-k="'+kk+'" data-v="'+esc(v)+'" class="'+(cur==v?"on":"")+'">'+esc(v)+'</button>'}).join("")+'</div></div>':""}
  var html=row("التخصص","s",sp,$("spec").value)+row("المنطقة","a",ar,$("area").value);
  if(q.getAttribute("data-h")!==html){q.innerHTML=html;q.setAttribute("data-h",html)}}
-var orr=render;render=function(){orr.apply(this,arguments);try{dec();pop()}catch(e){}};
+var busy=0;new MutationObserver(function(){if(busy)return;busy=1;try{dec();pop()}catch(e){}busy=0}).observe($("list"),{childList:true});
 async function pop(){var home=!cat&&!$("q").value.trim(),p=document.getElementById("pop");if(!p){p=document.createElement("div");p.id="pop";var n=$("newest");if(n)n.insertAdjacentElement("beforebegin",p);else return}
  p.hidden=true;if(!home)return;var j=window.__popj;
  if(j===undefined){try{var r=await fetch("popular.json?t="+Date.now(),{cache:"no-store"});j=r.ok?await r.json():null}catch(e){j=null}window.__popj=j}
