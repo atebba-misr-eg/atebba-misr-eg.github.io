@@ -4,6 +4,7 @@ function sa(){try{return window.matchMedia("(display-mode: standalone)").matches
 if(sa())return;
 var ua=navigator.userAgent||"";
 var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var and=/Android/i.test(ua);
 var dp=null;
 function track(n){try{if(window.umami&&window.umami.track)window.umami.track(n)}catch(e){}}
 var st=d.createElement("style");
@@ -18,7 +19,7 @@ function hs(){sh.hidden=true}
 sh.querySelector(".isok").onclick=hs;
 sh.addEventListener("click",function(e){if(e.target===sh)hs()});
 var bn=d.createElement("div");bn.id="ib";bn.hidden=true;
-bn.innerHTML='<b>ثبّت ميعادك على الشاشة</b><div class="ibr"><button class="ibg" type="button">تثبيت</button><button class="ibl" type="button">لاحقًا</button></div>';
+bn.innerHTML='<b>ثبّت ميعادك على الشاشة</b><div class="ibr">'+(and?'<a class="ibg" href="miadak.apk" download="miadak.apk" style="text-decoration:none;display:inline-flex;align-items:center">📲 نزّل التطبيق</a>':'')+'<button class="ibg" type="button">تثبيت</button><button class="ibl" type="button">لاحقًا</button></div>';
 d.body.appendChild(bn);
 function hb(w){bn.hidden=true;if(w)try{ls.setItem("miadak_inst_later",String(Date.now()))}catch(e){}}
 function later(){try{var t=+ls.getItem("miadak_inst_later");return t&&Date.now()-t<7*864e5}catch(e){return false}}
