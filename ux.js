@@ -45,6 +45,7 @@ function busy(){
 }
 function hideBars(){
   var n=document.getElementById("nwv"); if(n)n.parentNode.removeChild(n);
+  var b=document.getElementById("ib"); if(b)b.hidden=true;
 }
 function showUpdate(){
   if(document.getElementById("nwv"))return;
