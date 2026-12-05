@@ -47,13 +47,14 @@ function specSym(q){for(var i=0;i<SYM.length;i++){if(SYM[i][1].test(q)){for(var 
 function childQ(q){return KID.test(q)}
 function rowText(d){return N((d["التخصص"]||"")+" "+(d["النوع"]||"")+" "+(d["الاسم"]||""))}
 function specOf(q){var s=specSym(q);if(s)return s;for(var i=0;i<SPECS.length;i++){if(SPECS[i][1].test(q))return SPECS[i]}return null}
-function rowMatch(d,sp){var t=rowText(d),n=N(d["النوع"]);
+function rowMatch(d,sp){var t=N((d["التخصص"]||"")+" "+(d["النوع"]||"")),n=N(d["النوع"]);
  if(sp[0]=="صيدلية")return n.indexOf("صيدل")>-1;
  if(sp[0]=="تحاليل")return n.indexOf("معمل")>-1||t.indexOf("تحاليل")>-1;
  if(sp[0]=="أشعة")return n.indexOf("اشعه")>-1||t.indexOf("اشعه")>-1;
  if(sp[0]=="مستشفى")return n.indexOf("مستشف")>-1||n.indexOf("مركز طبي")>-1;
  if(sp[0]=="جراحة"){return t.indexOf("جراح")>-1}
  if(sp[0]=="نفسي")return t.indexOf("نفس")>-1;
+ if(sp[0]=="جلدية")return /جلديه|جلد|بشره|ليزر|تجميل/.test(t)&&t.indexOf("جراحه")<0;
  return sp[1].test(t)}
 function areas(){var m={};(typeof data!="undefined"?data:[]).forEach(function(d){var a=d["المنطقة"];if(a)m[N(a)]=a;var g=d["المحافظة"];if(g)m[N(g)]=g});m[N("الشرقية")]="الشرقية";return m}
 function areaOf(q){var m=areas(),k=Object.keys(m).sort(function(a,b){return b.length-a.length});
