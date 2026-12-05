@@ -38,8 +38,17 @@ function maybeAsk(){
     }).catch(function(){askLoc()});
   }else askLoc();
 }
+function busy(){
+  var a=document.activeElement;
+  if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return true;
+  return /^#\/register/.test(location.hash||"");
+}
+function hideBars(){
+  var n=document.getElementById("nwv"); if(n)n.parentNode.removeChild(n);
+}
 function showUpdate(){
   if(document.getElementById("nwv"))return;
+  if(busy())return;
   var d=document.createElement("div"); d.id="nwv";
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:74px;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0f766e;color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 8px 22px #0f2f2c40;font-weight:800;font-size:14px;direction:rtl;font-family:inherit";
   d.innerHTML='<span>فيه تحديث جديد لميعادك</span><button type="button" style="border:0;background:#fff;color:#0f766e;border-radius:11px;padding:8px 16px;font-weight:800;font-family:inherit;font-size:14px">تحديث</button>';
@@ -55,7 +64,11 @@ function checkData(){
     if(old&&old!==t)showUpdate();
   }).catch(function(){});
 }
-function start(){setTimeout(function(){maybeAsk();checkData()},1200)}
+function start(){
+  document.addEventListener("focusin",function(e){var t=e.target;if(t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))hideBars()},true);
+  window.addEventListener("hashchange",function(){if(busy())hideBars()});
+  setTimeout(function(){maybeAsk();checkData()},1200)
+}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
-if(typeof window!=="undefined")window.__uxTest={askLoc:askLoc,showUpdate:showUpdate,checkData:checkData,KEY:KEY,EKEY:EKEY};
+if(typeof window!=="undefined")window.__uxTest={askLoc:askLoc,showUpdate:showUpdate,checkData:checkData,hideBars:hideBars,busy:busy,KEY:KEY,EKEY:EKEY};
 })();
