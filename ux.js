@@ -53,7 +53,7 @@ function showUpdate(){
   var d=document.createElement("div"); d.id="nwv";
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:74px;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0f766e;color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 8px 22px #0f2f2c40;font-weight:800;font-size:14px;direction:rtl;font-family:inherit";
   d.innerHTML='<span>فيه تحديث جديد لميعادك</span><button type="button" style="border:0;background:#fff;color:#0f766e;border-radius:11px;padding:8px 16px;font-weight:800;font-family:inherit;font-size:14px">تحديث</button>';
-  d.querySelector("button").onclick=function(){if(window.__hardRefresh)window.__hardRefresh();else location.reload()};
+  d.querySelector("button").onclick=function(){if(window.__hardRefresh)window.__hardRefresh();else location.reload()};var xb=document.createElement("button");xb.type="button";xb.setAttribute("aria-label","إغلاق");xb.textContent="×";xb.style.cssText="border:0;background:transparent;color:#fff;font-size:24px;font-weight:600;line-height:1;width:44px;height:40px;padding:0;margin:0 -8px 0 0;border-radius:10px;opacity:.85;font-family:inherit";xb.onclick=function(){d.remove()};d.appendChild(xb);
   document.body.appendChild(d);
 }
 function checkData(){
