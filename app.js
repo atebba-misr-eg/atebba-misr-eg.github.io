@@ -64,6 +64,10 @@ function nearTap(){const b=$("near");nearMsg("");if(userPos){userPos=null;b.text
  if(!navigator.geolocation){nearMsg("المتصفح ده مش بيدعم تحديد الموقع. جرب تفتح الموقع من Safari.");b.textContent="📍 جرب تاني";return}
  b.textContent="جاري تحديد موقعك...";
  navigator.geolocation.getCurrentPosition(p=>{userPos=[p.coords.latitude,p.coords.longitude];ev("near",{});render();b.textContent="✅ مرتب بالأقرب (اضغط للإلغاء)"},nearErr,{enableHighAccuracy:false,timeout:15000,maximumAge:300000})}
+function isVip(d){return String(d["الباقة"]||"").trim().toLowerCase()=="vip"}
+function photoOf(d){return String(d["صور"]||"").split(/[;،,\n]/).map(function(x){return x.trim()}).filter(Boolean)}
+function photoHtml(d){var p=photoOf(d),n=String(d["الاسم"]||"").replace(/^\s*(أ\.\s*د\.?|د\.|دكتور|دكتورة)\s*/,"").trim();if(p.length)return '<img class="vp" src="'+esc(p[0])+'" alt="'+esc(d["الاسم"])+'" loading="lazy">';return '<i class="av vav">'+esc(n?n.charAt(0):"⭐")+'</i>'}
+function vfeat(d){var o=[],h=String(d["مواعيد العمل"]||"").trim(),s=String(d["الخدمات"]||"").trim(),p=photoOf(d);if(h)o.push('<div>🕐 '+esc(h)+'</div>');if(s)o.push('<div>🧾 '+esc(s)+'</div>');if(p.length>1)o.push('<div>🖼 '+p.length+' صور</div>');return o.length?'<div class="vfeat">'+o.join("")+'</div>':''}
 function render(){
  const res=groupBy(data.filter(rowOK));if(userPos)res.sort((a,b)=>gdist(a)-gdist(b));else{const TOPT=["مستشفى","مركز طبي","مركز أشعة","صيدلية"],nk=s=>(s||"").replace(/^\s*(أ\.\s*د\.?|د\.|دكتورة|دكتور|الدكتورة|الدكتور)\s*/,"").replace(/[أإآ]/g,"ا").trim(),rk=r=>TOPT.includes(r[0]["النوع"])?0:1;res.sort((x,y)=>rk(x)-rk(y)||nk(x[0]["الاسم"]).localeCompare(nk(y[0]["الاسم"]),"ar"))}
  {const vr=r=>r.some(x=>String(x["الباقة"]||"").trim().toLowerCase()=="vip")?0:1;res.sort((p,q)=>vr(p)-vr(q))}
@@ -86,13 +90,13 @@ function render(){
  if(home){const seen=new Set(),nw=[];for(let i=data.length-1;i>=0&&nw.length<5;i--){const k=gk(data[i]);if(!seen.has(k)){seen.add(k);nw.push(data[i])}}
   $("newest").innerHTML='<h3 class="feath neww">🆕 جديد على ميعادك</h3>'+nw.map(d=>'<a class="nw" href="#p='+lid(d)+'"><b>'+esc(d["الاسم"])+'</b><span>'+esc([d["التخصص"]||d["النوع"],d["المنطقة"]].filter(Boolean).join(" - "))+'</span></a>').join("")}
  $("list").innerHTML=res.map(rs=>{const d=rs[0],tot=data.filter(x=>gk(x)==gk(d)).length,others=[...new Set(rs.slice(1).map(x=>x["المنطقة"]).filter(Boolean))].filter(x=>x!=d["المنطقة"]);
-  return `<div class="card" data-id="${lid(d)}"><i class="av">${CATICON[catOf(d)]||"🩺"}</i><h2>${esc(d["الاسم"])}</h2>
+  const vp=isVip(d);return `<div class="card${vp?" vipcard":""}" data-id="${lid(d)}">${vp?photoHtml(d):`<i class="av">${CATICON[catOf(d)]||"🩺"}</i>`}${vp?'<div class="vipstrip">⭐ موثق VIP</div>':""}<h2>${esc(d["الاسم"])}</h2>
   <span class="tag">${esc(d["النوع"])}</span>${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""}${tot>1?`<span class="tag">${tot} فروع</span>`:""}
   <div class="addr">${esc(d["المنطقة"])}${d["العنوان"]?" - "+esc(d["العنوان"]):""}</div>${dtag(rs)}
   ${others.length?`<div class="muted">وكمان في: ${esc(others.join("، "))}</div>`:""}
   <div class="btns">${btns(d)}</div>${shbtn(d)}
   <a class="more" href="#p=${lid(d)}">${tot>1?"كل الفروع":"التفاصيل"} ‹</a>
-  ${d["تاريخ التأكيد"]?`<div class="upd">آخر تأكيد: ${esc(d["تاريخ التأكيد"])}</div>`:""}</div>`}).join("")||(EMPTYMSG[cat]?'<div class="empty"><div>'+(CATICON[cat]||"🩺")+'</div><b>'+EMPTYMSG[cat]+'</b></div>':'<div class="empty"><div>🔎</div><b>مفيش نتائج</b><p class="muted">جرّب كلمة تانية أو شيّل الفلتر.</p></div>');
+  ${vp?vfeat(d):""}${d["تاريخ التأكيد"]?`<div class="upd">آخر تأكيد: ${esc(d["تاريخ التأكيد"])}</div>`:""}</div>`}).join("")||(EMPTYMSG[cat]?'<div class="empty"><div>'+(CATICON[cat]||"🩺")+'</div><b>'+EMPTYMSG[cat]+'</b></div>':'<div class="empty"><div>🔎</div><b>مفيش نتائج</b><p class="muted">جرّب كلمة تانية أو شيّل الفلتر.</p></div>');
 }
 function show(){
  const m=/^#p=([a-z0-9]+)$/.exec(location.hash),g0=m&&data.find(x=>lid(x)==m[1]);
@@ -146,7 +150,7 @@ setTimeout(function(){var hb=document.getElementById("hb");if(hb&&!hb.querySelec
 
 (function(){var st=document.createElement("style");st.textContent=".cats{grid-template-columns:repeat(5,1fr)!important;gap:6px!important}.catpin{display:contents}.cats .cat{min-height:92px;padding:8px 2px 7px;gap:4px;border-radius:14px}.cats .cat .ci{width:34px;height:34px;border-radius:11px;font-size:19px}.cats .cat .cn{font-size:10.5px;line-height:1.25;padding:0}.cats .cat .cc{font-size:9.5px;padding:0 5px}.cats .cat.soon .cc{background:#fff3dc;color:#9a6200}.cats .cat.soon .ci{opacity:.75}";document.head.appendChild(st)})();
 
-window.MV="66";
+window.MV="67";
 window.__hardRefresh=async function(){try{var u=[location.pathname,"./","index.html","data.csv","manifest.json"];document.querySelectorAll("script[src],link[rel=stylesheet][href]").forEach(function(e){var a=e.getAttribute("src")||e.getAttribute("href");if(a&&a.indexOf("http")!==0&&a.indexOf("data:")!==0)u.push(a)});await Promise.all(u.map(function(x){return fetch(x,{cache:"reload"}).catch(function(){})}))}catch(x){}location.replace(location.pathname+"?r="+Date.now()+location.hash)};
 (function(){var st=document.createElement("style");st.textContent="#ver{display:block;text-align:center;font-size:12px;color:#7b8c8a;padding:10px 0 18px;direction:rtl}#nav #ver{padding:14px 0 4px}#nwv{position:fixed;left:12px;right:12px;bottom:74px;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0f766e;color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 8px 22px #0f2f2c40;font-weight:800;font-size:14px;direction:rtl}#nwv button{border:0;background:#fff;color:#0f766e;border-radius:11px;padding:8px 16px;font-weight:800;font-family:inherit;font-size:14px}";document.head.appendChild(st);
 function put(){var t="النسخة v"+window.MV;var n=document.getElementById("nav");if(n&&!n.querySelector("#ver")){var a=document.createElement("span");a.id="ver";a.textContent=t;n.appendChild(a)}if(!document.getElementById("verf")){var b=document.createElement("span");b.id="ver";b.className="";b.setAttribute("data-f","1");b.textContent=t;b.style.cssText="";document.body.appendChild(b);b.id="verf";b.style.cssText="display:block;text-align:center;font-size:12px;color:#7b8c8a;padding:10px 0 18px"}}
