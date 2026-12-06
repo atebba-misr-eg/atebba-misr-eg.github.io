@@ -50,8 +50,14 @@ function groupBy(rows){const m=new Map();rows.forEach(d=>{const k=gk(d);if(!m.ha
 let userPos=null;
 function coords(d){const ml=d["رابط الموقع"]||"";const m=/query=(-?\d+\.\d+)(?:%2C|,)(-?\d+\.\d+)/.exec(ml)||/@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(ml);return m?[+m[1],+m[2]]:null}
 function km(a,b){const r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))}
-function gdist(rs){let m=1e9;if(!userPos)return m;rs.forEach(d=>{const c=coords(d);if(c)m=Math.min(m,km(userPos,c))});return m}
-function dtag(rs){const k=gdist(rs);return k<1e9?`<div class="muted">📍 يبعد حوالي ${k<1?"أقل من 1":k<10?k.toFixed(1):Math.round(k)} كم (تقريبًا)</div>`:""}
+const AREA_FB={"اولاد صقر":[30.9303,31.6975],"القرين":[30.6161,31.7353],"صان الحجر":[30.9769,31.88],"منشاه ابو عمر":[30.9075,32.0225],"سعود":[30.8651,31.9652],"الاسماعيليه":[30.5833,32.2667],"ميت غمر":[30.7167,31.25]};
+function anrm(s){return String(s||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim()}
+let _ac=null,_acn=-1;
+function acent(){if(_ac&&_acn===data.length)return _ac;_acn=data.length;_ac={};const g={};data.forEach(d=>{const c=coords(d);if(!c)return;const k=anrm(d["المنطقة"]);(g[k]=g[k]||[]).push(c)});for(const k in g){const a=g[k].map(x=>x[0]).sort((p,q)=>p-q),o=g[k].map(x=>x[1]).sort((p,q)=>p-q),m=a.length>>1;_ac[k]=[a[m],o[m]]}for(const k in AREA_FB)if(!_ac[k])_ac[k]=AREA_FB[k];return _ac}
+function epos(d){const c=coords(d);if(c)return c;return acent()[anrm(d["المنطقة"])]||null}
+function gex(rs){return rs.some(d=>coords(d))}
+function gdist(rs){let m=1e9;if(!userPos)return m;rs.forEach(d=>{const c=epos(d);if(c)m=Math.min(m,km(userPos,c))});return m}
+function dtag(rs){const k=gdist(rs);return k<1e9?`<div class="muted">📍 ${gex(rs)?"يبعد حوالي":"تقريبًا"} ${k<1?"أقل من 1":k<10?k.toFixed(1):Math.round(k)} كم ${gex(rs)?"(تقريبًا)":"(حسب المنطقة)"}</div>`:""}
 function shurl(d){return location.origin+location.pathname+"#p="+lid(d)}
 function shbtn(d){const t=d["الاسم"]+(d["التخصص"]?" - "+d["التخصص"]:"")+(d["المنطقة"]?" - "+d["المنطقة"]:"")+"\nميعادك: "+shurl(d);return `<a class="shbtn" data-ev="share" data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t)}">↗ شارك على واتساب</a>`}
 function nearMsg(h){let m=$("nearmsg");if(!m){$("near").insertAdjacentHTML("afterend",'<div id="nearmsg" class="nearmsg" hidden></div>');m=$("nearmsg")}m.innerHTML=h||"";m.hidden=!h}
@@ -63,7 +69,7 @@ function nearErr(e){const b=$("near");b.textContent="📍 جرب تاني";const
 function nearTap(){const b=$("near");nearMsg("");if(userPos){userPos=null;b.textContent="📍 رتّب الأقرب ليا";render();return}
  if(!navigator.geolocation){nearMsg("المتصفح ده مش بيدعم تحديد الموقع. جرب تفتح الموقع من Safari.");b.textContent="📍 جرب تاني";return}
  b.textContent="جاري تحديد موقعك...";
- navigator.geolocation.getCurrentPosition(p=>{userPos=[p.coords.latitude,p.coords.longitude];ev("near",{});render();b.textContent="✅ مرتب بالأقرب (اضغط للإلغاء)"},nearErr,{enableHighAccuracy:false,timeout:15000,maximumAge:300000})}
+ {const ok=p=>{userPos=[p.coords.latitude,p.coords.longitude];ev("near",{});render();b.textContent="✅ مرتب بالأقرب (اضغط للإلغاء)"};navigator.geolocation.getCurrentPosition(ok,e=>{if(e&&e.code!==1)navigator.geolocation.getCurrentPosition(ok,nearErr,{enableHighAccuracy:true,timeout:20000,maximumAge:0});else nearErr(e)},{enableHighAccuracy:false,timeout:12000,maximumAge:300000})}}
 function todayISO(){var t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}
 function isVip(d){if(String(d["الباقة"]||"").trim().toLowerCase()!="vip")return false;var e=String(d["اشتراك_الى"]||d["اشتراك_إلى"]||"").trim().slice(0,10);return e?e>=todayISO():true}
 function photoOf(d){return String(d["صور"]||"").split(/[;،,\n]/).map(function(x){return x.trim()}).filter(Boolean)}
@@ -153,7 +159,7 @@ setTimeout(function(){var hb=document.getElementById("hb");if(hb&&!hb.querySelec
 
 (function(){var st=document.createElement("style");st.textContent=".cats{grid-template-columns:repeat(5,1fr)!important;gap:6px!important}.catpin{display:contents}.cats .cat{min-height:92px;padding:8px 2px 7px;gap:4px;border-radius:14px}.cats .cat .ci{width:34px;height:34px;border-radius:11px;font-size:19px}.cats .cat .cn{font-size:10.5px;line-height:1.25;padding:0}.cats .cat .cc{font-size:9.5px;padding:0 5px}.cats .cat.soon .cc{background:#fff3dc;color:#9a6200}.cats .cat.soon .ci{opacity:.75}";document.head.appendChild(st)})();
 
-window.MV="71";
+window.MV="72";
 window.__hardRefresh=async function(){try{var u=[location.pathname,"./","index.html","data.csv","manifest.json"];document.querySelectorAll("script[src],link[rel=stylesheet][href]").forEach(function(e){var a=e.getAttribute("src")||e.getAttribute("href");if(a&&a.indexOf("http")!==0&&a.indexOf("data:")!==0)u.push(a)});await Promise.all(u.map(function(x){return fetch(x,{cache:"reload"}).catch(function(){})}))}catch(x){}location.replace(location.pathname+"?r="+Date.now()+location.hash)};
 (function(){var st=document.createElement("style");st.textContent="#ver{display:block;text-align:center;font-size:12px;color:#7b8c8a;padding:10px 0 18px;direction:rtl}#nav #ver{padding:14px 0 4px}#nwv{position:fixed;left:12px;right:12px;bottom:74px;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0f766e;color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 8px 22px #0f2f2c40;font-weight:800;font-size:14px;direction:rtl}#nwv button{border:0;background:#fff;color:#0f766e;border-radius:11px;padding:8px 16px;font-weight:800;font-family:inherit;font-size:14px}";document.head.appendChild(st);
 function put(){var t="النسخة v"+window.MV;var n=document.getElementById("nav");if(n&&!n.querySelector("#ver")){var a=document.createElement("span");a.id="ver";a.textContent=t;n.appendChild(a)}if(!document.getElementById("verf")){var b=document.createElement("span");b.id="ver";b.className="";b.setAttribute("data-f","1");b.textContent=t;b.style.cssText="";document.body.appendChild(b);b.id="verf";b.style.cssText="display:block;text-align:center;font-size:12px;color:#7b8c8a;padding:10px 0 18px"}}
@@ -205,8 +211,8 @@ function rowsOf(d){return data.filter(function(x){return gk(x)==gk(d)})}
 function dec(){
  var cs=document.querySelectorAll("#list .card[data-id]");
  for(var i=0;i<cs.length;i++){var c=cs[i];var o=c.querySelector(".dst");if(o)o.remove();if(!userPos)continue;
-  var id=c.getAttribute("data-id"),r=data.find(function(x){return lid(x)==id});if(!r)continue;var m=1e9;rowsOf(r).forEach(function(x){var k=coords(x);if(k)m=Math.min(m,km(userPos,k))});
-  if(m<1e9){var s=document.createElement("span");s.className="dst";s.textContent="📍 يبعد "+(m<10?m.toFixed(1):Math.round(m))+" كم";var a=c.querySelector(".addr");if(a)a.insertAdjacentElement("beforebegin",s)}}
+  var id=c.getAttribute("data-id"),r=data.find(function(x){return lid(x)==id});if(!r)continue;var m=1e9,ex=false;rowsOf(r).forEach(function(x){var k=epos(x);if(k)m=Math.min(m,km(userPos,k));if(coords(x))ex=true});
+  if(m<1e9){var s=document.createElement("span");s.className="dst";s.textContent=(ex?"📍 يبعد ":"📍 تقريبًا ")+(m<10?m.toFixed(1):Math.round(m))+(ex?" كم":" كم (حسب المنطقة)");var a=c.querySelector(".addr");if(a)a.insertAdjacentElement("beforebegin",s)}}
  qf()}
 function qf(){var h=!cat&&!$("q").value.trim(),q=document.getElementById("qf");if(!q){q=document.createElement("div");q.id="qf";$("list").insertAdjacentElement("beforebegin",q);
   q.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var k=b.getAttribute("data-k"),v=b.getAttribute("data-v");
