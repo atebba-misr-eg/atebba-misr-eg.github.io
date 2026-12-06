@@ -24,7 +24,7 @@ d.body.appendChild(bn);
 function hb(w){bn.hidden=true;if(w)try{ls.setItem("miadak_inst_later",String(Date.now()))}catch(e){}}
 function later(){try{var t=+ls.getItem("miadak_inst_later");return t&&Date.now()-t<7*864e5}catch(e){return false}}
 function go(){track("install-click");if(dp){var p=dp;dp=null;hb(false);p.prompt();if(p.userChoice)p.userChoice.then(function(r){track("install-"+(r&&r.outcome))})}else{hb(false);if(nav&&nav.classList.contains("open")){var o=d.getElementById("ov");if(o)o.click()}sh.hidden=false}}
-bn.querySelector(".ibg").onclick=go;
+bn.querySelector("button.ibg").onclick=go;
 bn.querySelector(".ibl").onclick=function(){hb(true)};
 var nav=d.getElementById("nav");
 if(nav){var a=d.createElement("a");a.href="#";a.id="ninst";a.textContent="📲 ثبّت ميعادك على الشاشة";a.onclick=function(e){e.preventDefault();go()};var f=nav.querySelector(".nfoot");nav.insertBefore(a,f||null)}
