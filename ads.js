@@ -11,7 +11,7 @@ window.ADS=[
 
 /* اعلانات مجدولة: تظهر من from لـ to وبعد كده تختفي لوحدها */
 window.ADS_SCHED=[
- {from:"2026-12-06",to:"2026-12-13",type:"card",photo:"photos/mohamed-ahmady.jpg",alt:"د. محمد الأحمدي",title:"د. محمد الأحمدي",text:'<span class="of">استشارى جراحة العظام والكسور ومناظير المفاصل وإصابات الملاعب</span><span class="of">الحسينية - دار العظام - خلف موقف الأتوبيسات</span>',btn:"اتصل",pname:"د. محمد الأحمدي",ptype:"دكتور",pspec:"جراحة عظام"},
+ {from:"2026-12-06",to:"2026-12-13",type:"card",photo:"photos/mohamed-ahmady.jpg",alt:"د. محمد الأحمدي",title:"د. محمد الأحمدي",text:'<span class="of">استشارى جراحة العظام والكسور ومناظير المفاصل وإصابات الملاعب</span><span class="of">الحسينية - خلف موقف الأتوبيسات</span>',btn:"اتصل",pname:"د. محمد الأحمدي",ptype:"دكتور",pspec:"جراحة عظام"},
  {from:"2026-12-06",to:"2026-12-13",type:"card",gold:1,icon:"💊",photo:"photos/pharmacy-hygieia.png",alt:"صيدلية د. أحمد عبدالعظيم",
 title:"صيدلية د. أحمد عبدالعظيم",
 text:'<span class="of">صيدلية في المساعيد - بجوار مسجد عثمان بن عفان</span><span class="of">مواعيد العمل: من ٨ صباحًا لـ١١ مساءً</span>',
