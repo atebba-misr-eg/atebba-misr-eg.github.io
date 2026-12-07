@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#FFF6E9">
+<title>عدّ الفواكه — حكايات وألعاب</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="index.html"><img class="logo" src="favicon.svg" alt="الرئيسية"></a>
+    <div class="brand">عدّ الفواكه<small>عدّ الفواكه واختار الرقم الصح</small></div>
+    <a class="btn btn-ghost btn-sm back-btn" href="index.html">🏠</a>
+  </header>
+
+  <div class="scorebar"><span>⭐</span><span class="stars" id="score">٠ / ٦</span></div>
+
+  <div class="panel" id="panel">
+    <p class="q" id="q">فيه كام تفاحة؟</p>
+    <div class="count-card" id="fruits"></div>
+    <div class="answers" id="answers"></div>
+  </div>
+
+  <div id="doneBox"></div>
+
+  <footer><span class="ver">v1</span></footer>
+</div>
+
+<script>
+const FRUITS = [
+  {e:'🍎', n:'تفاحة'}, {e:'🍌', n:'موزة'}, {e:'🍓', n:'فراولة'},
+  {e:'🍊', n:'برتقالة'}, {e:'🍇', n:'عنب'}, {e:'🍉', n:'بطيخة'}
+];
+const TOTAL = 6;
+const q = document.getElementById('q');
+const fruits = document.getElementById('fruits');
+const answers = document.getElementById('answers');
+const scoreEl = document.getElementById('score');
+const panel = document.getElementById('panel');
+const doneBox = document.getElementById('doneBox');
+
+let round = 0, score = 0, locked = false;
+
+function ar(n){ return String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
+function rnd(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+function newRound(){
+  locked = false;
+  const f = pick(FRUITS);
+  const max = round < 2 ? 5 : 9;
+  const n = rnd(1, max);
+  q.textContent = 'فيه كام ' + f.n + '؟';
+  fruits.innerHTML = '';
+  for (let i=0;i<n;i++){
+    const s = document.createElement('span');
+    s.textContent = f.e;
+    s.style.animation = 'pop .3s ' + (i*0.05) + 's both';
+    fruits.appendChild(s);
+  }
+
+  const opts = new Set([n]);
+  while (opts.size < 4){
+    const v = n + pick([-2,-1,1,2,3]);
+    if (v >= 1 && v <= 12 && v !== n) opts.add(v);
+  }
+  const list = [...opts].sort(() => Math.random() - .5);
+  answers.innerHTML = '';
+  list.forEach(v => {
+    const b = document.createElement('button');
+    b.className = 'ans'; b.textContent = ar(v);
+    b.addEventListener('click', () => choose(b, v === n, n));
+    answers.appendChild(b);
+  });
+}
+
+function choose(btn, right, n){
+  if (locked) return;
+  if (right){
+    locked = true;
+    btn.classList.add('right');
+    score++;
+    scoreEl.textContent = ar(score) + ' / ' + ar(TOTAL);
+    tone(700,.1); tone(980,.16,'sine',0.1);
+    if (navigator.vibrate) navigator.vibrate(18);
+    round++;
+    setTimeout(() => {
+      if (round >= TOTAL) win(); else newRound();
+    }, 700);
+  } else {
+    btn.classList.add('wrong','shake');
+    tone(200,.16,'triangle');
+    setTimeout(() => { btn.classList.remove('wrong','shake'); }, 620);
+  }
+}
+
+function win(){
+  panel.style.display = 'none';
+  doneBox.innerHTML = '<div class="done-card"><div class="big">🎉</div>' +
+    '<h2>برافو! عدّيت كل حاجة</h2>' +
+    '<div class="moral">' + ar(score) + ' من ' + ar(TOTAL) + ' صح</div>' +
+    '<button class="btn btn-primary" onclick="restart()">🔁 العب تاني</button>' +
+    '<a class="btn btn-teal" href="game-shapes.html">🧩 لعبة الأشكال</a>' +
+    '<a class="btn btn-ghost" href="index.html">🏠 الرئيسية</a></div>';
+  [523,659,784,1047].forEach((f,k)=>tone(f,.18,'sine',k*0.1));
+}
+
+function restart(){
+  round = 0; score = 0;
+  scoreEl.textContent = '٠ / ' + ar(TOTAL);
+  panel.style.display = '';
+  doneBox.innerHTML = '';
+  newRound();
+}
+
+let actx;
+function tone(f, dur, type, delay){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type||'sine'; o.frequency.value = f;
+    o.connect(g); g.connect(actx.destination);
+    const t = actx.currentTime + (delay||0);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.12, t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+
+newRound();
+</script>
+</body>
+</html>
