@@ -192,5 +192,3 @@ function answer(q,raw){
 document.getElementById("askr").addEventListener("submit",function(e){e.preventDefault();ask(I.value)});
 if(typeof window!=="undefined")window.__askTest={N:N,specOf:specOf,areaOf:areaOf,rowMatch:rowMatch,relevant:relevant,route:route,childQ:childQ,localAnswer:localAnswer,waBtn:waBtn,card:card};
 })();
-;
-})();
