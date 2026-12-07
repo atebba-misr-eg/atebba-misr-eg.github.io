@@ -57,7 +57,7 @@ function build(){
   matched = 0; selected = null;
   doneBox.innerHTML = '';
   document.querySelector('.panel').style.display = '';
-  scoreEl.textContent = '٠ / ٤';
+  scoreEl.textContent = '٠ من ٤';
   tray.innerHTML = ''; slots.innerHTML = '';
 
   shuffle(SHAPES).forEach(s => {
@@ -94,7 +94,7 @@ function tryPlace(slot, shape){
     const chip = document.querySelector('.shape[data-id="' + shape.id + '"]');
     if (chip) chip.classList.add('done');
     matched++;
-    scoreEl.textContent = ar(matched) + ' / ٤';
+    scoreEl.textContent = ar(matched) + ' من ٤';
     good();
     if (navigator.vibrate) navigator.vibrate(18);
     document.querySelectorAll('.slot').forEach(x => x.classList.remove('hint'));
