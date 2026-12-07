@@ -3,7 +3,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 REPO="atebba-misr-eg/atebba-misr-eg.github.io"
-TOKEN_FILE="${GITHUB_TOKEN_FILE:-$HOME/.vault/gh-token}"
+TOKEN_FILE="${GITHUB_TOKEN_FILE:-$(ls -1 "$HOME"/.vault/*/password 2>/dev/null | head -1)}"
 MSG="${1:-نشر تلقائي}"
 BRANCH=main
 
