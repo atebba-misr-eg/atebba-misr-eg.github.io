@@ -1,0 +1,123 @@
+// فحص ميعادك: محلي قبل النشر (بدون وسوم) وبعد النشر (--live)
+import fs from 'fs';
+import path from 'path';
+import {execFileSync} from 'child_process';
+import {createRequire} from 'module';
+const req = createRequire(import.meta.url);
+const {JSDOM, VirtualConsole} = req('jsdom');
+
+const root = process.cwd();
+const LIVE = process.argv.includes('--live');
+const BASE = process.env.SITE || 'https://atebba-misr-eg.github.io/';
+const EXPECTED_ROWS = Number(process.env.EXPECTED_ROWS || 633);
+const COLS = ['الاسم','النوع','المنطقة','العنوان','منشور'];
+const fail = m => { console.error('FAIL: ' + m); process.exit(1); };
+const ok = m => console.log('ok: ' + m);
+
+function csvRows(t) {
+  t = t.replace(/^\uFEFF/, '');
+  let n = 0, q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c === '"') { q = !q; continue; }
+    if (!q && c === '\n') n++;
+  }
+  if (t.length && t[t.length - 1] !== '\n') n++;
+  return n - 1;
+}
+
+async function loadLocal() {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  return {html, get: async u => {
+    const p = path.join(root, String(u).split('?')[0]);
+    if (!fs.existsSync(p)) throw new Error('missing ' + u);
+    return fs.readFileSync(p, 'utf8');
+  }};
+}
+async function loadLive() {
+  const html = await (await fetch(BASE + '?pf=' + Date.now())).text();
+  const cache = {};
+  return {html, get: async u => {
+    if (!(u in cache)) cache[u] = await (await fetch(new URL(u, BASE))).text();
+    return cache[u];
+  }};
+}
+
+function countCards(html, get, rows) {
+  return new Promise(async (resolve, reject) => {
+    const srcs = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]).filter(s => !/^https?:/.test(s));
+    const clean = html.replace(/<script[^>]*src="[^"]*"[^>]*>\s*<\/script>/g, '');
+    const errors = [];
+    const vc = new VirtualConsole();
+    vc.on('jsdomError', e => errors.push(String(e.message || e).slice(0, 200)));
+    const dom = new JSDOM(clean, {url: BASE, runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc});
+    const w = dom.window;
+    w.fetch = async u => {
+      const url = new URL(String(u), BASE);
+      if (LIVE && url.origin !== new URL(BASE).origin) return {ok: false, status: 404, text: async () => '', json: async () => ({})};
+      const txt = await get(url.pathname + url.search);
+      return {ok: true, status: 200, text: async () => txt, json: async () => JSON.parse(txt)};
+    };
+    if (!w.matchMedia) w.matchMedia = () => ({matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}});
+    try {
+      for (const s of srcs) {
+        const el = w.document.createElement('script');
+        el.textContent = await get(s);
+        w.document.body.appendChild(el);
+      }
+      w.document.dispatchEvent(new w.Event('DOMContentLoaded', {bubbles: true}));
+      w.dispatchEvent(new w.Event('load'));
+    } catch (e) { return resolve({cards: 0, vip: 0, ads: 0, errors: [String(e.message || e)]}); }
+    await new Promise(r => setTimeout(r, 3000));
+    resolve({
+      cards: w.document.querySelectorAll('.card').length,
+      vip: w.document.querySelectorAll('.vipcard').length,
+      ads: (w.ADS || []).length,
+      errors: errors.slice(0, 4)
+    });
+  });
+}
+
+if (LIVE) {
+  const {html, get} = await loadLive();
+  const csv = await get('data.csv');
+  const rows = csvRows(csv);
+  const r = await countCards(html, get, rows);
+  console.log(JSON.stringify({site: BASE, rows, ...r}));
+  if (r.cards === 0) fail('الصفحة الحية مفيش فيها كروت');
+  if (r.vip === 0) fail('الصفحة الحية مفيش فيها كارت مميز');
+  if (r.ads === 0) fail('الصفحة الحية مفيش فيها إعلانات');
+  ok('الموقع الحي سليم: ' + r.cards + ' كارت، ' + r.vip + ' مميز، ' + r.ads + ' إعلان');
+  process.exit(0);
+}
+
+// محلي
+const jsFiles = fs.readdirSync(root).filter(f => f.endsWith('.js'));
+for (const f of jsFiles) {
+  try { execFileSync(process.execPath, ['--check', f], {stdio: 'pipe'}); }
+  catch (e) { fail('خطأ syntax في ' + f + ': ' + String(e.stderr || e).slice(0, 300)); }
+}
+ok('syntax لـ ' + jsFiles.length + ' ملف JS');
+
+const csv = fs.readFileSync(path.join(root, 'data.csv'), 'utf8');
+const rows = csvRows(csv);
+if (rows !== EXPECTED_ROWS) fail('عدد صفوف data.csv ' + rows + ' والمتوقع ' + EXPECTED_ROWS);
+ok('data.csv فيه ' + rows + ' صف');
+
+const header = csv.replace(/^\uFEFF/, '').split(/\r?\n/)[0];
+for (const c of COLS) if (header.indexOf(c) < 0) fail('عمود ناقص في data.csv: ' + c);
+ok('الأعمدة المطلوبة موجودة');
+
+const {html, get} = await loadLocal();
+const missing = [];
+for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) if (!/^https?:/.test(m[1]) && !/\?v=/.test(m[1])) missing.push(m[1]);
+if (missing.length) fail('ملفات في index.html من غير ?v=: ' + missing.join(', '));
+ok('كل الملفات في index.html عليها رقم نسخة');
+
+const r = await countCards(html, get, rows);
+console.log(JSON.stringify(r));
+if (r.errors.length) fail('أخطاء في التشغيل: ' + r.errors.join(' | '));
+if (r.cards === 0) fail('مفيش كروت في الصفحة محليًا');
+if (r.vip === 0) fail('مفيش كارت مميز محليًا');
+if (r.ads === 0) fail('مفيش إعلانات محليًا');
+ok('PASS: ' + r.cards + ' كارت، ' + r.vip + ' مميز، ' + r.ads + ' إعلان - ينفع تنشر');
