@@ -90,7 +90,7 @@ function render(){
  if(!$("sech"))$("cats").insertAdjacentHTML("beforebegin",'<h3 id="sech" class="feath">الأقسام</h3>');$("sech").hidden=!home;
  {const fr=home?groupBy(data.filter(d=>d["مميز"]=="نعم")):[];
   $("feat").hidden=!home;
-  $("feat").innerHTML=fr.length?'<h3 class="feath">⭐ مميز</h3>'+fr.map(rs=>{const d=rs[0];return '<div class="card featc"><h2>'+esc(d["الاسم"])+'</h2><span class="tag">'+esc(d["النوع"])+'</span>'+(d["التخصص"]?'<span class="tag">'+esc(d["التخصص"])+'</span>':"")+'<div class="addr">'+esc(d["المنطقة"])+'</div><div class="btns">'+btns(d)+'</div><a class="more" href="#p='+lid(d)+'">التفاصيل ‹</a></div>'}).join(""):'<h3 class="feath">⭐ مميز</h3><div id="adslot"></div>'}
+  $("feat").innerHTML=fr.length?'<h3 class="feath">⭐ مميز</h3>'+fr.map(rs=>{const d=rs[0];return '<div class="card featc"><h2>'+esc(d["الاسم"])+'</h2><span class="tag">'+esc(d["النوع"])+'</span> '+(d["التخصص"]?'<span class="tag">'+esc(d["التخصص"])+'</span>':"")+'<div class="addr">'+esc(d["المنطقة"])+'</div><div class="btns">'+btns(d)+'</div><a class="more" href="#p='+lid(d)+'">التفاصيل ‹</a></div>'}).join(""):'<h3 class="feath">⭐ مميز</h3><div id="adslot"></div>'}
  $("count").textContent=res.length+" نتيجة";
  if(!$("near")&&data.some(coords)){$("count").insertAdjacentHTML("beforebegin",'<button type="button" id="near" class="nearbtn">📍 رتّب الأقرب ليا</button>');$("near").addEventListener("click",nearTap)}
  if($("near"))$("near").hidden=home;
@@ -100,7 +100,7 @@ function render(){
   $("newest").innerHTML='<h3 class="feath neww">🆕 جديد على ميعادك</h3>'+nw.map(d=>'<a class="nw" href="#p='+lid(d)+'"><b>'+esc(d["الاسم"])+'</b><span>'+esc([d["التخصص"]||d["النوع"],d["المنطقة"]].filter(Boolean).join(" - "))+'</span></a>').join("")}
  $("list").innerHTML=res.map(rs=>{const d=rs[0],tot=data.filter(x=>gk(x)==gk(d)).length,others=[...new Set(rs.slice(1).map(x=>x["المنطقة"]).filter(Boolean))].filter(x=>x!=d["المنطقة"]);
   const vp=isVip(d);return `<div class="card${vp?" vipcard":""}" data-id="${lid(d)}">${vp?photoHtml(d):`<i class="av">${CATICON[catOf(d)]||"🩺"}</i>`}${vp?'<div class="vipstrip">⭐ موثق VIP</div>':""}${d["العيادة"]?`<div class="clinic">${esc(d["العيادة"])}</div>`:""}<h2>${esc(d["الاسم"])}</h2>
-  <span class="tag">${esc(d["النوع"])}</span>${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""}${tot>1?`<span class="tag">${tot} فروع</span>`:""}
+  <span class="tag">${esc(d["النوع"])}</span> ${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""} ${tot>1?`<span class="tag">${tot} فروع</span>`:""}
   <div class="addr">${esc(d["المنطقة"])}${d["العنوان"]?" - "+esc(d["العنوان"]):""}</div>${dtag(rs)}
   ${others.length?`<div class="muted">وكمان في: ${esc(others.join("، "))}</div>`:""}
   <div class="btns">${btns(d)}</div>${vp?socialBtns(d):""}${shbtn(d)}
@@ -117,7 +117,7 @@ function show(){
  const body=rows.length==1?dl(d)+`<div class="btns big">${btns(d)}</div>`:
   rows.map((b,i)=>`<div class="branch"><h3>${esc(b["المنطقة"]||("فرع "+(i+1)))}</h3>${dl(b)}<div class="btns big">${btns(b)}</div></div>`).join("");
  $("detail").innerHTML=`<a class="back" href="#" id="back">› رجوع للقائمة</a><div class="card"><i class="av big">${CATICON[catOf(d)]||"🩺"}</i><h1>${esc(d["الاسم"])}</h1>
-  <span class="tag">${esc(d["النوع"])}</span>${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""}${rows.length>1?`<span class="tag">${rows.length} فروع</span>`:""}
+  <span class="tag">${esc(d["النوع"])}</span> ${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""} ${rows.length>1?`<span class="tag">${rows.length} فروع</span>`:""}
   ${body}
   <a class="share shwa" data-ev="share" data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(d["الاسم"]+" - ميعادك\n"+shurl(d))}">↗ شارك على واتساب</a><button type="button" class="share" id="share">نسخ الرابط أو مشاركة</button><div id="shmsg" class="muted"></div></div>`;
  $("listview").hidden=true;$("detail").hidden=false;window.scrollTo(0,0);
