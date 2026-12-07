@@ -21,7 +21,7 @@ function fill(sel,key,base){const ex=[...new Set(data.map(d=>d[key]).filter(Bool
  v.forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;$(sel).appendChild(o)})}
 function esc(s){return (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function ev(n,d){try{if(window.umami)umami.track(n,d||{})}catch(e){}}
-function lid(d){let h=5381,n=gk(d);for(let i=0;i<n.length;i++)h=((h*33)^n.charCodeAt(i))>>>0;return h.toString(36)}
+function lid(d){if(d["معرف"])return d["معرف"];let h=5381,n=gk(d);for(let i=0;i<n.length;i++)h=((h*33)^n.charCodeAt(i))>>>0;return h.toString(36)}
 function btns(d){
  const phs=(d["التليفون"]||"").split("/").map(x=>x.replace(/\s/g,"")).filter(Boolean),wa=intl(d["واتساب"]);
  const ml=(d["رابط الموقع"]||"").trim();const mq=[d["الاسم"],d["العنوان"],d["المنطقة"]].filter(Boolean).join(" ");
