@@ -10,7 +10,7 @@ const root = process.cwd();
 const LIVE = process.argv.includes('--live');
 const BASE = process.env.SITE || 'https://atebba-misr-eg.github.io/';
 const EXPECTED_ROWS = Number(process.env.EXPECTED_ROWS || 633);
-const COLS = ['الاسم','النوع','المنطقة','العنوان','منشور'];
+const COLS = ['الاسم','النوع','المنطقة','العنوان','منشور','فيه رقم'];
 const fail = m => { console.error('FAIL: ' + m); process.exit(1); };
 const ok = m => console.log('ok: ' + m);
 
@@ -71,6 +71,8 @@ function countCards(html, get, rows) {
     await new Promise(r => setTimeout(r, 3000));
     resolve({
       cards: w.document.querySelectorAll('.card').length,
+      calloffs: w.document.querySelectorAll('.calloff').length,
+      calls: w.document.querySelectorAll('a.call[data-pid]').length,
       vip: w.document.querySelectorAll('.vipcard').length,
       ads: (w.ADS || []).length,
       errors: errors.slice(0, 4)
@@ -120,5 +122,8 @@ if (r.errors.length) fail('أخطاء في التشغيل: ' + r.errors.join(' |
 if (r.cards === 0) fail('مفيش كروت في الصفحة محليًا');
 if (r.vip === 0) fail('مفيش كارت مميز محليًا');
 if (r.ads === 0) fail('مفيش إعلانات محليًا');
-ok('PASS: ' + r.cards + ' كارت، ' + r.vip + ' مميز، ' + r.ads + ' إعلان - ينفع تنشر');
+if (!r.calloffs) fail('مفيش أى زرار اتصال رمادى للكروت اللى من غير رقم');
+if (!r.calls) fail('مفيش أى زرار اتصال أخضر شغال');
+if ((r.calloffs + r.calls) !== r.cards) fail('عدد زراير الاتصال (' + r.calloffs + ' رمادى + ' + r.calls + ' أخضر) مش مطابق لعدد الكروت ' + r.cards);
+ok('PASS: ' + r.cards + ' كارت (' + r.calls + ' زرار شغال، ' + r.calloffs + ' رمادى)، ' + r.vip + ' مميز، ' + r.ads + ' إعلان - ينفع تنشر');
 process.exit(0);

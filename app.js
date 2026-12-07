@@ -27,7 +27,8 @@ function btns(d){
  const ml=(d["رابط الموقع"]||"").trim();const mq=[d["الاسم"],d["العنوان"],d["المنطقة"]].filter(Boolean).join(" ");
  const mp=/^https?:\/\//i.test(ml)?ml:"";
  const da=`data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}"`;
- return (`<a class="call" data-ev="call" ${da} data-pid="${lid(d)}" href="#">اتصال</a>`)+(wa?`<a class="wa" data-ev="whatsapp" ${da} href="https://wa.me/${wa}">واتساب</a>`:"")+(mp?`<a class="map" data-ev="map" ${da} target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:"");
+ const hasPh=d["فيه رقم"]=="نعم";
+ return (hasPh?`<a class="call" data-ev="call" ${da} data-pid="${lid(d)}" href="#">اتصال</a>`:`<span class="calloff" ${da} aria-disabled="true">اتصال</span>`)+(wa?`<a class="wa" data-ev="whatsapp" ${da} href="https://wa.me/${wa}">واتساب</a>`:"")+(mp?`<a class="map" data-ev="map" ${da} target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:"");
 }
 let cat="";
 const CATRX=[["مخ وأعصاب","🧠",/مخ|أعصاب|اعصاب/],["عظام","🦴",/عظام|علاج طبيعي/],["أطفال","👶",/أطفال|اطفال/],["نساء وتوليد","🤰",/نساء|توليد/],["قلب","❤️",/قلب/],["صدر","🫁",/صدر/],["باطنة","🩺",/باطنة/],["مسالك بولية","💧",/مسالك|بولية/],["عيون","👁️",/عيون|رمد/],["جراحة تجميل","💉",/جراحة التجميل|حروق|جراحة اليد/],["جراحة عامة","✂️",/جراحة/],["جلدية","🧴",/جلد/],["تغذية","🥗",/تغذية/],["أسنان","🦷",/أسنان|اسنان/]];
@@ -43,6 +44,15 @@ function paintCats(){const m=new Map();data.forEach(d=>{const c=catOf(d);if(!m.h
  const tile=k=>{const n=m.has(k)?m.get(k).size:0;return '<button type="button" class="cat'+(n?'':' soon')+'" data-cat="'+esc(k)+'"><span class="ci">'+(CATICON[k]||"🩺")+'</span><span class="cn">'+esc(k)+'</span><span class="cc">'+(n?n:"قريبًا")+'</span></button>'};
  $("cats").innerHTML='<div class="catpin">'+PIN.map(tile).join("")+'</div>'+keys.map(tile).join("")}
 function gk(d){return (d["الاسم"]||"")+"|"+catOf(d)}
+// العنوان الكافى: مش فاضي، ومش مجرد اسم المركز/المدينة/القرية اللى هو فيها
+function addressOK(d){
+ const n=s=>String(s||"").replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\p{L}\p{N} ]/gu," ").replace(/\s+/g," ").trim();
+ const a=n(d["العنوان"]);if(!a)return false;
+ const area=n(d["المنطقة"]).split(" ").filter(w=>w&&["مركز","مدينة","قرية"].indexOf(w)<0);
+ const rest=a.split(" ").filter(w=>w&&["مركز","مدينة","قرية","شارع","بجوار","امام","فوق","تحت","من","في","علي","على","عند","ال"].indexOf(w)<0&&area.indexOf(w)<0);
+ return rest.length>0||/\d{2,}/.test(a);
+}
+function cardComplete(d){return d["فيه رقم"]=="نعم"&&addressOK(d)}
 function rowOK(d){const q=norm($("q").value),t=$("type").value,sp=$("spec").value,a=$("area").value,g=$("gov").value;
  return (!cat||catOf(d)==cat)&&(!t||d["النوع"]==t)&&(!sp||d["التخصص"]==sp)&&(!g||govOf(d)==g)&&(!a||d["المنطقة"]==a)&&
   (!q||norm([d["الاسم"],d["التخصص"],govOf(d),d["المنطقة"],d["العنوان"],d["النوع"]].join(" ")).includes(q))}
@@ -133,7 +143,9 @@ async function init(){
  const url=window.SHEET_CSV_URL||"data.csv";
  try{const u=window.SHEET_CSV_URL?url:url+"?t="+Date.now();const r=await fetch(u,{cache:"no-store"});data=parseCSV(await r.text())}catch(e){$("list").textContent="تعذر تحميل البيانات";return}
  // ينشر بس اللي موافقته "نعم" واسمه موجود
- data=data.filter(d=>d["الاسم"]&&(d["منشور"]||d["موافقة النشر"])=="نعم");
+ // شرط النشر: اسم + علامة نشر = نعم. وللكروت الجديدة كمان: رقم موجود + عنوان كافٍ.
+ // الكروت القديمة (منشور_سابق=نعم) مستثناة وبتفضل زى ما هى.
+ data=data.filter(d=>d["الاسم"]&&(d["منشور"]||d["موافقة النشر"])=="نعم"&&(d["منشور_سابق"]=="نعم"||cardComplete(d)));
  fill("type","النوع",TYPES);fill("spec","التخصص");{const gs=[...new Set(data.map(govOf).filter(Boolean))].sort((a,b)=>GOVS.indexOf(a)-GOVS.indexOf(b));
  gs.forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;$("gov").appendChild(o)});}
  function fillCities(){const g=$("gov").value,a=$("area");a.innerHTML='<option value="">كل المدن والمراكز</option>';a.hidden=!g;if(g)govCities(g).filter(c=>data.some(d=>govOf(d)==g&&d["المنطقة"]==c)).forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;a.appendChild(o)})}

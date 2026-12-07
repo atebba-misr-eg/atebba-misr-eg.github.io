@@ -107,7 +107,7 @@ function chips(a){C.innerHTML="";a.forEach(function(t){var b=document.createElem
 function card(d){var ph=(d["التليفون"]||"").split("/").map(function(x){return x.replace(/\s/g,"")}).filter(Boolean);
  var id=typeof lid=="function"?lid(d):"";
  return '<div class="ac"><b>'+E(d["الاسم"])+'</b><span class="at">'+E(d["التخصص"]||d["النوع"])+'</span><div class="ad">'+E([d["المنطقة"],d["العنوان"]].filter(Boolean).join(" - "))+'</div><div class="ab">'+
- (id?'<a class="askcall" data-pid="'+id+'" data-ev="call" data-name="'+E(d["الاسم"])+'" data-type="'+E(d["النوع"])+'" href="#">اتصال</a>':'')+(id?'<a class="askdet" data-go href="#p='+id+'">التفاصيل</a>':'')+'</div></div>'}
+ (id&&d["فيه رقم"]=="نعم"?'<a class="askcall" data-pid="'+id+'" data-ev="call" data-name="'+E(d["الاسم"])+'" data-type="'+E(d["النوع"])+'" href="#">اتصال</a>':'')+(id?'<a class="askdet" data-go href="#p='+id+'">التفاصيل</a>':'')+'</div></div>'}
 function open_(){p.classList.add("on");fab.classList.remove("on");if(first){first=false;msg("أهلًا بيك في ميعادك! اسألني عن دكتور أو صيدلية أو معمل وفي أنهي مدينة. مثال: «عايز دكتور عظام في الزقازيق».","b");chips(["دكتور عظام في الزقازيق","صيدلية في الحسينية","ازاي أسجل نفسي؟","ازاي أثبت الموقع؟","ازاي أعلن؟"])}setTimeout(function(){I.focus()},50)}
 function close_(){p.classList.remove("on");vis()}
 function vis(){var h=location.hash;var home=!h||h=="#"||h=="#home";fab.classList.toggle("on",home&&!p.classList.contains("on"))}
