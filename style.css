@@ -236,3 +236,9 @@ header .logo::before{content:"";display:block;width:22px;height:22px;font-size:0
 @media(max-width:520px){.vp{width:56px;height:56px}}
 
 .clinic{font-size:12.5px;font-weight:800;color:#8a6a12;margin:3px 0 0;letter-spacing:.2px}
+
+/*v3fix: منع صف الفلاتر السريعة من تمديد الصفحة أفقياً على الموبايل*/
+#listview{min-width:0;max-width:100%}
+#listview #qf{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
+#listview #qf>div{min-width:0;max-width:100%}
+#listview #qf .r{min-width:0;max-width:100%;overflow-x:auto}
