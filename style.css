@@ -242,5 +242,3 @@ header .logo::before{content:"";display:block;width:22px;height:22px;font-size:0
 #listview #qf{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
 #listview #qf>div{min-width:0;max-width:100%}
 #listview #qf .r{min-width:0;max-width:100%;overflow-x:auto}
-
-/* نشر تلقائي: 2026-12-07T13:21Z */
