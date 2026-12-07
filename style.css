@@ -147,6 +147,8 @@ select,input{border-radius:16px}
 .btns a{padding:13px 8px;border-radius:15px;font-size:15px;font-weight:800;box-shadow:none}
 .btns a.call{flex:1.7;background:linear-gradient(135deg,#13897e,#0f766e);box-shadow:0 8px 16px #0f766e33}
 .btns a.call::before{content:"📞 "}
+.btns .calloff{flex:1.7;display:inline-flex;align-items:center;justify-content:center;padding:13px 8px;border-radius:15px;font-size:15px;font-weight:800;background:#cfd8d6;color:#6f827f;cursor:not-allowed;box-shadow:none}
+.btns .calloff::before{content:"📞 "}
 .btns a.wa::before{content:"💬 "}
 .btns a.map::before{content:"📍 "}
 .btns a.map{background:#f3f7ff;border:0;color:#1d4ed8}
