@@ -87,7 +87,7 @@ function choose(btn, right, n){
     locked = true;
     btn.classList.add('right');
     score++;
-    scoreEl.textContent = ar(score) + ' / ' + ar(TOTAL);
+    scoreEl.textContent = ar(score) + ' من ' + ar(TOTAL);
     tone(700,.1); tone(980,.16,'sine',0.1);
     if (navigator.vibrate) navigator.vibrate(18);
     round++;
@@ -114,7 +114,7 @@ function win(){
 
 function restart(){
   round = 0; score = 0;
-  scoreEl.textContent = '٠ / ' + ar(TOTAL);
+  scoreEl.textContent = '٠ من ' + ar(TOTAL);
   panel.style.display = '';
   doneBox.innerHTML = '';
   newRound();
