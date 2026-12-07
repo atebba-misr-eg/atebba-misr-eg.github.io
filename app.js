@@ -237,7 +237,3 @@ async function pop(){var home=!cat&&!$("q").value.trim(),p=document.getElementBy
 render();
 }
 })();
-المنطقة"]].filter(Boolean).join(" - "))+'</span></div><span class="n">'+it.n+' ضغطة</span></a>'}).join("")}
-render();
-}
-})();
