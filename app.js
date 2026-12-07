@@ -27,7 +27,7 @@ function btns(d){
  const ml=(d["رابط الموقع"]||"").trim();const mq=[d["الاسم"],d["العنوان"],d["المنطقة"]].filter(Boolean).join(" ");
  const mp=/^https?:\/\//i.test(ml)?ml:"";
  const da=`data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}"`;
- return (phs.length?phs.map((p,i)=>`<a class="call" data-ev="call" ${da} data-ph="${esc(p)}" href="#">اتصال${phs.length>1?" "+(i+1):""}</a>`).join(""):`<span class="calloff" aria-disabled="true" title="الرقم هيضاف قريبًا">اتصال</span>`)+(wa?`<a class="wa" data-ev="whatsapp" ${da} href="https://wa.me/${wa}">واتساب</a>`:"")+(mp?`<a class="map" data-ev="map" ${da} target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:"");
+ return (`<a class="call" data-ev="call" ${da} data-pid="${lid(d)}" href="#">اتصال</a>`)+(wa?`<a class="wa" data-ev="whatsapp" ${da} href="https://wa.me/${wa}">واتساب</a>`:"")+(mp?`<a class="map" data-ev="map" ${da} target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:"");
 }
 let cat="";
 const CATRX=[["مخ وأعصاب","🧠",/مخ|أعصاب|اعصاب/],["عظام","🦴",/عظام|علاج طبيعي/],["أطفال","👶",/أطفال|اطفال/],["نساء وتوليد","🤰",/نساء|توليد/],["قلب","❤️",/قلب/],["صدر","🫁",/صدر/],["باطنة","🩺",/باطنة/],["مسالك بولية","💧",/مسالك|بولية/],["عيون","👁️",/عيون|رمد/],["جراحة تجميل","💉",/جراحة التجميل|حروق|جراحة اليد/],["جراحة عامة","✂️",/جراحة/],["جلدية","🧴",/جلد/],["تغذية","🥗",/تغذية/],["أسنان","🦷",/أسنان|اسنان/]];
@@ -71,7 +71,7 @@ function nearTap(){const b=$("near");nearMsg("");if(userPos){userPos=null;b.text
  b.textContent="جاري تحديد موقعك...";
  {const ok=p=>{userPos=[p.coords.latitude,p.coords.longitude];ev("near",{});render();b.textContent="✅ مرتب بالأقرب (اضغط للإلغاء)"};navigator.geolocation.getCurrentPosition(ok,e=>{if(e&&e.code!==1)navigator.geolocation.getCurrentPosition(ok,nearErr,{enableHighAccuracy:true,timeout:20000,maximumAge:0});else nearErr(e)},{enableHighAccuracy:false,timeout:12000,maximumAge:300000})}}
 function todayISO(){var t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}
-function isVip(d){if(String(d["الباقة"]||"").trim().toLowerCase()!="vip")return false;var e=String(d["اشتراك_الى"]||d["اشتراك_إلى"]||"").trim().slice(0,10);return e?e>=todayISO():true}
+function isVip(d){if(String(d["مميز"]||"").trim()=="نعم")return true;if(String(d["الباقة"]||"").trim().toLowerCase()!="vip")return false;var e=String(d["اشتراك_الى"]||d["اشتراك_إلى"]||"").trim().slice(0,10);return e?e>=todayISO():true}
 function photoOf(d){return String(d["صور"]||"").split(/[;،,\n]/).map(function(x){return x.trim()}).filter(Boolean)}
 function photoHtml(d){var p=photoOf(d),n=String(d["الاسم"]||"").replace(/^\s*(أ\.\s*د\.?|د\.|دكتور|دكتورة)\s*/,"").trim();if(p.length)return '<img class="vp" src="'+esc(p[0])+'" alt="'+esc(d["الاسم"])+'" loading="lazy">';return '<i class="av vav">'+esc(n?n.charAt(0):"⭐")+'</i>'}
 function vfeat(d){var o=[],h=String(d["مواعيد العمل"]||"").trim(),s=String(d["الخدمات"]||"").trim(),p=photoOf(d);if(h)o.push('<div>🕐 '+esc(h)+'</div>');if(s)o.push('<div>🧾 '+esc(s)+'</div>');if(p.length>1)o.push('<div>🖼 '+p.length+' صور</div>');return o.length?'<div class="vfeat">'+o.join("")+'</div>':''}
@@ -79,7 +79,7 @@ function socIcon(t){t=String(t||"").toLowerCase();if(/facebook|فيسبوك|في
 function socialBtns(d){var raw=String(d["روابط"]||"").trim();if(!raw)return "";var out=raw.split(";").map(function(x){x=String(x||"").trim();if(!x)return "";var p=x.split("|");var t=String(p[0]||"").trim(),u=String(p.length>1?p[1]:p[0]).trim();if(!/^https?:\/\//i.test(u)){if(u.indexOf(".")<0)return "";u="https://"+u.replace(/^\/+/,"")}var lab=(p.length>1&&t)?t:"الموقع";return '<a class="soc" target="_blank" rel="noopener" href="'+esc(u)+'">'+socIcon(t)+" "+esc(lab)+"</a>"}).filter(Boolean);return out.length?'<div class="socs">'+out.join("")+'</div>':""}
 function render(){
  const res=groupBy(data.filter(rowOK));if(userPos)res.sort((a,b)=>gdist(a)-gdist(b));else{const TOPT=["مستشفى","مركز طبي","مركز أشعة","صيدلية"],nk=s=>(s||"").replace(/^\s*(أ\.\s*د\.?|د\.|دكتورة|دكتور|الدكتورة|الدكتور)\s*/,"").replace(/[أإآ]/g,"ا").trim(),rk=r=>TOPT.includes(r[0]["النوع"])?0:1;res.sort((x,y)=>rk(x)-rk(y)||nk(x[0]["الاسم"]).localeCompare(nk(y[0]["الاسم"]),"ar"))}
- {const vr=r=>r.some(x=>String(x["الباقة"]||"").trim().toLowerCase()=="vip")?0:1;res.sort((p,q)=>vr(p)-vr(q))}
+ {const vr=r=>r.some(x=>isVip(x))?0:1;res.sort((p,q)=>vr(p)-vr(q))}
  if(!$("cats")){const r0=document.querySelector(".row");r0.insertAdjacentHTML("beforebegin",'<div id="cats" class="cats"></div><div id="catbar" class="catbar" hidden><button type="button" id="catback">‹ كل الأقسام</button><b id="cattitle"></b></div>');
   $("cats").addEventListener("click",e=>{const b=e.target.closest(".cat");if(!b)return;cat=b.getAttribute("data-cat");ev("category",{name:cat});window.scrollTo(0,0);render()});
   $("catback").addEventListener("click",()=>{cat="";$("q").value="";$("gov").value="";$("type").value="";$("spec").value="";$("area").value="";$("area").hidden=true;render()});paintCats()}
@@ -133,7 +133,7 @@ async function init(){
  const url=window.SHEET_CSV_URL||"data.csv";
  try{const u=window.SHEET_CSV_URL?url:url+"?t="+Date.now();const r=await fetch(u,{cache:"no-store"});data=parseCSV(await r.text())}catch(e){$("list").textContent="تعذر تحميل البيانات";return}
  // ينشر بس اللي موافقته "نعم" واسمه موجود
- data=data.filter(d=>d["الاسم"]&&d["موافقة النشر"]=="نعم");
+ data=data.filter(d=>d["الاسم"]&&(d["منشور"]||d["موافقة النشر"])=="نعم");
  fill("type","النوع",TYPES);fill("spec","التخصص");{const gs=[...new Set(data.map(govOf).filter(Boolean))].sort((a,b)=>GOVS.indexOf(a)-GOVS.indexOf(b));
  gs.forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;$("gov").appendChild(o)});}
  function fillCities(){const g=$("gov").value,a=$("area");a.innerHTML='<option value="">كل المدن والمراكز</option>';a.hidden=!g;if(g)govCities(g).filter(c=>data.some(d=>govOf(d)==g&&d["المنطقة"]==c)).forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;a.appendChild(o)})}
@@ -159,7 +159,7 @@ setTimeout(function(){var hb=document.getElementById("hb");if(hb&&!hb.querySelec
 
 (function(){var st=document.createElement("style");st.textContent=".cats{grid-template-columns:repeat(5,1fr)!important;gap:6px!important}.catpin{display:contents}.cats .cat{min-height:92px;padding:8px 2px 7px;gap:4px;border-radius:14px}.cats .cat .ci{width:34px;height:34px;border-radius:11px;font-size:19px}.cats .cat .cn{font-size:10.5px;line-height:1.25;padding:0}.cats .cat .cc{font-size:9.5px;padding:0 5px}.cats .cat.soon .cc{background:#fff3dc;color:#9a6200}.cats .cat.soon .ci{opacity:.75}";document.head.appendChild(st)})();
 
-window.MV="74";
+window.MV="75";
 window.__hardRefresh=async function(){try{var u=[location.pathname,"./","index.html","data.csv","manifest.json"];document.querySelectorAll("script[src],link[rel=stylesheet][href]").forEach(function(e){var a=e.getAttribute("src")||e.getAttribute("href");if(a&&a.indexOf("http")!==0&&a.indexOf("data:")!==0)u.push(a)});await Promise.all(u.map(function(x){return fetch(x,{cache:"reload"}).catch(function(){})}))}catch(x){}location.replace(location.pathname+"?r="+Date.now()+location.hash)};
 (function(){var st=document.createElement("style");st.textContent="#ver{display:block;text-align:center;font-size:12px;color:#7b8c8a;padding:10px 0 18px;direction:rtl}#nav #ver{padding:14px 0 4px}#nwv{position:fixed;left:12px;right:12px;bottom:74px;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0f766e;color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 8px 22px #0f2f2c40;font-weight:800;font-size:14px;direction:rtl}#nwv button{border:0;background:#fff;color:#0f766e;border-radius:11px;padding:8px 16px;font-weight:800;font-family:inherit;font-size:14px}";document.head.appendChild(st);
 function put(){var t="النسخة v"+window.MV;var n=document.getElementById("nav");if(n&&!n.querySelector("#ver")){var a=document.createElement("span");a.id="ver";a.textContent=t;n.appendChild(a)}if(!document.getElementById("verf")){var b=document.createElement("span");b.id="ver";b.className="";b.setAttribute("data-f","1");b.textContent=t;b.style.cssText="";document.body.appendChild(b);b.id="verf";b.style.cssText="display:block;text-align:center;font-size:12px;color:#7b8c8a;padding:10px 0 18px"}}
@@ -234,6 +234,10 @@ async function pop(){var home=!cat&&!$("q").value.trim(),p=document.getElementBy
  else if(j&&j.items){total=j.total||0;j.items.forEach(function(it){var r=data.find(function(x){return x["الاسم"]==it.name});if(r)items.push({r:r,n:it.n})})}
  if(total<30||items.length<3)return;
  p.hidden=false;p.innerHTML='<h3 class="feath">🔥 الأكثر بحثًا'+(dm?' <span class="dm">(نموذج تجريبي، أرقام وهمية)</span>':"")+'</h3>'+items.slice(0,5).map(function(it){var d=it.r;return '<a href="#p='+lid(d)+'"><div><b>'+esc(d["الاسم"])+'</b><br><span>'+esc([d["التخصص"]||d["النوع"],d["المنطقة"]].filter(Boolean).join(" - "))+'</span></div><span class="n">'+it.n+' ضغطة</span></a>'}).join("")}
+render();
+}
+})();
+المنطقة"]].filter(Boolean).join(" - "))+'</span></div><span class="n">'+it.n+' ضغطة</span></a>'}).join("")}
 render();
 }
 })();
