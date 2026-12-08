@@ -249,7 +249,7 @@ header .logo::before{content:"";display:block;width:22px;height:22px;font-size:0
 #listview #qf .r{min-width:0;max-width:100%;overflow-x:auto}
 
 /* أيقونات التخصصات */
-.av svg,.ci svg{width:26px;height:26px;display:block}
+.av svg,.ci svg{width:28px;height:28px;display:block}
 .av.big svg{width:32px;height:32px}
 .cat .ci{color:#0f766e}
 .card .av{color:#0f766e}
