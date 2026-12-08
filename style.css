@@ -253,3 +253,5 @@ header .logo::before{content:"";display:block;width:22px;height:22px;font-size:0
 .av.big svg{width:32px;height:32px}
 .cat .ci{color:#0f766e}
 .card .av{color:#0f766e}
+/* أيقونات الأقسام: صور ثلاثية الأبعاد بدل الخطوط */
+.av svg,.av.big svg{width:88%;height:88%;display:block}.ci svg{width:84%;height:84%;display:block}
