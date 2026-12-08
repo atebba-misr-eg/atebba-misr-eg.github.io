@@ -165,6 +165,7 @@ function renderPage(c) {
   const namesForDesc = sorted.slice(0, 3).map(d => nrm(d["الاسم"])).join("، ");
   const desc = `${f.label} في ${area}${gov ? "، " + gov : ""}: ${n} ${f.unit} — ${namesForDesc}. العناوين وأرقام التليفون والمواعيد على ميعادك.`.slice(0, 300);
 
+  const withPhone = sorted.filter(d => d["فيه رقم"] === "نعم").length;
   const cards = sorted.map(d => {
     const name = nrm(d["الاسم"]);
     const spec = nrm(d["التخصص"] || d["النوع"]);
@@ -239,7 +240,7 @@ function renderPage(c) {
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="${withPhone ? "index,follow" : "noindex,follow"}">
 <link rel="canonical" href="${c.url}">
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><meta property="og:site_name" content="ميعادك">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${c.url}">
@@ -262,7 +263,7 @@ ${otherFamsSameArea.length ? `<h3 class="sect">تخصصات تانية في ${es
 <footer><b style="color:#fff">ميعادك</b> | دليل أطباء مصر<br>البيانات بتتحدث من أصحابها وممكن تكون قديمة، اتأكد قبل ما تروح.<br><a href="${SITE}/#/terms">الشروط والأحكام</a><a href="${SITE}/#/privacy">الخصوصية</a><a href="${SITE}/">الرئيسية</a><br><span style="font-size:12px">جميع الحقوق محفوظة © 2026 M&amp;Y Group</span></footer>
 <script src="${SITE}/ph.js?v=1"></script><script src="${SITE}/home.js?v=1"></script>
 </body></html>`;
-  return { html, n, h1, title };
+  return { html, n, h1, title, withPhone };
 }
 
 // ---------- تنفيذ ----------
@@ -291,7 +292,8 @@ let sm = fs.readFileSync(smPath, "utf8");
 const blocks = [...sm.matchAll(/<url>[\s\S]*?<\/url>/g)].map(x => x[0]);
 const kept = blocks.filter(b => !/<loc>[^<]*\/s\//.test(b));
 const today = new Date().toISOString().slice(0, 10);
-const added = made.map(m => `  <url><loc>${m.url}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`);
+const indexable = made.filter(m => m.withPhone > 0);
+const added = indexable.map(m => `  <url><loc>${m.url}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`);
 const rebuilt = sm.replace(/<url>[\s\S]*<\/url>/, kept.join("\n")).replace("</urlset>", added.join("\n") + "\n</urlset>");
 fs.writeFileSync(smPath, rebuilt);
-console.log(`sitemap: ${kept.length} رابط قديم + ${added.length} جديد`);
+console.log(`sitemap: ${kept.length} رابط قديم + ${added.length} جديد (${made.length - added.length} صفحة noindex مش في الخريطة)`);

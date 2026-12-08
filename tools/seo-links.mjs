@@ -73,7 +73,8 @@ if (fs.existsSync(sDir)) {
       const h1 = ((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, '').trim();
       const m = h1.match(/^(.*?)\s*في\s*([^،]+)(?:،.*)?$/);
       if (!m) continue;
-      extra.push({ city: m[2].trim(), label: h1.replace(/،.*$/, '').trim(), url: 's/' + spec + '/' + f });
+      const noindex = /<meta name="robots" content="noindex/.test(html);
+      extra.push({ city: m[2].trim(), label: h1.replace(/،.*$/, '').trim(), url: 's/' + spec + '/' + f, noindex });
     }
   }
 }
@@ -148,7 +149,7 @@ fs.writeFileSync(path.join(ROOT, 'specialties.html'), hub());
 const today = new Date().toISOString().slice(0, 10);
 const urls = [BASE, BASE + 'specialties.html'];
 for (const g of groups) for (const it of g.items) if (it.slug) urls.push(BASE + it.slug + '.html');
-for (const e of extra) urls.push(BASE + e.url);
+for (const e of extra) if (!e.noindex) urls.push(BASE + e.url);
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(u => `<url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n') + '\n</urlset>\n';
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap);
