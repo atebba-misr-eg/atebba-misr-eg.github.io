@@ -33,7 +33,18 @@ function go(){
     '.pvn b{font-size:13.5px;font-weight:800;color:#0f2f2c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.pvn i{font-style:normal;font-size:11.5px;color:#7b8b89;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.pvc{flex:none;font-size:12px;font-weight:800;color:#0f766e;background:#e6f4f1;border-radius:999px;padding:2px 9px;min-width:26px;text-align:center}',
-    '.pvtm{font-size:12.5px;color:#7b8b89;text-align:center;padding:10px 4px}'
+    '.pvtm{font-size:12.5px;color:#7b8b89;text-align:center;padding:10px 4px}',
+    'html.dark #pvb{background:#2a2410;color:#f6d365}',
+    'html.dark #pvtbtn{background:#16231f;border-color:#243634;color:#e4efed}',
+    'html.dark #pvtbtn .pvs{background:#1b3a36;color:#9ee0d6}',
+    'html.dark #pvtbtn .pva{color:#7fd4c9}',
+    'html.dark #pvtp{background:#16231f;border-color:#243634}',
+    'html.dark .pvtr{border-bottom-color:#243634}',
+    'html.dark .pvr{background:#1b3a36;color:#9ee0d6}',
+    'html.dark .pvn b{color:#e4efed}',
+    'html.dark .pvn i{color:#9db4b0}',
+    'html.dark .pvc{background:#1b3a36;color:#9ee0d6}',
+    'html.dark .pvtt{color:#9db4b0}'
   ].join("");
   document.head.appendChild(st);
 
@@ -45,7 +56,7 @@ function go(){
   var svc=document.getElementById("svc");
   var wrap=document.createElement("div");
   wrap.id="pvtw";
-  wrap.innerHTML='<button type="button" id="pvtbtn" aria-expanded="false" aria-controls="pvtp"><span class="pvi" aria-hidden="true">🔥</span><span class="pvt">الأكثر زيارة</span><span class="pvs">آخر ٧ أيام</span><span class="pva" aria-hidden="true">▾</span></button><div id="pvtp" hidden><div class="pvtt">آخر تحديث <span id="pvtu">—</span></div><div id="pvtl" class="pvtl"><div class="pvtm">بنحمّل الأرقام…</div></div></div>';
+  wrap.innerHTML='<button type="button" id="pvtbtn" aria-expanded="false" aria-controls="pvtp"><span class="pvi" aria-hidden="true">🔥</span><span class="pvt">الأكثر زيارة</span><span class="pvs">آخر ٧ أيام</span><span class="pva" aria-hidden="true">▾</span></button><div id="pvtp" hidden><div class="pvtt">عدد مرات فتح الكارت · آخر تحديث <span id="pvtu">—</span></div><div id="pvtl" class="pvtl"><div class="pvtm">بنحمّل الأرقام…</div></div></div>';
   svc.parentNode.insertBefore(wrap,svc);
 
   var btn=document.getElementById("pvtbtn");
