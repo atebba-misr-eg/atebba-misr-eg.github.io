@@ -83,15 +83,20 @@ for (const it of list) {
 // ===== تحويل الـ id لاسم من data.csv =====
 const rows = parseCSV(fs.readFileSync(path.join(root, 'data.csv'), 'utf8'));
 const byId = new Map();
+const byExact = new Map();
 const byName = new Map();
 const nz = s => String(s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
 for (const d of rows) {
   const id = lid(d);
   if (!byId.has(id)) byId.set(id, d);
-  const k = nz(d['الاسم']);
+  const raw = String(d['الاسم'] || '').trim();
+  if (raw && !byExact.has(raw)) byExact.set(raw, d);
+  const k = nz(raw);
   if (k && !byName.has(k)) byName.set(k, d);
 }
 function resolveName(nm) {
+  const raw = String(nm || '').trim();
+  if (byExact.has(raw)) return byExact.get(raw);
   const k = nz(nm);
   if (!k) return null;
   if (byName.has(k)) return byName.get(k);
@@ -116,7 +121,7 @@ for (const [nm, n] of names) {
   if (!d) { missing.push(nm); continue; }
   const id = lid(d);
   const cur = merged.get(id);
-  if (cur) cur.n += n; else merged.set(id, { id, name: d['الاسم'], n });
+  if (cur) cur.n += n; else merged.set(id, { id, name: nm || d['الاسم'], n });
 }
 const items = [...merged.values()].sort((a, b) => b.n - a.n).slice(0, LIMIT);
 if (!items.length) { console.error('FAIL: مفيش أي كارت مطابق لبيانات data.csv'); process.exit(1); }

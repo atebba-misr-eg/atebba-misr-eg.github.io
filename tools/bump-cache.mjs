@@ -3,7 +3,7 @@ import fs from 'fs';
 import crypto from 'crypto';
 import path from 'path';
 const root = process.cwd();
-const assets = ['icons.js','app.js','ph.js','ask.js','ux.js','edit.js','fb.js','reg.js','home.js','qr.js','config.js','ads.js','install.js','style.css','preview.js'];
+const assets = ['icons.js','app.js','ph.js','ask.js','ux.js','edit.js','fb.js','reg.js','home.js','qr.js','config.js','ads.js','install.js','style.css','top.js'];
 const htmlPath = path.join(root, 'index.html');
 let html = fs.readFileSync(htmlPath, 'utf8');
 const report = [];
