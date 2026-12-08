@@ -112,7 +112,7 @@ function render(){
  if(home){const seen=new Set(),nw=[];for(let i=data.length-1;i>=0&&nw.length<5;i--){const k=gk(data[i]);if(!seen.has(k)){seen.add(k);nw.push(data[i])}}
   $("newest").innerHTML='<h3 class="feath neww">🆕 جديد على ميعادك</h3>'+nw.map(d=>'<a class="nw" href="#p='+lid(d)+'"><b>'+esc(d["الاسم"])+'</b><span>'+esc([d["التخصص"]||d["النوع"],d["المنطقة"]].filter(Boolean).join(" - "))+'</span></a>').join("")}
  $("list").innerHTML=res.map(rs=>{const d=rs[0],tot=data.filter(x=>gk(x)==gk(d)).length,others=[...new Set(rs.slice(1).map(x=>x["المنطقة"]).filter(Boolean))].filter(x=>x!=d["المنطقة"]);
-  const vp=isVip(d),vt=vipTier(d);return `<div class="card${vp?" vipcard"+(vt==="red"?" red":""):""}" data-id="${lid(d)}">${vp?photoHtml(d):`<i class="av">${CATICON[catOf(d)]||"🩺"}</i>`}${vp?(vt==="red"?'<div class="vipstrip redstrip">🔴 موثق VIP أحمر</div>':'<div class="vipstrip">⭐ موثق VIP ذهبي</div>'):""}${d["العيادة"]?`<div class="clinic">${esc(d["العيادة"])}</div>`:""}<h2>${esc(d["الاسم"])}</h2>
+  const vp=isVip(d),vt=vipTier(d);return `<div class="card${vp?" vipcard"+(vt==="red"?" red":""):""}" data-id="${lid(d)}">${vp?photoHtml(d):`<i class="av">${CATICON[catOf(d)]||"🩺"}</i>`}${vp?(vt==="red"?'<div class="vipstrip redstrip">موثق VIP أحمر</div>':'<div class="vipstrip">⭐ موثق VIP ذهبي</div>'):""}${d["العيادة"]?`<div class="clinic">${esc(d["العيادة"])}</div>`:""}<h2>${esc(d["الاسم"])}</h2>
   <span class="tag">${esc(d["النوع"])}</span> ${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""} ${tot>1?`<span class="tag">${tot} فروع</span>`:""}
   <div class="addr">${esc(d["المنطقة"])}${d["العنوان"]?" - "+esc(d["العنوان"]):""}</div>${dtag(rs)}
   ${others.length?`<div class="muted">وكمان في: ${esc(others.join("، "))}</div>`:""}
