@@ -127,7 +127,20 @@ function show(){
  const rows=data.filter(x=>gk(x)==gk(g0)).sort((a,b)=>Number(rowOK(b))-Number(rowOK(a))),d=rows[0];
  document.title=d["الاسم"]+" - ميعادك";
  const noteOf=b=>b["ملاحظات"]&&!/تجريبي/.test(b["ملاحظات"])?b["ملاحظات"]:"";
- const dl=b=>`<dl>${govOf(b)?`<dt>المحافظة</dt><dd>${esc(govOf(b))}</dd>`:""}${b["المنطقة"]?`<dt>المدينة أو المركز</dt><dd>${esc(b["المنطقة"])}</dd>`:""}${b["العنوان"]?`<dt>العنوان</dt><dd>${esc(b["العنوان"])}</dd>`:""}${noteOf(b)?`<dt>ملاحظات</dt><dd>${esc(noteOf(b))}</dd>`:""}${b["تاريخ التأكيد"]?`<dt>آخر تأكيد</dt><dd>${esc(b["تاريخ التأكيد"])}</dd>`:""}</dl>`;
+ function noteRows(b){var t=noteOf(b);if(!t)return "";
+  function cut(x){return String(x||"").replace(/^[\s.،:؛\-]+|[\s.،؛\-]+$/g,"").trim()}
+  var MK=[["serv",/الخدمات\s*:/],["sch",/المواعيد\s*:/],["em",/رقم\s*الطوارئ\s*:/]],pos=[];
+  MK.forEach(function(m){var r=m[1].exec(t);if(r)pos.push({k:m[0],i:r.index,len:r[0].length})});
+  pos.sort(function(a,b){return a.i-b.i});
+  var o={desc:"",serv:"",sch:"",em:""};
+  if(!pos.length)o.desc=t;else{o.desc=t.slice(0,pos[0].i);pos.forEach(function(p,ix){var e=ix+1<pos.length?pos[ix+1].i:t.length;o[p.k]=t.slice(p.i+p.len,e)})}
+  var h="";
+  if(cut(o.desc))h+='<dt>نبذة</dt><dd>'+esc(cut(o.desc))+'</dd>';
+  if(cut(o.serv)){var it=cut(o.serv).split(/[،,]\s*/).filter(Boolean);h+='<dt>الخدمات</dt><dd><ul class="svc" style="margin:4px 0;padding-inline-start:20px">'+it.map(function(x){return '<li>'+esc(cut(x))+'</li>'}).join("")+'</ul></dd>'}
+  if(cut(o.sch))h+='<dt>المواعيد</dt><dd>'+esc(cut(o.sch))+'</dd>';
+  if(cut(o.em))h+='<dt>رقم الطوارئ</dt><dd>'+esc(cut(o.em))+'</dd>';
+  return h}
+ const dl=b=>`<dl>${govOf(b)?`<dt>المحافظة</dt><dd>${esc(govOf(b))}</dd>`:""}${b["المنطقة"]?`<dt>المدينة أو المركز</dt><dd>${esc(b["المنطقة"])}</dd>`:""}${b["العنوان"]?`<dt>العنوان</dt><dd>${esc(b["العنوان"])}</dd>`:""}${noteRows(b)}${b["تاريخ التأكيد"]?`<dt>آخر تأكيد</dt><dd>${esc(b["تاريخ التأكيد"])}</dd>`:""}</dl>`;
  const body=rows.length==1?dl(d)+`<div class="btns big">${btns(d)}</div>`:
   rows.map((b,i)=>`<div class="branch"><h3>${esc(b["المنطقة"]||("فرع "+(i+1)))}</h3>${dl(b)}<div class="btns big">${btns(b)}</div></div>`).join("");
  $("detail").innerHTML=`<a class="back" href="#" id="back">› رجوع للقائمة</a><div class="card"><i class="av big">${iconSvg(catOf(d))}</i><h1>${esc(d["الاسم"])}</h1>
