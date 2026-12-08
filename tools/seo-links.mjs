@@ -18,7 +18,10 @@ const CSS = `<style id="seo-links-css">
 .seo-links a{display:inline-block;padding:8px 13px;border:1px solid #d7e6e2;border-radius:999px;background:#fff;color:#0b5f58;font-size:13.5px;line-height:1.55;text-decoration:none;font-weight:700}
 .seo-links a:hover,.seo-links a:focus{border-color:#0f766e;color:#0f766e}
 .seo-links .seo-all,.seo-links .seo-home{display:inline-block;margin:0 0 6px;padding:9px 16px;border-radius:12px;font-size:14px;font-weight:800;text-decoration:none}
-.seo-links .seo-all{background:#0f766e;color:#fff}
+.seo-links .seo-all{background:#0f766e;color:#fff;border:0;font-family:inherit;cursor:pointer}
+.seo-links .seo-all .ar{font-size:12px;margin-inline-start:6px;display:inline-block;transition:transform .18s}
+.seo-links .seo-all[aria-expanded="true"] .ar{transform:rotate(180deg)}
+.seo-links .seo-list{margin-top:8px}.seo-links .seo-list[hidden]{display:none}
 .seo-links .seo-home{background:#fff;color:#0b5f58;border:1px solid #d7e6e2;margin-inline-end:6px}
 .seo-links .seo-more{display:block;width:100%;margin:14px 0 0;padding:11px;border:2px solid #0f766e;border-radius:12px;background:#fff;color:#0f766e;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer}
 @media(max-width:430px){.seo-links{padding:20px 12px 30px}.seo-links h2{font-size:17px}.seo-links h3{font-size:14px}.seo-links a{font-size:12.5px;padding:7px 11px;line-height:1.5}}
@@ -37,14 +40,13 @@ function listFor(currentSlug) {
 function blockFor(currentSlug) {
   const nav = [];
   if (currentSlug !== '') nav.push(`<a class="seo-home" href="${BASE}">الرئيسية</a>`);
-  if (currentSlug !== 'specialties') nav.push(`<a class="seo-all" href="${BASE}specialties.html">كل التخصصات والمناطق</a>`);
+  if (currentSlug !== 'specialties') nav.push(`<button class="seo-all" type="button" id="seo-all-btn" aria-expanded="false" aria-controls="seo-list">كل التخصصات والمناطق <span class="ar" aria-hidden="true">▾</span></button>`);
   const all = nav.length ? '  ' + nav.join(' ') + '\n' : '';
-  const more = currentSlug === 'specialties' ? '' : "\n<script id=\"seo-more\">(function(){var sc=document.currentScript,s=sc&&sc.closest?sc.closest('.seo-links'):null;if(!s)return;"+
-"var h3s=[].slice.call(s.querySelectorAll('h3')),uls=[].slice.call(s.querySelectorAll('ul'));if(uls.length<2)return;var open=false,n=0;"+
-"uls.forEach(function(u){n+=u.children.length});var b=document.createElement('button');b.type='button';b.className='seo-more';"+
-"var ap=function(){h3s.forEach(function(h,i){h.style.display=(!open&&i>0)?'none':''});uls.forEach(function(u,i){u.style.display=(!open&&i>0)?'none':''});b.textContent=open?'إظهار أقل':('شوف كل الصفحات ('+n+')')};"+
-"b.onclick=function(){open=!open;ap()};s.appendChild(b);ap()})();<\/script>";
-return `<!--seo-links-start-->\n${CSS}\n<section class="seo-links" aria-label="كل صفحات دليل ميعادك">\n  <h2>كل صفحات دليل ميعادك</h2>\n${all}${listFor(currentSlug)}${more}\n</section>\n<!--seo-links-end-->`;
+  const toggle = currentSlug === 'specialties' ? '' : "\n<script id=\"seo-more\">(function(){var b=document.getElementById('seo-all-btn'),l=document.getElementById('seo-list');if(!b||!l)return;b.addEventListener('click',function(){var o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',o?'false':'true');l.hidden=o})})();<\/script>";
+  if (currentSlug === 'specialties') {
+    return `<!--seo-links-start-->\n${CSS}\n<section class="seo-links" aria-label="كل صفحات دليل ميعادك">\n  <h2>كل صفحات دليل ميعادك</h2>\n${all}${listFor(currentSlug)}\n</section>\n<!--seo-links-end-->`;
+  }
+  return `<!--seo-links-start-->\n${CSS}\n<section class="seo-links" aria-label="كل صفحات دليل ميعادك">\n  <h2>كل صفحات دليل ميعادك</h2>\n${all}<div class="seo-list" id="seo-list" hidden>\n${listFor(currentSlug)}\n  <a href="${BASE}specialties.html">صفحة كل التخصصات والمناطق</a>\n</div>${toggle}\n</section>\n<!--seo-links-end-->`;
 }
 
 const START = '<!--seo-links-start-->';
