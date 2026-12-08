@@ -39,7 +39,7 @@ function blockFor(currentSlug) {
   if (currentSlug !== '') nav.push(`<a class="seo-home" href="${BASE}">الرئيسية</a>`);
   if (currentSlug !== 'specialties') nav.push(`<a class="seo-all" href="${BASE}specialties.html">كل التخصصات والمناطق</a>`);
   const all = nav.length ? '  ' + nav.join(' ') + '\n' : '';
-  const more = currentSlug === 'specialties' ? '' : "\n<script id=\"seo-more\">(function(){var sc=document.currentScript,s=sc&&sc.previousElementSibling;if(!s||!s.classList.contains('seo-links'))return;"+
+  const more = currentSlug === 'specialties' ? '' : "\n<script id=\"seo-more\">(function(){var sc=document.currentScript,s=sc&&sc.closest?sc.closest('.seo-links'):null;if(!s)return;"+
 "var h3s=[].slice.call(s.querySelectorAll('h3')),uls=[].slice.call(s.querySelectorAll('ul'));if(uls.length<2)return;var open=false,n=0;"+
 "uls.forEach(function(u){n+=u.children.length});var b=document.createElement('button');b.type='button';b.className='seo-more';"+
 "var ap=function(){h3s.forEach(function(h,i){h.style.display=(!open&&i>0)?'none':''});uls.forEach(function(u,i){u.style.display=(!open&&i>0)?'none':''});b.textContent=open?'إظهار أقل':('شوف كل الصفحات ('+n+')')};"+
