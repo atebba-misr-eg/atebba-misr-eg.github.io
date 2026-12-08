@@ -1,247 +1,235 @@
 [
-  {
-    "city": "الحسينية",
-    "items": [
-      {
-        "slug": "neurology-husseiniya",
-        "label": "دكتور مخ وأعصاب في الحسينية"
-      },
-      {
-        "slug": "ortho-husseiniya",
-        "label": "دكتور جراحة عظام في الحسينية"
-      },
-      {
-        "slug": "lab-husseiniya",
-        "label": "معمل تحاليل في الحسينية"
-      },
-      {
-        "slug": "pharmacy-husseiniya",
-        "label": "صيدلية في الحسينية"
-      },
-      {
-        "slug": "center-physio-husseiniya",
-        "label": "مركز طبي علاج طبيعي وأمراض العظام في الحسينية"
-      },
-      {
-        "slug": "dental-husseiniya",
-        "label": "دكتور أسنان في الحسينية"
-      },
-      {
-        "slug": "center-echo-husseiniya",
-        "label": "مركز طبي قلب وإيكو في الحسينية"
-      },
-      {
-        "slug": "pediatrics-husseiniya",
-        "label": "دكتور أطفال وحديثي الولادة في الحسينية"
-      },
-      {
-        "slug": "chest-husseiniya",
-        "label": "دكتور صدر في الحسينية"
-      },
-      {
-        "slug": "neurosurgery-husseiniya",
-        "label": "دكتور جراحة المخ والأعصاب والعمود الفقري في الحسينية"
-      },
-      {
-        "slug": "obgyn-infertility-husseiniya",
-        "label": "دكتور نساء وتوليد وعقم في الحسينية"
-      },
-      {
-        "slug": "obgyn-husseiniya",
-        "label": "دكتور نساء وتوليد في الحسينية"
-      },
-      {
-        "slug": "derm-husseiniya",
-        "label": "دكتور أمراض جلدية في الحسينية"
-      },
-      {
-        "slug": "internal-husseiniya",
-        "label": "دكتور باطنة وحميات وحالات حرجة في الحسينية"
-      },
-      {
-        "slug": "general-surgery-husseiniya",
-        "label": "دكتور جراحة عامة ومناظير وأورام في الحسينية"
-      },
-      {
-        "slug": "cardio-husseiniya",
-        "label": "دكتور قلب وأوعية دموية في الحسينية"
-      },
-      {
-        "slug": "derm-cosmetic-husseiniya",
-        "label": "دكتور أمراض جلدية وتجميل في الحسينية"
-      },
-      {
-        "slug": "plastic-husseiniya",
-        "label": "دكتور جراحة التجميل والحروق وجراحة اليد في الحسينية"
-      },
-      {
-        "slug": "urology-husseiniya",
-        "label": "دكتور مسالك بولية في الحسينية"
-      }
-    ]
-  },
-  {
-    "city": "الزقازيق",
-    "items": [
-      {
-        "slug": "neurosurgery-zagazig",
-        "label": "دكتور جراحة المخ والأعصاب والعمود الفقري في الزقازيق"
-      },
-      {
-        "slug": "nutrition-zagazig",
-        "label": "دكتور تغذية علاجية في الزقازيق"
-      },
-      {
-        "slug": "lab-zagazig",
-        "label": "معمل تحاليل في الزقازيق"
-      },
-      {
-        "slug": "urology-surgery-zagazig",
-        "label": "دكتور جراحة المسالك البولية والذكورة والعقم في الزقازيق"
-      },
-      {
-        "slug": "eyes-zagazig",
-        "label": "دكتور طب وجراحة العيون في الزقازيق"
-      }
-    ]
-  },
-  {
-    "city": "فاقوس",
-    "items": [
-      {
-        "slug": "lab-faqous",
-        "label": "معمل تحاليل في فاقوس"
-      },
-      {
-        "slug": "derm-cosmetic-faqous",
-        "label": "دكتور أمراض جلدية وتجميل في فاقوس"
-      }
-    ]
-  },
-  {
-    "city": "بلبيس",
-    "items": [
-      {
-        "slug": "lab-bilbeis",
-        "label": "معمل تحاليل في بلبيس"
-      }
-    ]
-  },
-  {
-    "city": "ههيا",
-    "items": [
-      {
-        "slug": "lab-hehia",
-        "label": "معمل تحاليل في ههيا"
-      }
-    ]
-  },
-  {
-    "city": "أبو حماد",
-    "items": [
-      {
-        "slug": "eyes-abu-hammad",
-        "label": "دكتور طب وجراحة العيون في أبو حماد"
-      }
-    ]
-  },
-  {
-    "city": "العاشر من رمضان",
-    "items": [
-      {
-        "slug": "eyes-10th-ramadan",
-        "label": "دكتور طب وجراحة العيون في العاشر من رمضان"
-      }
-    ]
-  },
-  {
-    "city": "التجمع الخامس",
-    "items": [
-      {
-        "slug": "eyes-tagamoa5",
-        "label": "دكتور طب وجراحة العيون في التجمع الخامس"
-      }
-    ]
-  },
-  {
-    "city": "الإسماعيلية",
-    "items": [
-      {
-        "slug": "neurosurgery-ismailia",
-        "label": "دكتور جراحة المخ والأعصاب والعمود الفقري في الإسماعيلية"
-      }
-    ]
-  },
-  {
-    "city": "بورسعيد",
-    "items": [
-      {
-        "slug": "general-surgery-portsaid",
-        "label": "دكتور جراحة عامة ومناظير وأورام في بورسعيد"
-      }
-    ]
-  },
-  {
-    "city": "صان الحجر",
-    "items": [
-      {
-        "slug": "internal-san-el-hagar",
-        "label": "دكتور باطنة وحميات وحالات حرجة في صان الحجر"
-      }
-    ]
-  },
-  {
-    "city": "منشأة أبو عمر",
-    "items": [
-      {
-        "slug": "obgyn-minshat-abu-omar",
-        "label": "دكتور نساء وتوليد في منشأة أبو عمر"
-      }
-    ]
-  },
-  {
-    "city": "القنايات",
-    "items": [
-      {
-        "slug": "neurosurgery-qanayat",
-        "label": "دكتور جراحة المخ والأعصاب والعمود الفقري في القنايات"
-      }
-    ]
-  },
-  {
-    "city": "ميت غمر",
-    "items": [
-      {
-        "slug": "nutrition-mit-ghamr",
-        "label": "دكتور تغذية علاجية في ميت غمر"
-      }
-    ]
-  },
-  {
-    "city": "سعود",
-    "items": [
-      {
-        "slug": "derm-cosmetic-saoud",
-        "label": "دكتور أمراض جلدية وتجميل في سعود"
-      }
-    ]
-  },
-  {
-    "city": "يشة قايد",
-    "items": [
-      {
-        "slug": "lab-yesha-qayed",
-        "label": "معمل تحاليل في يشة قايد"
-      }
-    ]
-  },
-  {
-    "city": "صفحات تانية",
-    "items": [
-      {
-        "slug": "",
-        "label": "ميعادك | دليل أطباء مصر"
-      }
-    ]
-  }
+ {
+  "city": "الحسينية",
+  "items": [
+   {
+    "slug": "neurology-husseiniya",
+    "label": "دكتور مخ وأعصاب في الحسينية"
+   },
+   {
+    "slug": "ortho-husseiniya",
+    "label": "دكتور جراحة عظام في الحسينية"
+   },
+   {
+    "slug": "lab-husseiniya",
+    "label": "معمل تحاليل في الحسينية"
+   },
+   {
+    "slug": "pharmacy-husseiniya",
+    "label": "صيدلية في الحسينية"
+   },
+   {
+    "slug": "center-physio-husseiniya",
+    "label": "مركز طبي علاج طبيعي وأمراض العظام في الحسينية"
+   },
+   {
+    "slug": "dental-husseiniya",
+    "label": "دكتور أسنان في الحسينية"
+   },
+   {
+    "slug": "center-echo-husseiniya",
+    "label": "مركز طبي قلب وإيكو في الحسينية"
+   },
+   {
+    "slug": "pediatrics-husseiniya",
+    "label": "دكتور أطفال وحديثي الولادة في الحسينية"
+   },
+   {
+    "slug": "chest-husseiniya",
+    "label": "دكتور صدر في الحسينية"
+   },
+   {
+    "slug": "neurosurgery-husseiniya",
+    "label": "دكتور جراحة المخ والأعصاب والعمود الفقري في الحسينية"
+   },
+   {
+    "slug": "obgyn-husseiniya",
+    "label": "دكتور نساء وتوليد في الحسينية"
+   },
+   {
+    "slug": "general-surgery-husseiniya",
+    "label": "دكتور جراحة عامة ومناظير وأورام في الحسينية"
+   },
+   {
+    "slug": "cardio-husseiniya",
+    "label": "دكتور قلب وأوعية دموية في الحسينية"
+   },
+   {
+    "slug": "derm-cosmetic-husseiniya",
+    "label": "دكتور أمراض جلدية وتجميل في الحسينية"
+   },
+   {
+    "slug": "plastic-husseiniya",
+    "label": "دكتور جراحة التجميل والحروق وجراحة اليد في الحسينية"
+   },
+   {
+    "slug": "urology-husseiniya",
+    "label": "دكتور مسالك بولية في الحسينية"
+   }
+  ]
+ },
+ {
+  "city": "الزقازيق",
+  "items": [
+   {
+    "slug": "neurosurgery-zagazig",
+    "label": "دكتور جراحة المخ والأعصاب والعمود الفقري في الزقازيق"
+   },
+   {
+    "slug": "nutrition-zagazig",
+    "label": "دكتور تغذية علاجية في الزقازيق"
+   },
+   {
+    "slug": "lab-zagazig",
+    "label": "معمل تحاليل في الزقازيق"
+   },
+   {
+    "slug": "urology-surgery-zagazig",
+    "label": "دكتور جراحة المسالك البولية والذكورة والعقم في الزقازيق"
+   },
+   {
+    "slug": "eyes-zagazig",
+    "label": "دكتور طب وجراحة العيون في الزقازيق"
+   }
+  ]
+ },
+ {
+  "city": "فاقوس",
+  "items": [
+   {
+    "slug": "lab-faqous",
+    "label": "معمل تحاليل في فاقوس"
+   },
+   {
+    "slug": "derm-cosmetic-faqous",
+    "label": "دكتور أمراض جلدية وتجميل في فاقوس"
+   }
+  ]
+ },
+ {
+  "city": "بلبيس",
+  "items": [
+   {
+    "slug": "lab-bilbeis",
+    "label": "معمل تحاليل في بلبيس"
+   }
+  ]
+ },
+ {
+  "city": "ههيا",
+  "items": [
+   {
+    "slug": "lab-hehia",
+    "label": "معمل تحاليل في ههيا"
+   }
+  ]
+ },
+ {
+  "city": "أبو حماد",
+  "items": [
+   {
+    "slug": "eyes-abu-hammad",
+    "label": "دكتور طب وجراحة العيون في أبو حماد"
+   }
+  ]
+ },
+ {
+  "city": "العاشر من رمضان",
+  "items": [
+   {
+    "slug": "eyes-10th-ramadan",
+    "label": "دكتور طب وجراحة العيون في العاشر من رمضان"
+   }
+  ]
+ },
+ {
+  "city": "التجمع الخامس",
+  "items": [
+   {
+    "slug": "eyes-tagamoa5",
+    "label": "دكتور طب وجراحة العيون في التجمع الخامس"
+   }
+  ]
+ },
+ {
+  "city": "الإسماعيلية",
+  "items": [
+   {
+    "slug": "neurosurgery-ismailia",
+    "label": "دكتور جراحة المخ والأعصاب والعمود الفقري في الإسماعيلية"
+   }
+  ]
+ },
+ {
+  "city": "بورسعيد",
+  "items": [
+   {
+    "slug": "general-surgery-portsaid",
+    "label": "دكتور جراحة عامة ومناظير وأورام في بورسعيد"
+   }
+  ]
+ },
+ {
+  "city": "صان الحجر",
+  "items": [
+   {
+    "slug": "internal-san-el-hagar",
+    "label": "دكتور باطنة في صان الحجر"
+   }
+  ]
+ },
+ {
+  "city": "منشأة أبو عمر",
+  "items": [
+   {
+    "slug": "obgyn-minshat-abu-omar",
+    "label": "دكتور نساء وتوليد في منشأة أبو عمر"
+   }
+  ]
+ },
+ {
+  "city": "القنايات",
+  "items": [
+   {
+    "slug": "neurosurgery-qanayat",
+    "label": "دكتور جراحة المخ والأعصاب والعمود الفقري في القنايات"
+   }
+  ]
+ },
+ {
+  "city": "ميت غمر",
+  "items": [
+   {
+    "slug": "nutrition-mit-ghamr",
+    "label": "دكتور تغذية علاجية في ميت غمر"
+   }
+  ]
+ },
+ {
+  "city": "سعود",
+  "items": [
+   {
+    "slug": "derm-cosmetic-saoud",
+    "label": "دكتور أمراض جلدية وتجميل في سعود"
+   }
+  ]
+ },
+ {
+  "city": "يشة قايد",
+  "items": [
+   {
+    "slug": "lab-yesha-qayed",
+    "label": "معمل تحاليل في يشة قايد"
+   }
+  ]
+ },
+ {
+  "city": "صفحات تانية",
+  "items": [
+   {
+    "slug": "",
+    "label": "ميعادك | دليل أطباء مصر"
+   }
+  ]
+ }
 ]

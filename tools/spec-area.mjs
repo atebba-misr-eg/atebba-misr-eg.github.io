@@ -97,7 +97,7 @@ for (const [key, v] of existing) index.set(key, { url: v.url, title: v.title, n:
 const plan = [];
 for (const [key, list] of combos) {
   const [fam, area] = key.split("|");
-  if (list.length < cfg.min_listings) continue;
+  if (list.length < cfg.min_listings && !LEGACY[key]) continue;
   if (existing.has(key) && !LEGACY[key]) continue; // عندها صفحة قديمة بالفعل — منعملش نسخة مكررة
   const f = FAM[fam], a = cfg.areas[area];
   if (!a) continue;

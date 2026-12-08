@@ -87,8 +87,11 @@ for (const e of extra) {
 for (const g of hubGroups) g.items.sort((a, b) => a.label.localeCompare(b.label, 'ar'));
 const totalPages = hubGroups.reduce((n, g) => n + g.items.length, 0);
 for (const f of pages) {
+  const full = path.join(ROOT, f);
+  // صفحات التحويل (redirect) مش بنحط فيها بلوك لينكات
+  if (/http-equiv="refresh"/.test(fs.readFileSync(full, 'utf8'))) continue;
   const slug = f === 'index.html' ? '' : f.replace(/\.html$/, '');
-  inject(path.join(ROOT, f), slug);
+  inject(full, slug);
 }
 
 function hub() {
