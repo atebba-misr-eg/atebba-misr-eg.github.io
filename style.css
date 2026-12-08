@@ -229,9 +229,10 @@ header .logo::before{content:"";display:block;width:22px;height:22px;font-size:0
 .card.vipcard{position:relative;background:linear-gradient(180deg,#fffaf0,#fff 55%);border:2px solid #d4a017;box-shadow:0 8px 22px #d4a0172e;padding-top:16px}
 .card.vipcard h2{color:#7a5200}
 .vipstrip{display:inline-block;background:linear-gradient(90deg,#d4a017,#f0c75e);color:#3d2a00;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:900;margin:0 0 6px;box-shadow:0 3px 10px #d4a01740}
-.card.vipcard.red{background:linear-gradient(180deg,#fff6f7,#fff 55%);border-color:#8c1d2f;box-shadow:0 8px 22px #8c1d2f3d,inset 0 1px 0 #ffffffcc}
-.card.vipcard.red h2{color:#6e1423}
-.card.vipcard.red .vipstrip{background:linear-gradient(100deg,#7d1725 0%,#a82235 34%,#e2827a 50%,#a82235 66%,#7d1725 100%);color:#fff;box-shadow:0 3px 10px #8c1d2f59,inset 0 1px 0 #ffffff70}
+.card.vipcard.red{background:linear-gradient(180deg,#fffbfb,#fff 42%);border-color:#8c1d2f;box-shadow:0 6px 18px #8c1d2f26,inset 0 1px 0 #ffffff}
+.card.vipcard.red h2{color:#7a1a28}
+.card.vipcard.red .vipstrip{position:relative;overflow:hidden;background:linear-gradient(180deg,#b02a3c,#7d1725);color:#fff;box-shadow:0 2px 8px #8c1d2f38,inset 0 1px 0 #ffffff66}
+.card.vipcard.red .vipstrip::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.5) 46%,rgba(255,255,255,0) 60%);pointer-events:none}
 .vp{float:right;margin-left:12px;width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #d4a017;background:#f4efe2;box-shadow:0 3px 10px #d4a01733}
 .av.vav{background:linear-gradient(135deg,#fff3dc,#f7dfa8);color:#7a5200;font-weight:900;font-size:26px;border:2px solid #d4a017}
 .vfeat{clear:both;margin:8px 0 6px;padding:8px 10px;border-radius:12px;background:#fffdf6;border:1px dashed #e0c98f;font-size:13px;color:#6b5a2e;display:grid;gap:4px;font-weight:700}
