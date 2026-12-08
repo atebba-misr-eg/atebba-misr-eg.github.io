@@ -154,7 +154,7 @@ function renderPage(c) {
   const n = list.length;
   c.n = n;
   const seed = hash(c.key);
-  const tierRank = v => { const s = String(v || "").trim().toLowerCase(); if (s === "نعم" || s === "ذهبي" || s === "gold") return 0; if (s === "أزرق" || s === "ازرق" || s === "blue") return 1; return 2; };
+  const tierRank = v => { const s = String(v || "").trim().toLowerCase(); if (s === "نعم" || s === "ذهبي" || s === "gold") return 0; if (s === "أحمر" || s === "احمر" || s === "red") return 1; return 2; };
   const sorted = [...list].sort((x, y) => {
     const vx = (x["محقق"] === "نعم" ? 0 : 1) - (y["محقق"] === "نعم" ? 0 : 1);
     if (vx) return vx;

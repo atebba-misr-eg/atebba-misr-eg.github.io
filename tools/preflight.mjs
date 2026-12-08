@@ -74,7 +74,7 @@ function countCards(html, get, rows) {
     try {
       const dd = w.eval('typeof data!=="undefined"?data:null');
       if (Array.isArray(dd)) {
-        const OKT = new Set(['', 'نعم', 'لا', 'ذهبي', 'أزرق', 'ازرق', 'gold', 'blue']);
+        const OKT = new Set(['', 'نعم', 'لا', 'ذهبي', 'أحمر', 'احمر', 'gold', 'red']);
         dd.forEach(d => { const v = String(d['مميز'] || '').trim().toLowerCase(); if (!OKT.has(v)) badtier.push(String(d['الاسم'] || '') + '=' + v); });
       }
     } catch (e) {}
