@@ -7,6 +7,13 @@ import path from "path";
 import { parseCSV } from "./csvlib.mjs";
 
 const ROOT = process.cwd();
+const ICONJ = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/icons.json"), "utf8"));
+function iconSvg(name) {
+  let id = "stethoscope";
+  for (const [k, re] of ICONJ.rules) { try { if (new RegExp(re).test(name || "")) { id = k; break; } } catch (e) {} }
+  const body = ICONJ.icons[id] || ICONJ.icons.stethoscope || "";
+  return `<svg viewBox="0 0 24 24" style="${ICONJ.style}" aria-hidden="true">${body}</svg>`;
+}
 const SITE = "https://atebba-misr-eg.github.io";
 const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/spec-families.json"), "utf8"));
 const args = process.argv.slice(2);
@@ -182,7 +189,7 @@ function renderPage(c) {
       : `<span class="btn off" aria-disabled="true">📞 الرقم هيضاف قريبًا</span>`;
     const mapBtn = map ? `<a class="btn alt" href="${esc(map)}" target="_blank" rel="noopener">🗺️ الموقع</a>` : "";
     const notesLine = notes ? `<p class="note">📝 ${esc(notes.slice(0, 140))}${notes.length > 140 ? "…" : ""}</p>` : "";
-    return `<div class="card"><i class="av">${f.icon}</i><h2>${esc(name)}</h2><span class="chip">${esc(spec)}</span><p>📍 ${esc(addr)}</p>${notesLine}<div class="acts">${call}${mapBtn}</div></div>`;
+    return `<div class="card"><i class="av">${iconSvg(spec)}</i><h2>${esc(name)}</h2><span class="chip">${esc(spec)}</span><p>📍 ${esc(addr)}</p>${notesLine}<div class="acts">${call}${mapBtn}</div></div>`;
   }).join("\n");
 
   // لينكات داخلية

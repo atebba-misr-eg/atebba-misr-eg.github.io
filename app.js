@@ -36,6 +36,7 @@ let cat="";
 const CATRX=[["مخ وأعصاب","🧠",/مخ|أعصاب|اعصاب/],["عظام","🦴",/عظام|علاج طبيعي/],["أطفال","👶",/أطفال|اطفال/],["نساء وتوليد","🤰",/نساء|توليد/],["قلب","❤️",/قلب/],["صدر","🫁",/صدر/],["باطنة","🩺",/باطنة/],["مسالك بولية","💧",/مسالك|بولية/],["عيون","👁️",/عيون|رمد/],["جراحة تجميل","💉",/جراحة التجميل|حروق|جراحة اليد/],["جراحة عامة","✂️",/جراحة/],["جلدية","🧴",/جلد/],["تغذية","🥗",/تغذية/],["أسنان","🦷",/أسنان|اسنان/]];
 const EMPTYMSG={"المستشفيات":"لا يوجد مستشفيات حاليا","المراكز الطبية":"لا يوجد مركز طبي حاليا","مراكز الأشعة":"لا يوجد مركز أشعة حاليا","الصيدليات":"لا يوجد صيدليات حاليا","معامل التحاليل":"لا يوجد معامل حاليا"};const CATICON={"معامل التحاليل":"🧪","مراكز الأشعة":"📷","الصيدليات":"💊","المستشفيات":"🏥","المراكز الطبية":"🛏️"};
 CATRX.forEach(c=>CATICON[c[0]]=c[1]);
+function iconSvg(name){var st=window.MIADAK_ICON_STYLE||"",ic=window.MIADAK_ICONS||{},rs=window.MIADAK_ICON_RULES||[],id="stethoscope",i;for(i=0;i<rs.length;i++){try{if(new RegExp(rs[i][1]).test(name||"")){id=rs[i][0];break}}catch(e){}}var body=ic[id]||ic.stethoscope||"";return '<svg viewBox="0 0 24 24" style="'+st+'" aria-hidden="true">'+body+'</svg>'}
 function catOf(d){const t=d["النوع"],sp=d["التخصص"]||"";
  if(/قلب/.test(sp))return "قلب";
  if(t=="معمل تحاليل")return "معامل التحاليل";if(t=="مركز أشعة")return "مراكز الأشعة";if(t=="صيدلية")return "الصيدليات";if(t=="مستشفى")return "المستشفيات";if(t=="مركز طبي")return "المراكز الطبية";
@@ -43,7 +44,7 @@ function catOf(d){const t=d["النوع"],sp=d["التخصص"]||"";
 function paintCats(){const m=new Map();data.forEach(d=>{const c=catOf(d);if(!m.has(c))m.set(c,new Set());m.get(c).add(d["الاسم"])});
  const order=[...CATRX.map(c=>c[0]),"معامل التحاليل","مراكز الأشعة","المستشفيات","المراكز الطبية","الصيدليات"];
  const PIN=["المستشفيات","المراكز الطبية","مراكز الأشعة","الصيدليات","معامل التحاليل"];const cnt=k=>m.has(k)?m.get(k).size:0;const keys=[...m.keys()].filter(k=>PIN.indexOf(k)<0).sort((a,b)=>cnt(b)-cnt(a)||a.localeCompare(b,"ar"));
- const tile=k=>{const n=m.has(k)?m.get(k).size:0;return '<button type="button" class="cat'+(n?'':' soon')+'" data-cat="'+esc(k)+'"><span class="ci">'+(CATICON[k]||"🩺")+'</span><span class="cn">'+esc(k)+'</span><span class="cc">'+(n?n:"قريبًا")+'</span></button>'};
+ const tile=k=>{const n=m.has(k)?m.get(k).size:0;return '<button type="button" class="cat'+(n?'':' soon')+'" data-cat="'+esc(k)+'"><span class="ci">'+iconSvg(k)+'</span><span class="cn">'+esc(k)+'</span><span class="cc">'+(n?n:"قريبًا")+'</span></button>'};
  $("cats").innerHTML='<div class="catpin">'+PIN.map(tile).join("")+'</div>'+keys.map(tile).join("");var _all=[].slice.call($("cats").querySelectorAll(".cat")),LIM=10,_old=document.getElementById("catmore");if(_old)_old.remove();if(_all.length<=LIM+2)return;var _more=document.createElement("button");_more.type="button";_more.id="catmore";_more.style.cssText="display:block;width:100%;margin:10px 0 2px;padding:11px;border:2px solid #0f766e;border-radius:12px;background:#fff;color:#0f766e;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer";var _open=false;var _apply=function(){_all.forEach(function(el,i){el.style.display=(!_open&&i>=LIM)?"none":""});_more.textContent=_open?"إظهار أقل":("عرض كل الأقسام ("+_all.length+")")};_more.onclick=function(){_open=!_open;_apply()};$("cats").parentNode.insertBefore(_more,$("cats").nextSibling);_apply()}
 function gk(d){return (d["الاسم"]||"")+"|"+catOf(d)}
 // العنوان الكافى: مش فاضي، ومش مجرد اسم المركز/المدينة/القرية اللى هو فيها
@@ -100,7 +101,7 @@ function render(){
   $("catback").addEventListener("click",()=>{cat="";$("q").value="";$("gov").value="";$("type").value="";$("spec").value="";$("area").value="";$("area").hidden=true;render()});paintCats()}
  const home=!cat&&!$("q").value.trim();
  $("cats").hidden=!home;document.querySelector(".row").hidden=home;$("count").hidden=home;$("list").hidden=home;
- $("catbar").hidden=!cat;if(cat)$("cattitle").textContent=(CATICON[cat]||"🩺")+" "+cat;
+ $("catbar").hidden=!cat;if(cat)$("cattitle").textContent=cat;
  if(!$("feat"))$("cats").insertAdjacentHTML("beforebegin",'<div id="feat" hidden></div>');
  if(!$("sech"))$("cats").insertAdjacentHTML("beforebegin",'<h3 id="sech" class="feath">الأقسام</h3>');$("sech").hidden=!home;
  {const fr=home?groupBy(data.filter(d=>vipFeatured(d)).sort((a,b)=>vipRank(vipTier(a))-vipRank(vipTier(b)))):[];
@@ -114,7 +115,7 @@ function render(){
  if(home){const seen=new Set(),nw=[];for(let i=data.length-1;i>=0&&nw.length<5;i--){const k=gk(data[i]);if(!seen.has(k)){seen.add(k);nw.push(data[i])}}
   $("newest").innerHTML='<h3 class="feath neww">🆕 جديد على ميعادك</h3>'+nw.map(d=>'<a class="nw" href="#p='+lid(d)+'"><b>'+esc(d["الاسم"])+'</b><span>'+esc([d["التخصص"]||d["النوع"],d["المنطقة"]].filter(Boolean).join(" - "))+'</span></a>').join("")}
  $("list").innerHTML=res.map(rs=>{const d=rs[0],tot=data.filter(x=>gk(x)==gk(d)).length,others=[...new Set(rs.slice(1).map(x=>x["المنطقة"]).filter(Boolean))].filter(x=>x!=d["المنطقة"]);
-  const vp=isVip(d),vt=vipTier(d);return `<div class="card${vp?" vipcard"+(vt==="red"?" red":""):""}" data-id="${lid(d)}">${vp?photoHtml(d):`<i class="av">${CATICON[catOf(d)]||"🩺"}</i>`}${vp?(vt==="red"?'<div class="vipstrip redstrip">موثق VIP أحمر</div>':'<div class="vipstrip">⭐ موثق VIP ذهبي</div>'):""}${d["العيادة"]?`<div class="clinic">${esc(d["العيادة"])}</div>`:""}<h2>${esc(d["الاسم"])}</h2>
+  const vp=isVip(d),vt=vipTier(d);return `<div class="card${vp?" vipcard"+(vt==="red"?" red":""):""}" data-id="${lid(d)}">${vp?photoHtml(d):`<i class="av">${iconSvg(catOf(d))}</i>`}${vp?(vt==="red"?'<div class="vipstrip redstrip">موثق VIP أحمر</div>':'<div class="vipstrip">⭐ موثق VIP ذهبي</div>'):""}${d["العيادة"]?`<div class="clinic">${esc(d["العيادة"])}</div>`:""}<h2>${esc(d["الاسم"])}</h2>
   <span class="tag">${esc(d["النوع"])}</span> ${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""} ${tot>1?`<span class="tag">${tot} فروع</span>`:""}
   <div class="addr">${esc(d["المنطقة"])}${d["العنوان"]?" - "+esc(d["العنوان"]):""}</div>${dtag(rs)}
   ${others.length?`<div class="muted">وكمان في: ${esc(others.join("، "))}</div>`:""}
@@ -131,7 +132,7 @@ function show(){
  const dl=b=>`<dl>${govOf(b)?`<dt>المحافظة</dt><dd>${esc(govOf(b))}</dd>`:""}${b["المنطقة"]?`<dt>المدينة أو المركز</dt><dd>${esc(b["المنطقة"])}</dd>`:""}${b["العنوان"]?`<dt>العنوان</dt><dd>${esc(b["العنوان"])}</dd>`:""}${noteOf(b)?`<dt>ملاحظات</dt><dd>${esc(noteOf(b))}</dd>`:""}${b["تاريخ التأكيد"]?`<dt>آخر تأكيد</dt><dd>${esc(b["تاريخ التأكيد"])}</dd>`:""}</dl>`;
  const body=rows.length==1?dl(d)+`<div class="btns big">${btns(d)}</div>`:
   rows.map((b,i)=>`<div class="branch"><h3>${esc(b["المنطقة"]||("فرع "+(i+1)))}</h3>${dl(b)}<div class="btns big">${btns(b)}</div></div>`).join("");
- $("detail").innerHTML=`<a class="back" href="#" id="back">› رجوع للقائمة</a><div class="card"><i class="av big">${CATICON[catOf(d)]||"🩺"}</i><h1>${esc(d["الاسم"])}</h1>
+ $("detail").innerHTML=`<a class="back" href="#" id="back">› رجوع للقائمة</a><div class="card"><i class="av big">${iconSvg(catOf(d))}</i><h1>${esc(d["الاسم"])}</h1>
   <span class="tag">${esc(d["النوع"])}</span> ${d["التخصص"]?`<span class="tag">${esc(d["التخصص"])}</span>`:""} ${rows.length>1?`<span class="tag">${rows.length} فروع</span>`:""}
   ${body}
   <a class="share shwa" data-ev="share" data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(d["الاسم"]+" - ميعادك\n"+shurl(d))}">↗ شارك على واتساب</a><button type="button" class="share" id="share">نسخ الرابط أو مشاركة</button><div id="shmsg" class="muted"></div></div>`;
