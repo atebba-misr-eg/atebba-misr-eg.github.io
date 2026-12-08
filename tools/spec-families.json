@@ -1,464 +1,502 @@
 {
-  "_note": "خريطة عائلات التخصص: بتجمع صيغ الاسم المختلفة لنفس التخصص في صفحة واحدة (تخصص × مركز). members لازم تطابق قيم عمود التخصص/النوع في data.csv بعد trim.",
-  "families": {
-    "أسنان": {
-      "slug": "asnan",
-      "label": "دكتور أسنان",
-      "unit": "دكاترة أسنان",
-      "icon": "🦷",
-      "schema": "Dentist",
-      "members": [
-        "أسنان",
-        "فم وأسنان",
-        "أسنان وتجميل",
-        "طب الفم واللثه وزراعة الأسنان",
-        "جراحة فم وأسنان",
-        "أشعة أسنان"
-      ]
-    },
-    "أطفال وحديثي الولادة": {
-      "slug": "atfal",
-      "label": "دكتور أطفال وحديثي الولادة",
-      "unit": "دكاترة أطفال",
-      "icon": "👶",
-      "schema": "Physician",
-      "members": [
-        "أطفال",
-        "أطفال وحديثي الولادة"
-      ]
-    },
-    "معمل تحاليل": {
-      "slug": "tahlilat",
-      "label": "معمل تحاليل",
-      "unit": "معامل تحاليل",
-      "icon": "🧪",
-      "schema": "MedicalBusiness",
-      "members": [
-        "تحاليل",
-        "تحاليل طبية",
-        "معمل تحاليل"
-      ]
-    },
-    "صدر وجهاز تنفسي": {
-      "slug": "sadr",
-      "label": "دكتور صدر وجهاز تنفسي",
-      "unit": "دكاترة صدر",
-      "icon": "🫁",
-      "schema": "Physician",
-      "members": [
-        "صدر",
-        "صدر وجهاز تنفسي",
-        "صدر وحساسية",
-        "صدرية وحساسية"
-      ]
-    },
-    "عظام": {
-      "slug": "ezam",
-      "label": "دكتور عظام",
-      "unit": "دكاترة عظام",
-      "icon": "🦴",
-      "schema": "Physician",
-      "members": [
-        "عظام",
-        "جراحة عظام",
-        "جراحة عظام وروماتيزم",
-        "جراحة عظام وعمود فقري",
-        "ركبة وطب رياضي وكسور",
-        "روماتيزم وخشونة الركبتين والمفاصل"
-      ]
-    },
-    "جراحة عامة": {
-      "slug": "jaraha-amma",
-      "label": "دكتور جراحة عامة",
-      "unit": "دكاترة جراحة عامة",
-      "icon": "✂️",
-      "schema": "Physician",
-      "members": [
-        "جراحة عامة",
-        "جراحة عامة ومناظير وأورام",
-        "جراحة عامة ومناظير وجراحة أطفال"
-      ]
-    },
-    "جراحة المخ والأعصاب والعمود الفقري": {
-      "slug": "jarahat-mokh",
-      "label": "دكتور جراحة المخ والأعصاب والعمود الفقري",
-      "unit": "دكاترة جراحة مخ وأعصاب",
-      "icon": "🧠",
-      "schema": "Physician",
-      "members": [
-        "جراحة المخ والأعصاب والعمود الفقري"
-      ]
-    },
-    "نساء وتوليد": {
-      "slug": "nesa",
-      "label": "دكتور نساء وتوليد",
-      "unit": "دكاترة نساء وتوليد",
-      "icon": "🤰",
-      "schema": "Physician",
-      "members": [
-        "نساء وتوليد",
-        "نساء وتوليد وعقم"
-      ]
-    },
-    "جلدية": {
-      "slug": "geldeya",
-      "label": "دكتور جلدية",
-      "unit": "دكاترة جلدية",
-      "icon": "🧴",
-      "schema": "Physician",
-      "members": [
-        "أمراض جلدية",
-        "جلدية",
-        "أمراض جلدية وتجميل",
-        "جلدية وتجميل"
-      ]
-    },
-    "مخ وأعصاب": {
-      "slug": "mokh",
-      "label": "دكتور مخ وأعصاب",
-      "unit": "دكاترة مخ وأعصاب",
-      "icon": "🧠",
-      "schema": "Physician",
-      "members": [
-        "مخ وأعصاب"
-      ]
-    },
-    "قلب وأوعية دموية": {
-      "slug": "qalb",
-      "label": "دكتور قلب وأوعية دموية",
-      "unit": "دكاترة قلب",
-      "icon": "❤️",
-      "schema": "Physician",
-      "members": [
-        "قلب وأوعية دموية",
-        "قلب"
-      ]
-    },
-    "باطنة": {
-      "slug": "batna",
-      "label": "دكتور باطنة",
-      "unit": "دكاترة باطنة",
-      "icon": "🩺",
-      "schema": "Physician",
-      "members": [
-        "باطنة",
-        "باطنة عامة",
-        "باطنة وحميات",
-        "باطنة وحميات وصدر",
-        "باطنة وقلب",
-        "باطنة وتغذية علاجية",
-        "باطنة وكبد وجهاز هضمي",
-        "باطنة عامة وغدد صماء وسكر",
-        "باطنة وحميات وحالات حرجة"
-      ]
-    },
-    "عيون": {
-      "slug": "oyun",
-      "label": "دكتور عيون",
-      "unit": "دكاترة عيون",
-      "icon": "👁️",
-      "schema": "Physician",
-      "members": [
-        "طب وجراحة العيون",
-        "عيون",
-        "عيون وليزك"
-      ]
-    },
-    "تغذية علاجية": {
-      "slug": "taghziya",
-      "label": "دكتور تغذية علاجية",
-      "unit": "دكاترة تغذية",
-      "icon": "🥗",
-      "schema": "Physician",
-      "members": [
-        "تغذية علاجية"
-      ]
-    },
-    "صيدلية": {
-      "slug": "saidaleya",
-      "label": "صيدلية",
-      "unit": "صيدليات",
-      "icon": "💊",
-      "schema": "Pharmacy",
-      "members": [
-        "صيدلية"
-      ]
-    },
-    "ممارسة عامة": {
-      "slug": "mamarsa-amma",
-      "label": "دكتور ممارسة عامة",
-      "unit": "دكاترة ممارسة عامة",
-      "icon": "🩺",
-      "schema": "Physician",
-      "members": [
-        "ممارسة عامة"
-      ]
-    },
-    "عيادات تخصصية": {
-      "slug": "eyadat",
-      "label": "عيادات تخصصية",
-      "unit": "عيادات",
-      "icon": "🏥",
-      "schema": "MedicalClinic",
-      "members": [
-        "عيادات تخصصية",
-        "عيادات متخصصة"
-      ]
-    },
-    "مستشفى": {
-      "slug": "mostashfa",
-      "label": "مستشفى",
-      "unit": "مستشفيات",
-      "icon": "🏥",
-      "schema": "Hospital",
-      "members": [
-        "مستشفى",
-        "مستشفى عام"
-      ]
-    },
-    "أنف وأذن وحنجرة": {
-      "slug": "anf",
-      "label": "دكتور أنف وأذن وحنجرة",
-      "unit": "دكاترة أنف وأذن وحنجرة",
-      "icon": "👂",
-      "schema": "Physician",
-      "members": [
-        "أنف وأذن وحنجرة"
-      ]
-    },
-    "أورام": {
-      "slug": "awram",
-      "label": "دكتور أورام",
-      "unit": "دكاترة أورام",
-      "icon": "🎗️",
-      "schema": "Physician",
-      "members": [
-        "أورام",
-        "أنسجة وأورام"
-      ]
-    },
-    "تخاطب": {
-      "slug": "takhatob",
-      "label": "دكتور تخاطب",
-      "unit": "دكاترة تخاطب",
-      "icon": "🗣️",
-      "schema": "Physician",
-      "members": [
-        "تخاطب",
-        "تخاطب وصعوبات البلع"
-      ]
-    },
-    "مراكز متخصصة": {
-      "slug": "marakez",
-      "label": "مراكز متخصصة",
-      "unit": "مراكز",
-      "icon": "🏥",
-      "schema": "MedicalClinic",
-      "members": [
-        "مراكز متخصصة"
-      ]
-    },
-    "مسالك بولية": {
-      "slug": "masalek",
-      "label": "دكتور مسالك بولية",
-      "unit": "دكاترة مسالك",
-      "icon": "💧",
-      "schema": "Physician",
-      "members": [
-        "مسالك بولية",
-        "جراحة المسالك البولية والذكورة والعقم"
-      ]
-    },
-    "علاج طبيعي وأمراض العظام": {
-      "slug": "tabiee",
-      "label": "مركز علاج طبيعي وأمراض العظام",
-      "unit": "مراكز علاج طبيعي",
-      "icon": "🦵",
-      "schema": "MedicalClinic",
-      "members": [
-        "علاج طبيعي وأمراض العظام"
-      ]
-    },
-    "قلب وإيكو": {
-      "slug": "qalb-echo",
-      "label": "مركز قلب وإيكو",
-      "unit": "مراكز قلب وإيكو",
-      "icon": "❤️",
-      "schema": "MedicalClinic",
-      "members": [
-        "قلب وإيكو"
-      ]
-    },
-    "طب نفسي": {
-      "slug": "nafsi",
-      "label": "دكتور طب نفسي",
-      "unit": "دكاترة طب نفسي",
-      "icon": "🧠",
-      "schema": "Physician",
-      "members": [
-        "طب نفسي وعلاج إدمان"
-      ]
-    },
-    "جراحة التجميل والحروق وجراحة اليد": {
-      "slug": "tagmeel",
-      "label": "دكتور جراحة تجميل",
-      "unit": "دكاترة جراحة تجميل",
-      "icon": "💉",
-      "schema": "Physician",
-      "members": [
-        "جراحة التجميل والحروق وجراحة اليد"
-      ]
-    },
-    "جهاز هضمي ومناظير": {
-      "slug": "hadm",
-      "label": "دكتور جهاز هضمي ومناظير",
-      "unit": "دكاترة جهاز هضمي",
-      "icon": "🩺",
-      "schema": "Physician",
-      "members": [
-        "جهاز هضمي ومناظير"
-      ]
-    },
-    "كلى": {
-      "slug": "kola",
-      "label": "دكتور كلى",
-      "unit": "دكاترة كلى",
-      "icon": "🫘",
-      "schema": "Physician",
-      "members": [
-        "كلى"
-      ]
-    },
-    "عمود فقري": {
-      "slug": "amoud-faqari",
-      "label": "دكتور عمود فقري",
-      "unit": "دكاترة عمود فقري",
-      "icon": "🦴",
-      "schema": "Physician",
-      "members": [
-        "عمود فقري"
-      ]
-    }
+ "_note": "خريطة عائلات التخصص: بتجمع صيغ الاسم المختلفة لنفس التخصص في صفحة واحدة (تخصص × مركز). members لازم تطابق قيم عمود التخصص/النوع في data.csv بعد trim.",
+ "families": {
+  "أسنان": {
+   "slug": "asnan",
+   "label": "دكتور أسنان",
+   "unit": "دكاترة أسنان",
+   "icon": "🦷",
+   "schema": "Dentist",
+   "members": [
+    "أسنان",
+    "فم وأسنان",
+    "أسنان وتجميل",
+    "طب الفم واللثه وزراعة الأسنان",
+    "جراحة فم وأسنان",
+    "أشعة أسنان"
+   ]
   },
-  "areas": {
-    "الزقازيق": {
-      "slug": "zagazig",
-      "governorate": "الشرقية"
-    },
-    "الحسينية": {
-      "slug": "husseiniya",
-      "governorate": "الشرقية"
-    },
-    "بلبيس": {
-      "slug": "bilbeis",
-      "governorate": "الشرقية"
-    },
-    "فاقوس": {
-      "slug": "faqous",
-      "governorate": "الشرقية"
-    },
-    "العاشر من رمضان": {
-      "slug": "asher-min-ramadan",
-      "governorate": "الشرقية"
-    },
-    "منيا القمح": {
-      "slug": "minya-el-qamh",
-      "governorate": "الشرقية"
-    },
-    "ديرب نجم": {
-      "slug": "direb-negm",
-      "governorate": "الشرقية"
-    },
-    "كفر صقر": {
-      "slug": "kafr-saqr",
-      "governorate": "الشرقية"
-    },
-    "أبو حماد": {
-      "slug": "abu-hammad",
-      "governorate": "الشرقية",
-      "aliases": [
-        "ابو حماد"
-      ]
-    },
-    "أبو كبير": {
-      "slug": "abu-kebir",
-      "governorate": "الشرقية",
-      "aliases": [
-        "ابو كبير"
-      ]
-    },
-    "ههيا": {
-      "slug": "hehia",
-      "governorate": "الشرقية"
-    },
-    "أولاد صقر": {
-      "slug": "awlad-saqr",
-      "governorate": "الشرقية"
-    },
-    "مشتول السوق": {
-      "slug": "mashtool-el-sooq",
-      "governorate": "الشرقية"
-    },
-    "القرين": {
-      "slug": "el-qurein",
-      "governorate": "الشرقية"
-    },
-    "القنايات": {
-      "slug": "el-qanayat",
-      "governorate": "الشرقية"
-    },
-    "صان الحجر": {
-      "slug": "san-el-hagar",
-      "governorate": "الشرقية"
-    },
-    "الإبراهيمية": {
-      "slug": "el-ibrahimiya",
-      "governorate": "الشرقية"
-    },
-    "منشأة أبو عمر": {
-      "slug": "menshat-abu-omar",
-      "governorate": "الشرقية"
-    },
-    "سعود": {
-      "slug": "saoud",
-      "governorate": "الشرقية"
-    },
-    "كفر النحال": {
-      "slug": "kafr-el-nahal",
-      "governorate": "الشرقية"
-    },
-    "أبو حماد المحطة": {
-      "slug": "abu-hammad-mahatta",
-      "governorate": "الشرقية"
-    },
-    "منشية السادات": {
-      "slug": "menshet-el-sadat",
-      "governorate": "الشرقية"
-    }
+  "أطفال وحديثي الولادة": {
+   "slug": "atfal",
+   "label": "دكتور أطفال وحديثي الولادة",
+   "unit": "دكاترة أطفال",
+   "icon": "👶",
+   "schema": "Physician",
+   "members": [
+    "أطفال",
+    "أطفال وحديثي الولادة"
+   ]
   },
-  "batch": [
-    "الحسينية",
-    "الزقازيق"
-  ],
-  "min_listings": 2,
-  "legacyPages": {
-    "قلب وأوعية دموية|الحسينية": "cardio-husseiniya.html",
-    "صدر وجهاز تنفسي|الحسينية": "chest-husseiniya.html",
-    "أسنان|الحسينية": "dental-husseiniya.html",
-    "جلدية|الحسينية": "derm-cosmetic-husseiniya.html",
-    "عيون|الزقازيق": "eyes-zagazig.html",
-    "جراحة عامة|الحسينية": "general-surgery-husseiniya.html",
-    "معمل تحاليل|بلبيس": "lab-bilbeis.html",
-    "معمل تحاليل|فاقوس": "lab-faqous.html",
-    "معمل تحاليل|ههيا": "lab-hehia.html",
-    "معمل تحاليل|الحسينية": "lab-husseiniya.html",
-    "معمل تحاليل|الزقازيق": "lab-zagazig.html",
-    "مخ وأعصاب|الحسينية": "neurology-husseiniya.html",
-    "جراحة المخ والأعصاب والعمود الفقري|الحسينية": "neurosurgery-husseiniya.html",
-    "نساء وتوليد|الحسينية": "obgyn-husseiniya.html",
-    "عظام|الحسينية": "ortho-husseiniya.html",
-    "أطفال وحديثي الولادة|الحسينية": "pediatrics-husseiniya.html",
-    "صيدلية|الحسينية": "pharmacy-husseiniya.html",
-    "باطنة|صان الحجر": "internal-san-el-hagar.html"
+  "معمل تحاليل": {
+   "slug": "tahlilat",
+   "label": "معمل تحاليل",
+   "unit": "معامل تحاليل",
+   "icon": "🧪",
+   "schema": "MedicalBusiness",
+   "members": [
+    "تحاليل",
+    "تحاليل طبية",
+    "معمل تحاليل"
+   ]
+  },
+  "صدر وجهاز تنفسي": {
+   "slug": "sadr",
+   "label": "دكتور صدر وجهاز تنفسي",
+   "unit": "دكاترة صدر",
+   "icon": "🫁",
+   "schema": "Physician",
+   "members": [
+    "صدر",
+    "صدر وجهاز تنفسي",
+    "صدر وحساسية",
+    "صدرية وحساسية"
+   ]
+  },
+  "عظام": {
+   "slug": "ezam",
+   "label": "دكتور عظام",
+   "unit": "دكاترة عظام",
+   "icon": "🦴",
+   "schema": "Physician",
+   "members": [
+    "عظام",
+    "جراحة عظام",
+    "جراحة عظام وروماتيزم",
+    "جراحة عظام وعمود فقري",
+    "ركبة وطب رياضي وكسور",
+    "روماتيزم وخشونة الركبتين والمفاصل"
+   ]
+  },
+  "جراحة عامة": {
+   "slug": "jaraha-amma",
+   "label": "دكتور جراحة عامة",
+   "unit": "دكاترة جراحة عامة",
+   "icon": "✂️",
+   "schema": "Physician",
+   "members": [
+    "جراحة عامة",
+    "جراحة عامة ومناظير وأورام",
+    "جراحة عامة ومناظير وجراحة أطفال"
+   ]
+  },
+  "جراحة المخ والأعصاب والعمود الفقري": {
+   "slug": "jarahat-mokh",
+   "label": "دكتور جراحة المخ والأعصاب والعمود الفقري",
+   "unit": "دكاترة جراحة مخ وأعصاب",
+   "icon": "🧠",
+   "schema": "Physician",
+   "members": [
+    "جراحة المخ والأعصاب والعمود الفقري"
+   ]
+  },
+  "نساء وتوليد": {
+   "slug": "nesa",
+   "label": "دكتور نساء وتوليد",
+   "unit": "دكاترة نساء وتوليد",
+   "icon": "🤰",
+   "schema": "Physician",
+   "members": [
+    "نساء وتوليد",
+    "نساء وتوليد وعقم"
+   ]
+  },
+  "جلدية": {
+   "slug": "geldeya",
+   "label": "دكتور جلدية",
+   "unit": "دكاترة جلدية",
+   "icon": "🧴",
+   "schema": "Physician",
+   "members": [
+    "أمراض جلدية",
+    "جلدية",
+    "أمراض جلدية وتجميل",
+    "جلدية وتجميل"
+   ]
+  },
+  "مخ وأعصاب": {
+   "slug": "mokh",
+   "label": "دكتور مخ وأعصاب",
+   "unit": "دكاترة مخ وأعصاب",
+   "icon": "🧠",
+   "schema": "Physician",
+   "members": [
+    "مخ وأعصاب"
+   ]
+  },
+  "قلب وأوعية دموية": {
+   "slug": "qalb",
+   "label": "دكتور قلب وأوعية دموية",
+   "unit": "دكاترة قلب",
+   "icon": "❤️",
+   "schema": "Physician",
+   "members": [
+    "قلب وأوعية دموية",
+    "قلب"
+   ]
+  },
+  "باطنة": {
+   "slug": "batna",
+   "label": "دكتور باطنة",
+   "unit": "دكاترة باطنة",
+   "icon": "🩺",
+   "schema": "Physician",
+   "members": [
+    "باطنة",
+    "باطنة عامة",
+    "باطنة وحميات",
+    "باطنة وحميات وصدر",
+    "باطنة وقلب",
+    "باطنة وتغذية علاجية",
+    "باطنة وكبد وجهاز هضمي",
+    "باطنة عامة وغدد صماء وسكر",
+    "باطنة وحميات وحالات حرجة"
+   ]
+  },
+  "عيون": {
+   "slug": "oyun",
+   "label": "دكتور عيون",
+   "unit": "دكاترة عيون",
+   "icon": "👁️",
+   "schema": "Physician",
+   "members": [
+    "طب وجراحة العيون",
+    "عيون",
+    "عيون وليزك"
+   ]
+  },
+  "تغذية علاجية": {
+   "slug": "taghziya",
+   "label": "دكتور تغذية علاجية",
+   "unit": "دكاترة تغذية",
+   "icon": "🥗",
+   "schema": "Physician",
+   "members": [
+    "تغذية علاجية"
+   ]
+  },
+  "صيدلية": {
+   "slug": "saidaleya",
+   "label": "صيدلية",
+   "unit": "صيدليات",
+   "icon": "💊",
+   "schema": "Pharmacy",
+   "members": [
+    "صيدلية"
+   ]
+  },
+  "ممارسة عامة": {
+   "slug": "mamarsa-amma",
+   "label": "دكتور ممارسة عامة",
+   "unit": "دكاترة ممارسة عامة",
+   "icon": "🩺",
+   "schema": "Physician",
+   "members": [
+    "ممارسة عامة"
+   ]
+  },
+  "عيادات تخصصية": {
+   "slug": "eyadat",
+   "label": "عيادات تخصصية",
+   "unit": "عيادات",
+   "icon": "🏥",
+   "schema": "MedicalClinic",
+   "members": [
+    "عيادات تخصصية",
+    "عيادات متخصصة"
+   ]
+  },
+  "مستشفى": {
+   "slug": "mostashfa",
+   "label": "مستشفى",
+   "unit": "مستشفيات",
+   "icon": "🏥",
+   "schema": "Hospital",
+   "members": [
+    "مستشفى",
+    "مستشفى عام"
+   ]
+  },
+  "أنف وأذن وحنجرة": {
+   "slug": "anf",
+   "label": "دكتور أنف وأذن وحنجرة",
+   "unit": "دكاترة أنف وأذن وحنجرة",
+   "icon": "👂",
+   "schema": "Physician",
+   "members": [
+    "أنف وأذن وحنجرة"
+   ]
+  },
+  "أورام": {
+   "slug": "awram",
+   "label": "دكتور أورام",
+   "unit": "دكاترة أورام",
+   "icon": "🎗️",
+   "schema": "Physician",
+   "members": [
+    "أورام",
+    "أنسجة وأورام"
+   ]
+  },
+  "تخاطب": {
+   "slug": "takhatob",
+   "label": "دكتور تخاطب",
+   "unit": "دكاترة تخاطب",
+   "icon": "🗣️",
+   "schema": "Physician",
+   "members": [
+    "تخاطب",
+    "تخاطب وصعوبات البلع"
+   ]
+  },
+  "مراكز متخصصة": {
+   "slug": "marakez",
+   "label": "مراكز متخصصة",
+   "unit": "مراكز",
+   "icon": "🏥",
+   "schema": "MedicalClinic",
+   "members": [
+    "مراكز متخصصة"
+   ]
+  },
+  "مسالك بولية": {
+   "slug": "masalek",
+   "label": "دكتور مسالك بولية",
+   "unit": "دكاترة مسالك",
+   "icon": "💧",
+   "schema": "Physician",
+   "members": [
+    "مسالك بولية",
+    "جراحة المسالك البولية والذكورة والعقم"
+   ]
+  },
+  "علاج طبيعي وأمراض العظام": {
+   "slug": "tabiee",
+   "label": "مركز علاج طبيعي وأمراض العظام",
+   "unit": "مراكز علاج طبيعي",
+   "icon": "🦵",
+   "schema": "MedicalClinic",
+   "members": [
+    "علاج طبيعي وأمراض العظام"
+   ]
+  },
+  "قلب وإيكو": {
+   "slug": "qalb-echo",
+   "label": "مركز قلب وإيكو",
+   "unit": "مراكز قلب وإيكو",
+   "icon": "❤️",
+   "schema": "MedicalClinic",
+   "members": [
+    "قلب وإيكو"
+   ]
+  },
+  "طب نفسي": {
+   "slug": "nafsi",
+   "label": "دكتور طب نفسي",
+   "unit": "دكاترة طب نفسي",
+   "icon": "🧠",
+   "schema": "Physician",
+   "members": [
+    "طب نفسي وعلاج إدمان"
+   ]
+  },
+  "جراحة التجميل والحروق وجراحة اليد": {
+   "slug": "tagmeel",
+   "label": "دكتور جراحة تجميل",
+   "unit": "دكاترة جراحة تجميل",
+   "icon": "💉",
+   "schema": "Physician",
+   "members": [
+    "جراحة التجميل والحروق وجراحة اليد"
+   ]
+  },
+  "جهاز هضمي ومناظير": {
+   "slug": "hadm",
+   "label": "دكتور جهاز هضمي ومناظير",
+   "unit": "دكاترة جهاز هضمي",
+   "icon": "🩺",
+   "schema": "Physician",
+   "members": [
+    "جهاز هضمي ومناظير"
+   ]
+  },
+  "كلى": {
+   "slug": "kola",
+   "label": "دكتور كلى",
+   "unit": "دكاترة كلى",
+   "icon": "🫘",
+   "schema": "Physician",
+   "members": [
+    "كلى"
+   ]
+  },
+  "عمود فقري": {
+   "slug": "amoud-faqari",
+   "label": "دكتور عمود فقري",
+   "unit": "دكاترة عمود فقري",
+   "icon": "🦴",
+   "schema": "Physician",
+   "members": [
+    "عمود فقري"
+   ]
   }
+ },
+ "areas": {
+  "الزقازيق": {
+   "slug": "zagazig",
+   "governorate": "الشرقية"
+  },
+  "الحسينية": {
+   "slug": "husseiniya",
+   "governorate": "الشرقية"
+  },
+  "بلبيس": {
+   "slug": "bilbeis",
+   "governorate": "الشرقية"
+  },
+  "فاقوس": {
+   "slug": "faqous",
+   "governorate": "الشرقية"
+  },
+  "العاشر من رمضان": {
+   "slug": "asher-min-ramadan",
+   "governorate": "الشرقية"
+  },
+  "منيا القمح": {
+   "slug": "minya-el-qamh",
+   "governorate": "الشرقية"
+  },
+  "ديرب نجم": {
+   "slug": "direb-negm",
+   "governorate": "الشرقية"
+  },
+  "كفر صقر": {
+   "slug": "kafr-saqr",
+   "governorate": "الشرقية"
+  },
+  "أبو حماد": {
+   "slug": "abu-hammad",
+   "governorate": "الشرقية",
+   "aliases": [
+    "ابو حماد"
+   ]
+  },
+  "أبو كبير": {
+   "slug": "abu-kebir",
+   "governorate": "الشرقية",
+   "aliases": [
+    "ابو كبير"
+   ]
+  },
+  "ههيا": {
+   "slug": "hehia",
+   "governorate": "الشرقية"
+  },
+  "أولاد صقر": {
+   "slug": "awlad-saqr",
+   "governorate": "الشرقية"
+  },
+  "مشتول السوق": {
+   "slug": "mashtool-el-sooq",
+   "governorate": "الشرقية"
+  },
+  "القرين": {
+   "slug": "el-qurein",
+   "governorate": "الشرقية"
+  },
+  "القنايات": {
+   "slug": "el-qanayat",
+   "governorate": "الشرقية"
+  },
+  "صان الحجر": {
+   "slug": "san-el-hagar",
+   "governorate": "الشرقية"
+  },
+  "الإبراهيمية": {
+   "slug": "el-ibrahimiya",
+   "governorate": "الشرقية"
+  },
+  "منشأة أبو عمر": {
+   "slug": "menshat-abu-omar",
+   "governorate": "الشرقية"
+  },
+  "سعود": {
+   "slug": "saoud",
+   "governorate": "الشرقية"
+  },
+  "كفر النحال": {
+   "slug": "kafr-el-nahal",
+   "governorate": "الشرقية"
+  },
+  "أبو حماد المحطة": {
+   "slug": "abu-hammad-mahatta",
+   "governorate": "الشرقية"
+  },
+  "منشية السادات": {
+   "slug": "menshet-el-sadat",
+   "governorate": "الشرقية"
+  },
+  "يشة قايد": {
+   "slug": "yesha-qayed",
+   "governorate": "الشرقية"
+  },
+  "ميت غمر": {
+   "slug": "mit-ghamr",
+   "governorate": "الدقهلية"
+  },
+  "التجمع الخامس": {
+   "slug": "tagamoa5",
+   "governorate": "القاهرة"
+  },
+  "بورسعيد": {
+   "slug": "portsaid",
+   "governorate": "بورسعيد"
+  },
+  "الإسماعيلية": {
+   "slug": "ismailia",
+   "governorate": "الإسماعيلية"
+  }
+ },
+ "batch": [
+  "الحسينية",
+  "الزقازيق"
+ ],
+ "min_listings": 2,
+ "legacyPages": {
+  "قلب وأوعية دموية|الحسينية": "cardio-husseiniya.html",
+  "صدر وجهاز تنفسي|الحسينية": "chest-husseiniya.html",
+  "أسنان|الحسينية": "dental-husseiniya.html",
+  "جلدية|الحسينية": "derm-cosmetic-husseiniya.html",
+  "عيون|الزقازيق": "eyes-zagazig.html",
+  "جراحة عامة|الحسينية": "general-surgery-husseiniya.html",
+  "معمل تحاليل|بلبيس": "lab-bilbeis.html",
+  "معمل تحاليل|فاقوس": "lab-faqous.html",
+  "معمل تحاليل|ههيا": "lab-hehia.html",
+  "معمل تحاليل|الحسينية": "lab-husseiniya.html",
+  "معمل تحاليل|الزقازيق": "lab-zagazig.html",
+  "مخ وأعصاب|الحسينية": "neurology-husseiniya.html",
+  "جراحة المخ والأعصاب والعمود الفقري|الحسينية": "neurosurgery-husseiniya.html",
+  "نساء وتوليد|الحسينية": "obgyn-husseiniya.html",
+  "عظام|الحسينية": "ortho-husseiniya.html",
+  "أطفال وحديثي الولادة|الحسينية": "pediatrics-husseiniya.html",
+  "صيدلية|الحسينية": "pharmacy-husseiniya.html",
+  "باطنة|صان الحجر": "internal-san-el-hagar.html",
+  "جلدية|فاقوس": "derm-cosmetic-faqous.html",
+  "جلدية|سعود": "derm-cosmetic-saoud.html",
+  "عيون|العاشر من رمضان": "eyes-10th-ramadan.html",
+  "عيون|أبو حماد": "eyes-abu-hammad.html",
+  "عيون|التجمع الخامس": "eyes-tagamoa5.html",
+  "جراحة عامة|بورسعيد": "general-surgery-portsaid.html",
+  "معمل تحاليل|يشة قايد": "lab-yesha-qayed.html",
+  "جراحة المخ والأعصاب والعمود الفقري|الإسماعيلية": "neurosurgery-ismailia.html",
+  "جراحة المخ والأعصاب والعمود الفقري|القنايات": "neurosurgery-qanayat.html",
+  "جراحة المخ والأعصاب والعمود الفقري|الزقازيق": "neurosurgery-zagazig.html",
+  "تغذية علاجية|ميت غمر": "nutrition-mit-ghamr.html",
+  "تغذية علاجية|الزقازيق": "nutrition-zagazig.html",
+  "نساء وتوليد|منشأة أبو عمر": "obgyn-minshat-abu-omar.html",
+  "جراحة التجميل والحروق وجراحة اليد|الحسينية": "plastic-husseiniya.html",
+  "مسالك بولية|الحسينية": "urology-husseiniya.html",
+  "مسالك بولية|الزقازيق": "urology-surgery-zagazig.html",
+  "قلب وإيكو|الحسينية": "center-echo-husseiniya.html",
+  "علاج طبيعي وأمراض العظام|الحسينية": "center-physio-husseiniya.html"
+ }
 }
