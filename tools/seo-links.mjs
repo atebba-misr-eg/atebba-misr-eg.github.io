@@ -1,0 +1,118 @@
+// Builds the static internal-link footer block from tools/seo-pages.json and injects it
+// into every HTML page in the repo root, and writes specialties.html (كل التخصصات).
+// Idempotent: the block lives between <!--seo-links-start--> and <!--seo-links-end-->.
+import fs from 'fs';
+import path from 'path';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const BASE = 'https://atebba-misr-eg.github.io/';
+const groups = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/seo-pages.json'), 'utf8'));
+
+const CSS = `<style id="seo-links-css">
+.seo-links{max-width:900px;margin:28px auto 0;padding:24px 16px 38px;border-top:1px solid #e1ebe9;background:#f3f7f6;font-family:Tahoma,Arial,sans-serif;direction:rtl;text-align:right;box-sizing:border-box}
+.seo-links *{box-sizing:border-box}
+.seo-links h2{margin:0 0 10px;font-size:18px;color:#0f766e}
+.seo-links h3{margin:18px 0 8px;font-size:15px;color:#0b5f58}
+.seo-links ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.seo-links li{margin:0;padding:0}
+.seo-links a{display:inline-block;padding:8px 13px;border:1px solid #d7e6e2;border-radius:999px;background:#fff;color:#0b5f58;font-size:13.5px;line-height:1.55;text-decoration:none;font-weight:700}
+.seo-links a:hover,.seo-links a:focus{border-color:#0f766e;color:#0f766e}
+.seo-links .seo-all,.seo-links .seo-home{display:inline-block;margin:0 0 6px;padding:9px 16px;border-radius:12px;font-size:14px;font-weight:800;text-decoration:none}
+.seo-links .seo-all{background:#0f766e;color:#fff}
+.seo-links .seo-home{background:#fff;color:#0b5f58;border:1px solid #d7e6e2;margin-inline-end:6px}
+@media(max-width:430px){.seo-links{padding:20px 12px 30px}.seo-links h2{font-size:17px}.seo-links h3{font-size:14px}.seo-links a{font-size:12.5px;padding:7px 11px;line-height:1.5}}
+</style>`;
+
+function listFor(currentSlug) {
+  return groups.map(g => {
+    const items = g.items.filter(it => it.slug && it.slug !== currentSlug);
+    if (!items.length) return '';
+    return `  <h3>${g.city}</h3>\n  <ul>\n` + items.map(it =>
+      `    <li><a href="${BASE}${it.slug ? it.slug + '.html' : ''}">${it.label}</a></li>`
+    ).join('\n') + '\n  </ul>';
+  }).filter(Boolean).join('\n');
+}
+
+function blockFor(currentSlug) {
+  const nav = [];
+  if (currentSlug !== '') nav.push(`<a class="seo-home" href="${BASE}">الرئيسية</a>`);
+  if (currentSlug !== 'specialties') nav.push(`<a class="seo-all" href="${BASE}specialties.html">كل التخصصات والمناطق</a>`);
+  const all = nav.length ? '  ' + nav.join(' ') + '\n' : '';
+  return `<!--seo-links-start-->\n${CSS}\n<section class="seo-links" aria-label="كل صفحات دليل ميعادك">\n  <h2>كل صفحات دليل ميعادك</h2>\n${all}${listFor(currentSlug)}\n</section>\n<!--seo-links-end-->`;
+}
+
+const START = '<!--seo-links-start-->';
+const END = '<!--seo-links-end-->';
+
+function inject(file, slug) {
+  let html = fs.readFileSync(file, 'utf8');
+  const block = blockFor(slug);
+  const i = html.indexOf(START), j = html.indexOf(END);
+  if (i !== -1 && j !== -1 && j > i) {
+    html = html.slice(0, i) + block + html.slice(j + END.length);
+  } else {
+    const k = html.lastIndexOf('<footer');
+    if (k === -1) throw new Error('no <footer in ' + file);
+    html = html.slice(0, k) + block + '\n' + html.slice(k);
+  }
+  fs.writeFileSync(file, html);
+}
+
+const pages = fs.readdirSync(ROOT).filter(f => f.endsWith('.html')).sort();
+for (const f of pages) {
+  const slug = f === 'index.html' ? '' : f.replace(/\.html$/, '');
+  inject(path.join(ROOT, f), slug);
+}
+
+function hub() {
+  const body = groups.map(g => {
+    const items = g.items.filter(it => it.slug);
+    if (!items.length) return '';
+    return `<section class="grp"><h3>${g.city}</h3><ul>` + items.map(it =>
+      `<li><a href="${it.slug}.html">${it.label}</a></li>`).join('') + '</ul></section>';
+  }).filter(Boolean).join('\n');
+  return `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كل التخصصات والمناطق | ميعادك</title>
+<meta name="description" content="كل صفحات دليل ميعادك: التخصصات والمناطق في الشرقية والإسماعيلية وبورسعيد، بأسماء الأطباء والمعامل والصيدليات والعناوين.">
+<link rel="canonical" href="${BASE}specialties.html">
+<meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><meta property="og:title" content="كل التخصصات والمناطق | ميعادك"><meta property="og:description" content="كل صفحات دليل ميعادك: التخصصات والمناطق في الشرقية والإسماعيلية وبورسعيد."><meta property="og:url" content="${BASE}specialties.html">
+<meta name="theme-color" content="#0f766e">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"كل التخصصات والمناطق | ميعادك","url":"${BASE}specialties.html","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ميعادك","item":"${BASE}"},{"@type":"ListItem","position":2,"name":"كل التخصصات والمناطق","item":"${BASE}specialties.html"}]}}</script>
+<style>
+:root{--g:#0f766e;--g2:#0b5f58;--ink:#14302c;--mut:#5f7471;--bg:#f3f7f6;--line:#e1ebe9}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8}a{color:inherit}
+header{text-align:center;color:#fff;padding:18px 18px 52px;border-radius:0 0 34px 34px;background:radial-gradient(circle at 12% 18%,#ffffff22 0,transparent 42%),linear-gradient(160deg,#08524c 0%,#0f766e 58%,#14917f 100%)}
+.brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;font-size:22px;color:#fff}
+.logo{width:32px;height:32px;border-radius:10px;background:#fff;display:grid;place-items:center}
+header h1{margin:14px 0 4px;font-size:21px;line-height:1.5}header p{margin:0;color:#d5ece8;font-size:14px}
+main{max-width:820px;margin:-30px auto 0;padding:0 14px 10px;position:relative}
+.grp{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 2px 10px #0f2f2c0f}
+.grp h3{margin:0 0 10px;font-size:16px;color:var(--g2)}
+.grp ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.grp a{display:inline-block;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#f7fbfa;color:var(--g2);font-size:13.5px;font-weight:700;text-decoration:none}
+.grp a:hover{border-color:var(--g)}
+footer{margin-top:26px;padding:26px 18px 34px;background:#0b3f3b;color:#b6d3ce;border-radius:30px 30px 0 0;text-align:center;font-size:14px}
+footer a{display:inline-block;margin:4px;padding:8px 14px;border-radius:10px;background:#ffffff1a;color:#fff;text-decoration:none;font-weight:700;font-size:13px}
+@media(max-width:430px){.grp{padding:12px}.grp a{font-size:12.5px;padding:6px 10px}}
+</style></head><body>
+<header><a class="brand" href="${BASE}"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2.5-6 4 12 2.5-6H22"/></svg></span>ميعادك</a><h1>كل التخصصات والمناطق</h1><p>${groups.reduce((n,g)=>n+g.items.filter(i=>i.slug).length,0)} صفحة في دليل ميعادك</p></header>
+<main>
+${body}
+</main>
+<footer><b style="color:#fff">ميعادك</b> | دليل أطباء مصر<br>البيانات بتتحدث من أصحابها وممكن تكون قديمة، اتأكد قبل ما تروح.<br><a href="${BASE}">الرئيسية</a><br><span style="font-size:12px">جميع الحقوق محفوظة © 2026 M&amp;Y Group</span></footer>
+${blockFor('specialties')}
+</body></html>
+`;
+}
+fs.writeFileSync(path.join(ROOT, 'specialties.html'), hub());
+
+// 3) sitemap: homepage + hub + every inner page, all lastmod today
+const today = new Date().toISOString().slice(0, 10);
+const urls = [BASE, BASE + 'specialties.html'];
+for (const g of groups) for (const it of g.items) if (it.slug) urls.push(BASE + it.slug + '.html');
+const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  urls.map(u => `<url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n') + '\n</urlset>\n';
+fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap);
+
+console.log('injected', pages.length, 'pages + specialties.html; sitemap urls:', urls.length);
