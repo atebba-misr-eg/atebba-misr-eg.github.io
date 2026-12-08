@@ -18,6 +18,18 @@ for (const a of assets) {
   html = html.replace(re, (m, attr) => attr + '="' + a + '?v=' + h + '"');
   report.push([a, before || '(none)', a + '?v=' + h]);
 }
+// بصمة بناء: هاش لكل صفحات HTML + ملفات الجافاسكريبت (بتتغير مع أي نشر حتى لو app.js ما اتغيرش)
+{
+  const pages = fs.readdirSync(root).filter(f => f.endsWith('.html') && f !== 'index.html').sort();
+  const hb = crypto.createHash('sha1');
+  for (const f of pages) { hb.update(f); hb.update(fs.readFileSync(path.join(root, f))); }
+  for (const a of assets) { const p = path.join(root, a); if (fs.existsSync(p)) { hb.update(a); hb.update(fs.readFileSync(p)); } }
+  const build = hb.digest('hex').slice(0, 8);
+  const metaRe = /<meta name="miadak-build" content="[a-z0-9]*">/;
+  if (metaRe.test(html)) html = html.replace(metaRe, '<meta name="miadak-build" content="' + build + '">');
+  else html = html.replace('<head>', '<head>\n<meta name="miadak-build" content="' + build + '">');
+  console.log('build: ' + build);
+}
 fs.writeFileSync(htmlPath, html);
 const changed = report.filter(r => r[1] !== r[2]);
 for (const r of report) console.log((r[1] === r[2] ? '   ' : '-> ') + r[0] + '  ' + r[1] + '  =>  ' + r[2]);
