@@ -17,6 +17,14 @@ const areasArg = args.filter(a => !a.startsWith("--"));
 const rows = parseCSV(fs.readFileSync(path.join(ROOT, "data.csv"), "utf8"));
 const nrm = s => (s || "").replace(/\s+/g, " ").trim();
 
+// ---------- أسماء المناطق: اسم موحّد + بدائل ----------
+const aliasToCanon = new Map();
+for (const [canon, a] of Object.entries(cfg.areas)) {
+  aliasToCanon.set(nrm(canon), canon);
+  for (const al of (a.aliases || [])) aliasToCanon.set(nrm(al), canon);
+}
+const canonArea = v => aliasToCanon.get(nrm(v)) || null;
+
 // ---------- نفس منطق app.js بالحرف: gk / catOf / lid ----------
 const CATRX = [["مخ وأعصاب", /مخ|أعصاب|اعصاب/], ["عظام", /عظام|علاج طبيعي/], ["أطفال", /أطفال|اطفال/], ["نساء وتوليد", /نساء|توليد/], ["قلب", /قلب/], ["صدر", /صدر/], ["باطنة", /باطنة/], ["مسالك بولية", /مسالك|بولية/], ["عيون", /عيون|رمد/], ["جراحة تجميل", /جراحة التجميل|حروق|جراحة اليد/], ["جراحة عامة", /جراحة/], ["جلدية", /جلد/], ["تغذية", /تغذية/], ["أسنان", /أسنان|اسنان/]];
 function catOf(d) {
@@ -64,16 +72,16 @@ for (const f of fs.readdirSync(ROOT)) {
   if (!h1) continue;
   const pa = pageTopicArea(h1.replace(/<[^>]+>/g, "").trim());
   if (!pa || !pa.fam) continue;
-  const key = pa.fam + "|" + pa.area;
+  const key = pa.fam + "|" + (canonArea(pa.area) || pa.area);
   if (!existing.has(key)) existing.set(key, { url: `${SITE}/${f}`, file: f, title: h1.replace(/<[^>]+>/g, "").trim() });
 }
 
 // ---------- تجميع التركيبات ----------
-const areas = areasArg.length ? areasArg : (ALL ? Object.keys(cfg.areas) : cfg.batch);
+const areas = (areasArg.length ? areasArg : (ALL ? Object.keys(cfg.areas) : cfg.batch)).map(x => canonArea(x) || x);
 const combos = new Map(); // "fam|area" -> rows[]
 for (const d of rows) {
-  const area = nrm(d["المنطقة"]);
-  if (!areas.includes(area)) continue;
+  const area = canonArea(d["المنطقة"]);
+  if (!area || !areas.includes(area)) continue;
   const fam = famOfRow(d);
   if (!fam) continue;
   const key = fam + "|" + area;
