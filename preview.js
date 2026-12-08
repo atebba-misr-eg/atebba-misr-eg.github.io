@@ -89,10 +89,18 @@ function go(){
     }
     return best;
   }
+  var idmap=null;
+  function buildMap(){
+    if(idmap)return idmap;
+    idmap={};
+    for(var i=0;i<data.length;i++){var c=data[i],id=lid(c);if(!idmap[id])idmap[id]=c}
+    return idmap;
+  }
   function rows(items){
-    var out=[],seen={};
+    var out=[],seen={},map=buildMap();
     for(var i=0;i<items.length&&out.length<10;i++){
-      var it=items[i]||{},c=cardOf(it.name||"");
+      var it=items[i]||{},c=it.id?map[it.id]:null;
+      if(!c&&it.name)c=cardOf(it.name);
       if(!c)continue;
       var id=lid(c);
       if(seen[id])continue;
