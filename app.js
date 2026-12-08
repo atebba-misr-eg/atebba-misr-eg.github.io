@@ -17,7 +17,7 @@ function govOf(d){return d["المحافظة"]||CITY_GOV[d["المنطقة"]]||"
 function govCities(g){const s=new Set(GOV_CITIES[g]||[]);data.forEach(d=>{if(govOf(d)==g&&d["المنطقة"])s.add(d["المنطقة"])});return [...s].sort((x,y)=>x.localeCompare(y,"ar"))}
 const $=id=>document.getElementById(id);
 const TYPES=["دكتور","مستشفى","مركز أشعة","معمل تحاليل","مركز طبي","صيدلية"];
-function fill(sel,key,base){const ex=[...new Set(data.map(d=>d[key]).filter(Boolean))].filter(x=>!(base||[]).includes(x)).sort((a,b)=>a.localeCompare(b,"ar"));const v=[...(base||[]),...ex];
+function fill(sel,key,base){let ex=[...new Set(data.map(d=>d[key]).filter(Boolean))].filter(x=>!(base||[]).includes(x));ex=key==="التخصص"?ex.filter(x=>VZ.indexOf(x)>=0).sort((a,b)=>VZ.indexOf(a)-VZ.indexOf(b)):ex.sort((a,b)=>a.localeCompare(b,"ar"));const v=[...(base||[]),...ex];
  v.forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;$(sel).appendChild(o)})}
 function esc(s){return (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 var _evq=[];function evFlush(){if(!_evq.length)return;if(!(window.umami&&typeof umami.track==="function"))return;try{while(_evq.length){var e=_evq.shift();umami.track(e[0],e[1])}}catch(x){}}
@@ -33,17 +33,15 @@ function btns(d){
  return (hasPh?`<a class="call" data-ev="call" ${da} data-pid="${lid(d)}" href="#">اتصال</a>`:`<span class="calloff" ${da} aria-disabled="true">اتصال</span>`)+(wa?`<a class="wa" data-ev="whatsapp" ${da} href="https://wa.me/${wa}">واتساب</a>`:"")+(mp?`<a class="map" data-ev="map" ${da} target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:"");
 }
 let cat="";
-const CATRX=[["مخ وأعصاب","🧠",/مخ|أعصاب|اعصاب/],["عظام","🦴",/عظام|علاج طبيعي/],["أطفال","👶",/أطفال|اطفال/],["نساء وتوليد","🤰",/نساء|توليد/],["قلب","❤️",/قلب/],["صدر","🫁",/صدر/],["باطنة","🩺",/باطنة/],["مسالك بولية","💧",/مسالك|بولية/],["عيون","👁️",/عيون|رمد/],["جراحة تجميل","💉",/جراحة التجميل|حروق|جراحة اليد/],["جراحة عامة","✂️",/جراحة/],["جلدية","🧴",/جلد/],["تغذية","🥗",/تغذية/],["أسنان","🦷",/أسنان|اسنان/]];
-const EMPTYMSG={"المستشفيات":"لا يوجد مستشفيات حاليا","المراكز الطبية":"لا يوجد مركز طبي حاليا","مراكز الأشعة":"لا يوجد مركز أشعة حاليا","الصيدليات":"لا يوجد صيدليات حاليا","معامل التحاليل":"لا يوجد معامل حاليا"};const CATICON={"معامل التحاليل":"🧪","مراكز الأشعة":"📷","الصيدليات":"💊","المستشفيات":"🏥","المراكز الطبية":"🛏️"};
-CATRX.forEach(c=>CATICON[c[0]]=c[1]);
+const VZ=["أورام","باطنة","تخسيس وتغذية","جراحة أطفال","جراحة أورام","جراحة أوعية دموية","جراحة تجميل","جراحة سمنة ومناظير","جراحة عامة","جراحة عمود فقري","جراحة قلب وصدر","جراحة مخ وأعصاب","جهاز هضمي ومناظير","حساسية ومناعة","حقن مجهري وأطفال أنابيب","ذكورة وعقم","روماتيزم","سكر وغدد صماء","سمعيات","صدر وجهاز تنفسي","طب الأسرة","طب المسنين","نطق وتخاطب","طب بيطري","طب تقويمي","علاج الآلام","علاج طبيعي وإصابات ملاعب","عيون","كبد","كلى","مراكز أشعة","مسالك بولية","معامل تحاليل","ممارسة عامة","جلدية","أسنان","نفسي","أطفال وحديثي الولادة","مخ وأعصاب","عظام","نساء وتوليد","أنف وأذن وحنجرة","قلب وأوعية دموية","الأشعة التداخلية","أمراض دم"];
+const EMPTYMSG={"المستشفيات":"لا يوجد مستشفيات حاليا","المراكز الطبية":"لا يوجد مركز طبي حاليا","مراكز أشعة":"لا يوجد مركز أشعة حاليا","الصيدليات":"لا يوجد صيدليات حاليا","معامل تحاليل":"لا يوجد معامل حاليا"};const CATICON={"معامل تحاليل":"🧪","مراكز أشعة":"📷","الصيدليات":"💊","المستشفيات":"🏥","المراكز الطبية":"🛏️"};
 function iconSvg(name){var st=window.MIADAK_ICON_STYLE||"",ic=window.MIADAK_ICONS||{},rs=window.MIADAK_ICON_RULES||[],id="stethoscope",i;for(i=0;i<rs.length;i++){try{if(new RegExp(rs[i][1]).test(name||"")){id=rs[i][0];break}}catch(e){}}var body=ic[id]||ic.stethoscope||"";return '<svg viewBox="0 0 24 24" style="'+st+'" aria-hidden="true">'+body+'</svg>'}
-function catOf(d){const t=d["النوع"],sp=d["التخصص"]||"";
- if(/قلب/.test(sp))return "قلب";
- if(t=="معمل تحاليل")return "معامل التحاليل";if(t=="مركز أشعة")return "مراكز الأشعة";if(t=="صيدلية")return "الصيدليات";if(t=="مستشفى")return "المستشفيات";if(t=="مركز طبي")return "المراكز الطبية";
- const m=CATRX.find(c=>c[2].test(sp));return m?m[0]:(sp||"تخصصات أخرى")}
+function catOf(d){const t=d["النوع"],sp=(d["التخصص"]||"").trim();
+ if(t=="صيدلية")return "الصيدليات";if(t=="مستشفى")return "المستشفيات";if(t=="معمل تحاليل")return "معامل تحاليل";if(t=="مركز أشعة")return "مراكز أشعة";
+ if(t=="مركز طبي"){if(sp.split("·").filter(x=>x.trim()).length>=3)return "المراكز الطبية";return VZ.indexOf(sp)>=0?sp:"المراكز الطبية"}
+ return VZ.indexOf(sp)>=0?sp:"تخصصات أخرى"}
 function paintCats(){const m=new Map();data.forEach(d=>{const c=catOf(d);if(!m.has(c))m.set(c,new Set());m.get(c).add(d["الاسم"])});
- const order=[...CATRX.map(c=>c[0]),"معامل التحاليل","مراكز الأشعة","المستشفيات","المراكز الطبية","الصيدليات"];
- const PIN=["المستشفيات","المراكز الطبية","مراكز الأشعة","الصيدليات","معامل التحاليل"];const cnt=k=>m.has(k)?m.get(k).size:0;const keys=[...m.keys()].filter(k=>PIN.indexOf(k)<0).sort((a,b)=>cnt(b)-cnt(a)||a.localeCompare(b,"ar"));
+ const PIN=["المستشفيات","المراكز الطبية","مراكز أشعة","الصيدليات","معامل تحاليل"].filter(k=>m.has(k)&&m.get(k).size);const cnt=k=>m.has(k)?m.get(k).size:0;const keys=[...m.keys()].filter(k=>PIN.indexOf(k)<0&&cnt(k)).sort((a,b)=>{const ia=VZ.indexOf(a),ib=VZ.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib)});
  const tile=k=>{const n=m.has(k)?m.get(k).size:0;return '<button type="button" class="cat'+(n?'':' soon')+'" data-cat="'+esc(k)+'"><span class="ci">'+iconSvg(k)+'</span><span class="cn">'+esc(k)+'</span><span class="cc">'+(n?n:"قريبًا")+'</span></button>'};
  $("cats").innerHTML='<div class="catpin">'+PIN.map(tile).join("")+'</div>'+keys.map(tile).join("");var _all=[].slice.call($("cats").querySelectorAll(".cat")),LIM=10,_old=document.getElementById("catmore");if(_old)_old.remove();if(_all.length<=LIM+2)return;var _more=document.createElement("button");_more.type="button";_more.id="catmore";_more.style.cssText="display:block;width:100%;margin:10px 0 2px;padding:11px;border:2px solid #0f766e;border-radius:12px;background:#fff;color:#0f766e;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer";var _open=false;var _apply=function(){_all.forEach(function(el,i){el.style.display=(!_open&&i>=LIM)?"none":""});_more.textContent=_open?"إظهار أقل":("عرض كل الأقسام ("+_all.length+")")};_more.onclick=function(){_open=!_open;_apply()};$("cats").parentNode.insertBefore(_more,$("cats").nextSibling);_apply()}
 function gk(d){return (d["الاسم"]||"")+"|"+catOf(d)}
@@ -129,7 +127,20 @@ function show(){
  const rows=data.filter(x=>gk(x)==gk(g0)).sort((a,b)=>Number(rowOK(b))-Number(rowOK(a))),d=rows[0];
  document.title=d["الاسم"]+" - ميعادك";
  const noteOf=b=>b["ملاحظات"]&&!/تجريبي/.test(b["ملاحظات"])?b["ملاحظات"]:"";
- const dl=b=>`<dl>${govOf(b)?`<dt>المحافظة</dt><dd>${esc(govOf(b))}</dd>`:""}${b["المنطقة"]?`<dt>المدينة أو المركز</dt><dd>${esc(b["المنطقة"])}</dd>`:""}${b["العنوان"]?`<dt>العنوان</dt><dd>${esc(b["العنوان"])}</dd>`:""}${noteOf(b)?`<dt>ملاحظات</dt><dd>${esc(noteOf(b))}</dd>`:""}${b["تاريخ التأكيد"]?`<dt>آخر تأكيد</dt><dd>${esc(b["تاريخ التأكيد"])}</dd>`:""}</dl>`;
+ function noteRows(b){var t=noteOf(b);if(!t)return "";
+  function cut(x){return String(x||"").replace(/^[\s.،:؛\-]+|[\s.،؛\-]+$/g,"").trim()}
+  var MK=[["serv",/الخدمات\s*:/],["sch",/المواعيد\s*:/],["em",/رقم\s*الطوارئ\s*:/]],pos=[];
+  MK.forEach(function(m){var r=m[1].exec(t);if(r)pos.push({k:m[0],i:r.index,len:r[0].length})});
+  pos.sort(function(a,b){return a.i-b.i});
+  var o={desc:"",serv:"",sch:"",em:""};
+  if(!pos.length)o.desc=t;else{o.desc=t.slice(0,pos[0].i);pos.forEach(function(p,ix){var e=ix+1<pos.length?pos[ix+1].i:t.length;o[p.k]=t.slice(p.i+p.len,e)})}
+  var h="";
+  if(cut(o.desc))h+='<dt>نبذة</dt><dd>'+esc(cut(o.desc))+'</dd>';
+  if(cut(o.serv)){var it=cut(o.serv).split(/[،,]\s*/).filter(Boolean);h+='<dt>الخدمات</dt><dd><ul class="svc" style="margin:4px 0;padding-inline-start:20px">'+it.map(function(x){return '<li>'+esc(cut(x))+'</li>'}).join("")+'</ul></dd>'}
+  if(cut(o.sch))h+='<dt>المواعيد</dt><dd>'+esc(cut(o.sch))+'</dd>';
+  if(cut(o.em))h+='<dt>رقم الطوارئ</dt><dd>'+esc(cut(o.em))+'</dd>';
+  return h}
+ const dl=b=>`<dl>${govOf(b)?`<dt>المحافظة</dt><dd>${esc(govOf(b))}</dd>`:""}${b["المنطقة"]?`<dt>المدينة أو المركز</dt><dd>${esc(b["المنطقة"])}</dd>`:""}${b["العنوان"]?`<dt>العنوان</dt><dd>${esc(b["العنوان"])}</dd>`:""}${noteRows(b)}${b["تاريخ التأكيد"]?`<dt>آخر تأكيد</dt><dd>${esc(b["تاريخ التأكيد"])}</dd>`:""}</dl>`;
  const body=rows.length==1?dl(d)+`<div class="btns big">${btns(d)}</div>`:
   rows.map((b,i)=>`<div class="branch"><h3>${esc(b["المنطقة"]||("فرع "+(i+1)))}</h3>${dl(b)}<div class="btns big">${btns(b)}</div></div>`).join("");
  $("detail").innerHTML=`<a class="back" href="#" id="back">› رجوع للقائمة</a><div class="card"><i class="av big">${iconSvg(catOf(d))}</i><h1>${esc(d["الاسم"])}</h1>
