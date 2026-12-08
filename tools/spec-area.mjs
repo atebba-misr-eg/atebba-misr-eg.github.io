@@ -24,6 +24,8 @@ for (const [canon, a] of Object.entries(cfg.areas)) {
   for (const al of (a.aliases || [])) aliasToCanon.set(nrm(al), canon);
 }
 const canonArea = v => aliasToCanon.get(nrm(v)) || null;
+// صفحات قديمة ثابتة بنعيد توليدها في نفس مسارها بدل ما نعمل نسخة مكررة تحت /s/
+const LEGACY = cfg.legacyPages || {};
 
 // ---------- نفس منطق app.js بالحرف: gk / catOf / lid ----------
 const CATRX = [["مخ وأعصاب", /مخ|أعصاب|اعصاب/], ["عظام", /عظام|علاج طبيعي/], ["أطفال", /أطفال|اطفال/], ["نساء وتوليد", /نساء|توليد/], ["قلب", /قلب/], ["صدر", /صدر/], ["باطنة", /باطنة/], ["مسالك بولية", /مسالك|بولية/], ["عيون", /عيون|رمد/], ["جراحة تجميل", /جراحة التجميل|حروق|جراحة اليد/], ["جراحة عامة", /جراحة/], ["جلدية", /جلد/], ["تغذية", /تغذية/], ["أسنان", /أسنان|اسنان/]];
@@ -96,11 +98,12 @@ const plan = [];
 for (const [key, list] of combos) {
   const [fam, area] = key.split("|");
   if (list.length < cfg.min_listings) continue;
-  if (existing.has(key)) continue; // عندها صفحة قديمة بالفعل — منعملش نسخة مكررة
+  if (existing.has(key) && !LEGACY[key]) continue; // عندها صفحة قديمة بالفعل — منعملش نسخة مكررة
   const f = FAM[fam], a = cfg.areas[area];
   if (!a) continue;
-  const url = `${SITE}/s/${f.slug}/${a.slug}.html`;
-  plan.push({ key, fam, area, list, f, a, url, rel: `s/${f.slug}/${a.slug}.html` });
+  const rel = LEGACY[key] || `s/${f.slug}/${a.slug}.html`;
+  const url = `${SITE}/${rel}`;
+  plan.push({ key, fam, area, list, f, a, url, rel, legacy: !!LEGACY[key] });
   index.set(key, { url, title: `${f.label} في ${area}`, n: list.length });
 }
 
@@ -292,7 +295,7 @@ let sm = fs.readFileSync(smPath, "utf8");
 const blocks = [...sm.matchAll(/<url>[\s\S]*?<\/url>/g)].map(x => x[0]);
 const kept = blocks.filter(b => !/<loc>[^<]*\/s\//.test(b));
 const today = new Date().toISOString().slice(0, 10);
-const indexable = made.filter(m => m.withPhone > 0);
+const indexable = made.filter(m => m.withPhone > 0 && !m.legacy);
 const added = indexable.map(m => `  <url><loc>${m.url}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`);
 const rebuilt = sm.replace(/<url>[\s\S]*<\/url>/, kept.join("\n")).replace("</urlset>", added.join("\n") + "\n</urlset>");
 fs.writeFileSync(smPath, rebuilt);

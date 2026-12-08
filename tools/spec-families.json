@@ -439,5 +439,24 @@
     "الحسينية",
     "الزقازيق"
   ],
-  "min_listings": 2
+  "min_listings": 2,
+  "legacyPages": {
+    "قلب وأوعية دموية|الحسينية": "cardio-husseiniya.html",
+    "صدر وجهاز تنفسي|الحسينية": "chest-husseiniya.html",
+    "أسنان|الحسينية": "dental-husseiniya.html",
+    "جلدية|الحسينية": "derm-cosmetic-husseiniya.html",
+    "عيون|الزقازيق": "eyes-zagazig.html",
+    "جراحة عامة|الحسينية": "general-surgery-husseiniya.html",
+    "معمل تحاليل|بلبيس": "lab-bilbeis.html",
+    "معمل تحاليل|فاقوس": "lab-faqous.html",
+    "معمل تحاليل|ههيا": "lab-hehia.html",
+    "معمل تحاليل|الحسينية": "lab-husseiniya.html",
+    "معمل تحاليل|الزقازيق": "lab-zagazig.html",
+    "مخ وأعصاب|الحسينية": "neurology-husseiniya.html",
+    "جراحة المخ والأعصاب والعمود الفقري|الحسينية": "neurosurgery-husseiniya.html",
+    "نساء وتوليد|الحسينية": "obgyn-husseiniya.html",
+    "عظام|الحسينية": "ortho-husseiniya.html",
+    "أطفال وحديثي الولادة|الحسينية": "pediatrics-husseiniya.html",
+    "صيدلية|الحسينية": "pharmacy-husseiniya.html"
+  }
 }
