@@ -154,10 +154,11 @@ function renderPage(c) {
   const n = list.length;
   c.n = n;
   const seed = hash(c.key);
+  const tierRank = v => { const s = String(v || "").trim().toLowerCase(); if (s === "نعم" || s === "ذهبي" || s === "gold") return 0; if (s === "أزرق" || s === "ازرق" || s === "blue") return 1; return 2; };
   const sorted = [...list].sort((x, y) => {
     const vx = (x["محقق"] === "نعم" ? 0 : 1) - (y["محقق"] === "نعم" ? 0 : 1);
     if (vx) return vx;
-    const mx = (x["مميز"] === "نعم" ? 0 : 1) - (y["مميز"] === "نعم" ? 0 : 1);
+    const mx = tierRank(x["مميز"]) - tierRank(y["مميز"]);
     if (mx) return mx;
     return nrm(x["الاسم"]).localeCompare(nrm(y["الاسم"]), "ar");
   });

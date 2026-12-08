@@ -229,6 +229,9 @@ header .logo::before{content:"";display:block;width:22px;height:22px;font-size:0
 .card.vipcard{position:relative;background:linear-gradient(180deg,#fffaf0,#fff 55%);border:2px solid #d4a017;box-shadow:0 8px 22px #d4a0172e;padding-top:16px}
 .card.vipcard h2{color:#7a5200}
 .vipstrip{display:inline-block;background:linear-gradient(90deg,#d4a017,#f0c75e);color:#3d2a00;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:900;margin:0 0 6px;box-shadow:0 3px 10px #d4a01740}
+.card.vipcard.blue{background:linear-gradient(180deg,#f1f7ff,#fff 55%);border-color:#2563eb;box-shadow:0 8px 22px #2563eb33}
+.card.vipcard.blue h2{color:#1e3a8a}
+.card.vipcard.blue .vipstrip{background:linear-gradient(90deg,#2563eb,#60a5fa);color:#f7fbff;box-shadow:0 3px 10px #2563eb45}
 .vp{float:right;margin-left:12px;width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #d4a017;background:#f4efe2;box-shadow:0 3px 10px #d4a01733}
 .av.vav{background:linear-gradient(135deg,#fff3dc,#f7dfa8);color:#7a5200;font-weight:900;font-size:26px;border:2px solid #d4a017}
 .vfeat{clear:both;margin:8px 0 6px;padding:8px 10px;border-radius:12px;background:#fffdf6;border:1px dashed #e0c98f;font-size:13px;color:#6b5a2e;display:grid;gap:4px;font-weight:700}

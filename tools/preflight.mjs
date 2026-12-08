@@ -70,7 +70,16 @@ function countCards(html, get, rows) {
       w.dispatchEvent(new w.Event('load'));
     } catch (e) { return resolve({cards: 0, vip: 0, ads: 0, errors: [String(e.message || e)]}); }
     await new Promise(r => setTimeout(r, 3000));
+    let badtier = [];
+    try {
+      const dd = w.eval('typeof data!=="undefined"?data:null');
+      if (Array.isArray(dd)) {
+        const OKT = new Set(['', 'نعم', 'لا', 'ذهبي', 'أزرق', 'ازرق', 'gold', 'blue']);
+        dd.forEach(d => { const v = String(d['مميز'] || '').trim().toLowerCase(); if (!OKT.has(v)) badtier.push(String(d['الاسم'] || '') + '=' + v); });
+      }
+    } catch (e) {}
     resolve({
+      badtier: badtier.slice(0, 5),
       cards: w.document.querySelectorAll('.card').length,
       calloffs: w.document.querySelectorAll('.calloff').length,
       calls: w.document.querySelectorAll('a.call[data-pid]').length,
@@ -90,6 +99,7 @@ if (LIVE) {
   if (r.cards === 0) fail('الصفحة الحية مفيش فيها كروت');
   if (r.vip === 0) fail('الصفحة الحية مفيش فيها كارت مميز');
   if (r.ads === 0) fail('الصفحة الحية مفيش فيها إعلانات');
+  if (r.badtier && r.badtier.length) fail('قيمة تمييز مش معروفة: ' + r.badtier.join(', '));
   ok('الموقع الحي سليم: ' + r.cards + ' كارت، ' + r.vip + ' مميز، ' + r.ads + ' إعلان');
   process.exit(0);
 }
@@ -123,6 +133,7 @@ if (r.errors.length) fail('أخطاء في التشغيل: ' + r.errors.join(' |
 if (r.cards === 0) fail('مفيش كروت في الصفحة محليًا');
 if (r.vip === 0) fail('مفيش كارت مميز محليًا');
 if (r.ads === 0) fail('مفيش إعلانات محليًا');
+if (r.badtier && r.badtier.length) fail('قيمة تمييز مش معروفة في data.csv: ' + r.badtier.join(', '));
 if (!r.calloffs) fail('مفيش أى زرار اتصال رمادى للكروت اللى من غير رقم');
 if (!r.calls) fail('مفيش أى زرار اتصال أخضر شغال');
 if ((r.calloffs + r.calls) !== r.cards) fail('عدد زراير الاتصال (' + r.calloffs + ' رمادى + ' + r.calls + ' أخضر) مش مطابق لعدد الكروت ' + r.cards);
