@@ -138,6 +138,7 @@ const FAQ3 = [
 const baseStyle = (fs.readFileSync(path.join(ROOT, "lab-husseiniya.html"), "utf8").match(/<style>[\s\S]*?<\/style>/) || [""])[0];
 if (!baseStyle) throw new Error("مش لاقي ستايل الصفحات الداخلية في lab-husseiniya.html");
 const extraCSS = `<style>
+.av svg{width:26px;height:26px;display:block}.av.big svg{width:32px;height:32px}
 .crumb{font-size:13px;color:#5f7471;margin:0 0 10px;padding:8px 12px;line-height:1.9;background:#fff;border:1px solid #e1ebe9;border-radius:14px;box-shadow:0 2px 10px #0f2f2c0f}
 .crumb a{color:#0b5f58;text-decoration:none;font-weight:700}
 .intro{background:#fff;border:1px solid #e1ebe9;border-radius:18px;padding:14px 16px;margin:0 0 12px;font-size:14.5px;color:#2c4642}
