@@ -20,7 +20,9 @@ const TYPES=["دكتور","مستشفى","مركز أشعة","معمل تحال�
 function fill(sel,key,base){const ex=[...new Set(data.map(d=>d[key]).filter(Boolean))].filter(x=>!(base||[]).includes(x)).sort((a,b)=>a.localeCompare(b,"ar"));const v=[...(base||[]),...ex];
  v.forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;$(sel).appendChild(o)})}
 function esc(s){return (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function ev(n,d){try{if(window.umami)umami.track(n,d||{})}catch(e){}}
+var _evq=[];function evFlush(){if(!_evq.length)return;if(!(window.umami&&typeof umami.track==="function"))return;try{while(_evq.length){var e=_evq.shift();umami.track(e[0],e[1])}}catch(x){}}
+function ev(n,d){var p=d||{};if(window.umami&&typeof umami.track==="function"){try{umami.track(n,p);return}catch(e){}}_evq.push([n,p]);if(_evq.length===1){var t=setInterval(function(){evFlush();if(!_evq.length)clearInterval(t)},1000)}}
+try{window.addEventListener("load",evFlush)}catch(e){}
 function lid(d){if(d["معرف"])return d["معرف"];let h=5381,n=gk(d);for(let i=0;i<n.length;i++)h=((h*33)^n.charCodeAt(i))>>>0;return h.toString(36)}
 function btns(d){
  const phs=(d["التليفون"]||"").split("/").map(x=>x.replace(/\s/g,"")).filter(Boolean),wa=intl(d["واتساب"]);
@@ -134,7 +136,7 @@ function show(){
   ${body}
   <a class="share shwa" data-ev="share" data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(d["الاسم"]+" - ميعادك\n"+shurl(d))}">↗ شارك على واتساب</a><button type="button" class="share" id="share">نسخ الرابط أو مشاركة</button><div id="shmsg" class="muted"></div></div>`;
  $("listview").hidden=true;$("detail").hidden=false;window.scrollTo(0,0);
- ev("view-listing",{name:d["الاسم"],type:d["النوع"]});
+ ev("view-listing",{name:d["الاسم"],spec:d["التخصص"]||d["النوع"]});
  $("back").addEventListener("click",e=>{e.preventDefault();if(history.length>1&&window.__inapp){history.back()}else{location.hash=""}});
  $("share").addEventListener("click",async()=>{
   const u=location.origin+location.pathname+"#p="+lid(d);ev("share",{name:d["الاسم"],type:d["النوع"]});
