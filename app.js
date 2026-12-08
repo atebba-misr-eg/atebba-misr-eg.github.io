@@ -212,12 +212,12 @@ try{if(sa()){var d={os:os()};
  if(!localStorage.getItem("mdk_sa_dev")){localStorage.setItem("mdk_sa_dev","1");send("standalone-device",d)}}}catch(e){}
 window.addEventListener("appinstalled",function(){send("app-installed",{os:os()})});
 })();
-/* ميعادك: الأقرب بمسافة، فلتر سريع، الأكثر بحثًا */
+/* ميعادك: الأقرب بمسافة، فلتر سريع */
 (function(){if(window.__nx)return;window.__nx=1;var wt=setInterval(function(){if(typeof data!=="undefined"&&data.length&&document.getElementById("list")&&document.getElementById("cats")){clearInterval(wt);go()}},300);function go(){
 var demo=false,SH=[30.861607,31.917364];
 function isShared(c){return Math.abs(c[0]-SH[0])<0.0002&&Math.abs(c[1]-SH[1])<0.0002}
 
-var st=document.createElement("style");st.textContent="#qf{margin:8px 0;display:grid;gap:6px}#qf .r{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}#qf b{font-size:12px;color:#5b6b69}#qf button{flex:none;border:1px solid #cfe2df;background:#fff;color:#0b5f58;border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;font-weight:700}#qf button.on{background:#0f766e;color:#fff;border-color:#0f766e}.dst{display:inline-block;background:#e8f1ff;color:#1d4ed8;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:800;margin:2px 0}#pop{margin:10px 0}#pop h3{margin:0 0 8px}#pop a{display:flex;justify-content:space-between;gap:8px;background:#fff;border:1px solid #d9e6e4;border-radius:14px;padding:10px 12px;margin:6px 0;text-decoration:none;color:inherit}#pop a b{font-size:14px}#pop a span{font-size:12px;color:#5b6b69}#pop .n{font-weight:900;color:#b45309;white-space:nowrap}#pop .dm{font-size:11px;color:#9a6200;font-weight:800}";document.head.appendChild(st);
+var st=document.createElement("style");st.textContent="#qf{margin:8px 0;display:grid;gap:6px}#qf .r{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}#qf b{font-size:12px;color:#5b6b69}#qf button{flex:none;border:1px solid #cfe2df;background:#fff;color:#0b5f58;border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;font-weight:700}#qf button.on{background:#0f766e;color:#fff;border-color:#0f766e}.dst{display:inline-block;background:#e8f1ff;color:#1d4ed8;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:800;margin:2px 0}";document.head.appendChild(st);
 
 function rowsOf(d){return data.filter(function(x){return gk(x)==gk(d)})}
 function dec(){
@@ -237,15 +237,7 @@ function qf(){var h=!cat&&!$("q").value.trim(),q=document.getElementById("qf");i
  function row(t,kk,arr,cur){return arr.length>1?'<div><b>'+t+'</b><div class="r">'+arr.map(function(v){return '<button type="button" data-k="'+kk+'" data-v="'+esc(v)+'" class="'+(cur==v?"on":"")+'">'+esc(v)+'</button>'}).join("")+'</div></div>':""}
  var html=row("التخصص","s",sp,$("spec").value)+row("المنطقة","a",ar,$("area").value);
  if(q.getAttribute("data-h")!==html){q.innerHTML=html;q.setAttribute("data-h",html)}}
-var busy=0;new MutationObserver(function(){if(busy)return;busy=1;try{dec();pop()}catch(e){}busy=0}).observe($("list"),{childList:true});
-async function pop(){var home=!cat&&!$("q").value.trim(),p=document.getElementById("pop");if(!p){p=document.createElement("div");p.id="pop";var n=$("newest");if(n)n.insertAdjacentElement("beforebegin",p);else return}
- p.hidden=true;if(!home)return;var j=window.__popj;
- if(j===undefined){try{var r=await fetch("popular.json?t="+Date.now(),{cache:"no-store"});j=r.ok?await r.json():null}catch(e){j=null}window.__popj=j}
- var items=[],total=0,dm=false;
- if(false){items=data.filter(function(x){return /نموذج تجريبي/.test(x["الاسم"])}).map(function(x,i){return {r:x,n:[42,31,18][i]}});total=91;dm=true}
- else if(j&&j.items){total=j.total||0;j.items.forEach(function(it){var r=data.find(function(x){return x["الاسم"]==it.name});if(r)items.push({r:r,n:it.n})})}
- if(total<30||items.length<3)return;
- p.hidden=false;p.innerHTML='<h3 class="feath">🔥 الأكثر بحثًا'+(dm?' <span class="dm">(نموذج تجريبي، أرقام وهمية)</span>':"")+'</h3>'+items.slice(0,5).map(function(it){var d=it.r;return '<a href="#p='+lid(d)+'"><div><b>'+esc(d["الاسم"])+'</b><br><span>'+esc([d["التخصص"]||d["النوع"],d["المنطقة"]].filter(Boolean).join(" - "))+'</span></div><span class="n">'+it.n+' ضغطة</span></a>'}).join("")}
+var busy=0;new MutationObserver(function(){if(busy)return;busy=1;try{dec()}catch(e){}busy=0}).observe($("list"),{childList:true});
 render();
 }
 })();
