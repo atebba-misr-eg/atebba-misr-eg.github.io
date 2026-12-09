@@ -25,12 +25,12 @@ function ev(n,d){var p=d||{};if(window.umami&&typeof umami.track==="function"){t
 try{window.addEventListener("load",evFlush)}catch(e){}
 function lid(d){if(d["معرف"])return d["معرف"];let h=5381,n=gk(d);for(let i=0;i<n.length;i++)h=((h*33)^n.charCodeAt(i))>>>0;return h.toString(36)}
 function btns(d){
- const phs=(d["التليفون"]||"").split("/").map(x=>x.replace(/\s/g,"")).filter(Boolean),wa=intl(d["واتساب"]);
+ const phs=(d["التليفون"]||"").split("/").map(x=>x.replace(/\s/g,"")).filter(Boolean),wa=(window.__wa||{})[lid(d)];
  const ml=(d["رابط الموقع"]||"").trim();const mq=[d["الاسم"],d["العنوان"],d["المنطقة"]].filter(Boolean).join(" ");
  const mp=/^https?:\/\//i.test(ml)?ml:"";
  const da=`data-name="${esc(d["الاسم"])}" data-type="${esc(d["النوع"])}"`;
  const hasPh=d["فيه رقم"]=="نعم";
- return (hasPh?`<a class="call" data-ev="call" ${da} data-pid="${lid(d)}" href="#">اتصال</a>`:`<span class="calloff" ${da} aria-disabled="true">اتصال</span>`)+(wa?`<a class="wa" data-ev="whatsapp" ${da} href="https://wa.me/${wa}">واتساب</a>`:"")+(mp?`<a class="map" data-ev="map" ${da} target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:"");
+ return (hasPh?`<a class="call" data-ev="call" ${da} data-pid="${lid(d)}" href="#">اتصال</a>`:`<span class="calloff" ${da} aria-disabled="true">اتصال</span>`)+((wa===1||(wa===undefined&&hasPh))?`<a class="wa" data-ev="whatsapp" ${da} data-waid="${lid(d)}" href="#">واتساب</a>`:`<span class="waoff" ${da} aria-disabled="true">سيتم الإضافة قريبًا</span>`)+(mp?`<a class="map" data-ev="map" ${da} target="_blank" rel="noopener" href="${esc(mp)}">الموقع</a>`:"");
 }
 let cat="";
 const VZ=["أورام","باطنة","تخسيس وتغذية","جراحة أطفال","جراحة أورام","جراحة أوعية دموية","جراحة تجميل","جراحة سمنة ومناظير","جراحة عامة","جراحة عمود فقري","جراحة قلب وصدر","جراحة مخ وأعصاب","جهاز هضمي ومناظير","حساسية ومناعة","حقن مجهري وأطفال أنابيب","ذكورة وعقم","روماتيزم","سكر وغدد صماء","سمعيات","صدر وجهاز تنفسي","طب الأسرة","طب المسنين","نطق وتخاطب","طب بيطري","طب تقويمي","علاج الآلام","علاج طبيعي وإصابات ملاعب","عيون","كبد","كلى","مراكز أشعة","مسالك بولية","معامل تحاليل","ممارسة عامة","جلدية","أسنان","نفسي","أطفال وحديثي الولادة","مخ وأعصاب","عظام","نساء وتوليد","أنف وأذن وحنجرة","قلب وأوعية دموية","الأشعة التداخلية","أمراض دم"];
@@ -164,6 +164,7 @@ function show(){
 async function init(){
  const url=window.SHEET_CSV_URL||"data.csv";
  try{const u=window.SHEET_CSV_URL?url:url+"?t="+Date.now();const r=await fetch(u,{cache:"no-store"});data=parseCSV(await r.text())}catch(e){$("list").textContent="تعذر تحميل البيانات";return}
+ try{const wr=await fetch("wa.json?t="+Date.now(),{cache:"no-store"});window.__wa=wr.ok?(await wr.json())||{}:{}}catch(e){window.__wa={}}
  // ينشر بس اللي موافقته "نعم" واسمه موجود
  // شرط النشر: اسم + علامة نشر = نعم. وللكروت الجديدة كمان: رقم موجود + عنوان كافٍ.
  // الكروت القديمة (منشور_سابق=نعم) مستثناة وبتفضل زى ما هى.
