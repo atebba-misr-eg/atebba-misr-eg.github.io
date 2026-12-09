@@ -137,5 +137,18 @@ if (r.badtier && r.badtier.length) fail('قيمة تمييز مش معروفة �
 if (!r.calloffs) fail('مفيش أى زرار اتصال رمادى للكروت اللى من غير رقم');
 if (!r.calls) fail('مفيش أى زرار اتصال أخضر شغال');
 if ((r.calloffs + r.calls) !== r.cards) fail('عدد زراير الاتصال (' + r.calloffs + ' رمادى + ' + r.calls + ' أخضر) مش مطابق لعدد الكروت ' + r.cards);
+// مسار الزحف الثابت: /all/ فيه لينك لكل كارت + لينك من الرئيسية + السايت ماب
+const allFile = path.join(root, 'all/index.html');
+if (!fs.existsSync(allFile)) fail('مفيش صفحة الزحف all/index.html — شغّل node tools/gen-crawl.mjs');
+const allHtml = fs.readFileSync(allFile, 'utf8');
+const allLinks = new Set([...allHtml.matchAll(/href="\/p\/([^"\/]+)\//g)].map(m => m[1]));
+if (allLinks.size !== r.cards) fail('صفحة الزحف /all/ فيها ' + allLinks.size + ' لينك والمتوقع ' + r.cards + ' — شغّل node tools/gen-crawl.mjs');
+if (!/href="https:\/\/atebba-misr-eg\.github\.io\/all\/"/.test(html)) fail('مفيش لينك لصفحة الزحف /all/ في الرئيسية');
+const smap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+if (smap.indexOf('<loc>https://atebba-misr-eg.github.io/all/</loc>') < 0) fail('صفحة /all/ مش في السايت ماب');
+const smapP = (smap.match(/<loc>https:\/\/atebba-misr-eg\.github\.io\/p\/[^<]+<\/loc>/g) || []).length;
+if (smapP < r.cards) fail('السايت ماب فيه ' + smapP + ' صفحة كارت والمتوقع ' + r.cards + ' — شغّل node tools/seo-links.mjs');
+ok('مسار الزحف: /all/ فيه ' + allLinks.size + ' لينك كارت، لينك من الرئيسية، والسايت ماب فيه ' + smapP + ' صفحة كارت');
+
 ok('PASS: ' + r.cards + ' كارت (' + r.calls + ' زرار شغال، ' + r.calloffs + ' رمادى)، ' + r.vip + ' مميز، ' + r.ads + ' إعلان - ينفع تنشر');
 process.exit(0);
