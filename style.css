@@ -255,3 +255,7 @@ header .logo::before{content:"";display:block;width:22px;height:22px;font-size:0
 .card .av{color:#0f766e}
 /* أيقونات الأقسام: صور ثلاثية الأبعاد بدل الخطوط */
 .av svg,.av.big svg{width:88%;height:88%;display:block}.ci svg{width:84%;height:84%;display:block}
+
+/* لينك صفحة الكارت الثابتة /p/<id>/ */
+.plink{display:inline-block;margin:2px 8px 0 0;padding:6px 0;color:#5f7471;font-size:12.5px;font-weight:700;text-decoration:none;border-bottom:1px dotted #a9c0bd}
+.plink:hover{color:#0b5f58;border-bottom-color:#0b5f58}

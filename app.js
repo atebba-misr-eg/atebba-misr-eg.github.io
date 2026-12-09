@@ -104,7 +104,7 @@ function render(){
  if(!$("sech"))$("cats").insertAdjacentHTML("beforebegin",'<h3 id="sech" class="feath">الأقسام</h3>');$("sech").hidden=!home;
  {const fr=home?groupBy(data.filter(d=>vipFeatured(d)).sort((a,b)=>vipRank(vipTier(a))-vipRank(vipTier(b)))):[];
   $("feat").hidden=!home;
-  $("feat").innerHTML=fr.length?'<h3 class="feath">⭐ مميز</h3>'+fr.map(rs=>{const d=rs[0];return '<div class="card featc"><h2>'+esc(d["الاسم"])+'</h2><span class="tag">'+esc(d["النوع"])+'</span> '+(d["التخصص"]?'<span class="tag">'+esc(d["التخصص"])+'</span>':"")+'<div class="addr">'+esc(d["المنطقة"])+'</div><div class="btns">'+btns(d)+'</div><a class="more" href="#p='+lid(d)+'">التفاصيل ‹</a></div>'}).join(""):'<h3 class="feath">⭐ مميز</h3><div id="adslot"></div>'}
+  $("feat").innerHTML=fr.length?'<h3 class="feath">⭐ مميز</h3>'+fr.map(rs=>{const d=rs[0];return '<div class="card featc"><h2>'+esc(d["الاسم"])+'</h2><span class="tag">'+esc(d["النوع"])+'</span> '+(d["التخصص"]?'<span class="tag">'+esc(d["التخصص"])+'</span>':"")+'<div class="addr">'+esc(d["المنطقة"])+'</div><div class="btns">'+btns(d)+'</div><a class="more" href="#p='+lid(d)+'">التفاصيل ‹</a><a class="plink" href="/p/'+lid(d)+'/" title="'+esc(d["الاسم"])+' - صفحة على ميعادك">صفحة الكارت ‹</a></div>'}).join(""):'<h3 class="feath">⭐ مميز</h3><div id="adslot"></div>'}
  $("count").textContent=res.length+" نتيجة";
  if(!$("near")&&data.some(coords)){$("count").insertAdjacentHTML("beforebegin",'<button type="button" id="near" class="nearbtn">📍 رتّب الأقرب ليا</button>');$("near").addEventListener("click",nearTap)}
  if($("near"))$("near").hidden=home;
@@ -119,6 +119,7 @@ function render(){
   ${others.length?`<div class="muted">وكمان في: ${esc(others.join("، "))}</div>`:""}
   <div class="btns">${btns(d)}</div>${vp?socialBtns(d):""}${shbtn(d)}
   <a class="more" href="#p=${lid(d)}">${tot>1?"كل الفروع":"التفاصيل"} ‹</a>
+  <a class="plink" href="/p/${lid(d)}/" title="${esc(d["الاسم"])} - صفحة على ميعادك">صفحة الكارت ‹</a>
   ${vp?vfeat(d):""}${d["تاريخ التأكيد"]?`<div class="upd">آخر تأكيد: ${esc(d["تاريخ التأكيد"])}</div>`:""}</div>`}).join("")||(EMPTYMSG[cat]?'<div class="empty"><div>'+(CATICON[cat]||"🩺")+'</div><b>'+EMPTYMSG[cat]+'</b></div>':'<div class="empty"><div>🔎</div><b>مفيش نتائج</b><p class="muted">جرّب كلمة تانية أو شيّل الفلتر.</p></div>');
 }
 window.__idAlias=null;
