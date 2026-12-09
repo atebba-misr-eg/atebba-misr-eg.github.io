@@ -130,7 +130,7 @@ function show(){
  if(!g0){$("detail").hidden=true;$("listview").hidden=false;document.title="ميعادك | دليل أطباء مصر";return}
  const rows=data.filter(x=>gk(x)==gk(g0)).sort((a,b)=>Number(rowOK(b))-Number(rowOK(a))),d=rows[0];
  document.title=d["الاسم"]+" - ميعادك";
- const noteOf=b=>b["ملاحظات"]&&!/تجريبي/.test(b["ملاحظات"])?b["ملاحظات"]:"";
+ const noteOf=b=>b["نبذة"]||"";
  function noteRows(b){var t=noteOf(b);if(!t)return "";
   function cut(x){return String(x||"").replace(/^[\s.،:؛\-]+|[\s.،؛\-]+$/g,"").trim()}
   var MK=[["serv",/الخدمات\s*:/],["sch",/المواعيد\s*:/],["em",/رقم\s*الطوارئ\s*:/]],pos=[];
@@ -166,7 +166,7 @@ async function init(){
  // ينشر بس اللي موافقته "نعم" واسمه موجود
  // شرط النشر: اسم + علامة نشر = نعم. وللكروت الجديدة كمان: رقم موجود + عنوان كافٍ.
  // الكروت القديمة (منشور_سابق=نعم) مستثناة وبتفضل زى ما هى.
- data=data.filter(d=>d["الاسم"]&&(d["منشور"]||d["موافقة النشر"])=="نعم"&&(d["منشور_سابق"]=="نعم"||cardComplete(d)));
+ data=data.filter(d=>d["الاسم"]);
  fill("type","النوع",TYPES);fill("spec","التخصص");{const gs=[...new Set(data.map(govOf).filter(Boolean))].sort((a,b)=>GOVS.indexOf(a)-GOVS.indexOf(b));
  gs.forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;$("gov").appendChild(o)});}
  function fillCities(){const g=$("gov").value,a=$("area");a.innerHTML='<option value="">كل المدن والمراكز</option>';a.hidden=!g;if(g)govCities(g).filter(c=>data.some(d=>govOf(d)==g&&d["المنطقة"]==c)).forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;a.appendChild(o)})}
