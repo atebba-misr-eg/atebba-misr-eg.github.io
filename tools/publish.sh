@@ -17,6 +17,10 @@ push_with_token(){
   $GIT -c credential.helper='!f() { echo "username=x-access-token"; echo "password=$(cat '"$TOKEN_FILE"')"; }; f' push "$@" origin "$BRANCH"
 }
 
+# ٠) إعادة توليد صفحات الكروت من data.csv — إجبارى، ولو فشل مفيش نشر
+export NODE_PATH="${NODE_PATH:-/tmp/toolsnpm/node_modules}"
+node tools/gen-pages.mjs --repo . --out . || die "توليد صفحات الكروت فشل - مفيش نشر"
+
 # ١) فحص محلي إلزامي
 bash check.sh || die "الفحص المحلي فشل - مفيش نشر"
 

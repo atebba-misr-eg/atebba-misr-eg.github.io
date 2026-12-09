@@ -1,0 +1,190 @@
+// يولّد صفحة ثابتة لكل كارت: p/<id>/index.html + sitemap.xml + صفحات التحويل القديمة
+// بيتشغّل إجباريًا من tools/publish.sh قبل أى نشر:  node tools/gen-pages.mjs --repo . --out .
+import fs from 'fs';
+import path from 'path';
+import {createRequire} from 'module';
+const req = createRequire(import.meta.url);
+let JSDOM, VirtualConsole;
+try { ({JSDOM, VirtualConsole} = req('jsdom')); }
+catch (e) { ({JSDOM, VirtualConsole} = req(process.env.MIADAK_JSdom || '/tmp/toolsnpm/node_modules/jsdom')); }
+const argv = process.argv.slice(2);
+const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
+const REPO = opt('repo', '/tmp/miadak'), OUT = opt('out', '/tmp/preview'), PREVIEW = argv.includes('--preview');
+const SITE = 'https://atebba-misr-eg.github.io';
+const BASE = SITE + '/';
+const nrm = s => String(s || '').replace(/\s+/g, ' ').trim();
+const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+// ---- نشغّل الموقع نفسه فى jsdom عشان الكروت والـids تطلع زى الموقع بالظبط ----
+const html = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8');
+const get = async u => fs.readFileSync(path.join(REPO, String(u).split('?')[0]), 'utf8');
+const srcs = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]).filter(s => !/^https?:/.test(s));
+const clean = html.replace(/<script[^>]*src="[^"]*"[^>]*>\s*<\/script>/g, '');
+const vc = new VirtualConsole(); const errs = [];
+vc.on('jsdomError', e => errs.push(String(e.message || e).slice(0, 200)));
+const dom = new JSDOM(clean, {url: BASE, runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc});
+const w = dom.window;
+w.fetch = async u => { const url = new URL(String(u), BASE); if (url.origin !== new URL(BASE).origin) return {ok: false, status: 404, text: async () => '', json: async () => ({})}; const t = await get(url.pathname); return {ok: true, status: 200, text: async () => t, json: async () => JSON.parse(t)}; };
+if (!w.matchMedia) w.matchMedia = () => ({matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}});
+for (const s of srcs) { const el = w.document.createElement('script'); el.textContent = await get(s); w.document.body.appendChild(el); }
+w.document.dispatchEvent(new w.Event('DOMContentLoaded', {bubbles: true})); w.dispatchEvent(new w.Event('load'));
+await new Promise(r => setTimeout(r, 3500));
+const groups = JSON.parse(w.eval('JSON.stringify(groupBy(data).map(rs=>({id:lid(rs[0]),cat:catOf(rs[0]),gov:govOf(rs[0]),rows:rs})))'));
+const nCardsDom = w.document.querySelectorAll('.card').length;
+if (errs.length) console.error('jsdom errors:', errs.slice(0, 3));
+console.log('cards from site logic:', groups.length, '| .card in DOM:', nCardsDom);
+
+// ---- ستايل وهيدر/فوتر من صفحة داخلية موجودة ----
+const lab = fs.readFileSync(path.join(REPO, 'lab-husseiniya.html'), 'utf8');
+const baseStyle = (lab.match(/<style>[\s\S]*?<\/style>/) || [''])[0];
+const footer = (lab.match(/<footer[\s\S]*?<\/footer>/) || [''])[0];
+const logoHdr = (lab.match(/<header>(<a class="brand"[\s\S]*?<\/a>)/) || [])[1];
+if (!baseStyle || !footer || !logoHdr) throw new Error('مش لاقي ستايل/فوتر الصفحات الداخلية');
+const extraCSS = `<style>
+.crumb{font-size:13px;color:#5f7471;margin:0 0 10px;padding:8px 12px;line-height:1.9;background:#fff;border:1px solid #e1ebe9;border-radius:14px}
+.crumb a{color:#0b5f58;text-decoration:none;font-weight:700}
+.dl{margin:10px 0 0}.dl dt{font-size:12.5px;color:#8a9a98;margin:12px 0 2px}.dl dd{margin:0;font-size:15.5px;color:#12302d}
+.dl ul{margin:4px 0;padding-inline-start:20px}
+.branch{border-top:1px solid #e6eeec;margin-top:14px;padding-top:6px}
+.btn.off{background:#eef2f1;color:#8aa09d;pointer-events:none}
+.av svg{width:32px;height:32px;display:block}
+.more2{display:block;text-align:center;margin:14px 0 4px;color:#0b5f58;font-weight:800}
+</style>`;
+const ICONJ = JSON.parse(fs.readFileSync(path.join(REPO, 'tools/icons.json'), 'utf8'));
+function iconSvg(name) { let id = 'stethoscope'; for (const [k, re] of ICONJ.rules) { try { if (new RegExp(re).test(name || '')) { id = k; break; } } catch (e) {} } const body = (ICONJ.icons[id] || ICONJ.icons.stethoscope || '').replace(/href=(['"])i\//g, "href=$1" + SITE + "/i/"); return `<svg viewBox="0 0 24 24" style="${ICONJ.style}" aria-hidden="true">${body}</svg>`; }
+
+// ---- أرقام: أى رقم شبه تليفون يتشال من النص (الموقع بيخفى التليفونات) ----
+const AR = '٠١٢٣٤٥٦٧٨٩';
+const latin = s => String(s || '').replace(/[٠-٩]/g, c => AR.indexOf(c)).replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c));
+const PHONE_RX = /(\+?\s?20[\s-]?)?0?1[0-25][\s-]?\d{4}[\s-]?\d{4}|\b\d{8,}\b/g;
+let stripped = 0;
+const safe = s => { const t = String(s || ''); const l = latin(t); if (!PHONE_RX.test(l)) { PHONE_RX.lastIndex = 0; return t; } PHONE_RX.lastIndex = 0; stripped++; return nrm(l.replace(PHONE_RX, '')); };
+
+function parseNotes(t) {
+  t = nrm(t); if (!t || /تجريبي/.test(t)) return {desc: '', serv: [], sch: '', em: false};
+  const cut = x => String(x || '').replace(/^[\s.،:؛\-]+|[\s.،؛\-]+$/g, '').trim();
+  const MK = [['serv', /الخدمات\s*:/], ['sch', /المواعيد\s*:/], ['em', /رقم\s*الطوارئ\s*:/]], pos = [];
+  MK.forEach(m => { const r = m[1].exec(t); if (r) pos.push({k: m[0], i: r.index, len: r[0].length}); });
+  pos.sort((a, b) => a.i - b.i);
+  const o = {desc: '', serv: '', sch: '', em: ''};
+  if (!pos.length) o.desc = t; else { o.desc = t.slice(0, pos[0].i); pos.forEach((p, ix) => { const e = ix + 1 < pos.length ? pos[ix + 1].i : t.length; o[p.k] = t.slice(p.i + p.len, e); }); }
+  return {desc: cut(o.desc), serv: cut(o.serv).split(/[،,]\s*/).map(cut).filter(Boolean), sch: cut(o.sch), em: !!cut(o.em)};
+}
+const coords = u => { const m = /query=(-?[\d.]+)%2C(-?[\d.]+)/i.exec(u || ''); return m ? {lat: +m[1], lon: +m[2]} : null; };
+function ldType(d) {
+  const t = d['النوع'], sp = d['التخصص'] || '';
+  if (t === 'صيدلية') return 'Pharmacy';
+  if (t === 'مستشفى') return 'Hospital';
+  if (t === 'معمل تحاليل') return 'DiagnosticLab';
+  if (t === 'دكتور') return /أسنان/.test(sp) ? 'Dentist' : 'Physician';
+  return 'MedicalClinic';
+}
+
+const today = new Date().toISOString().slice(0, 10);
+const pages = [];
+for (const g of groups) {
+  const rows = g.rows, d = rows[0], id = g.id;
+  const name = nrm(d['الاسم']), type = nrm(d['النوع']), spec = nrm(d['التخصص']);
+  const gov = nrm(g.gov), area = nrm(d['المنطقة']);
+  const label = spec || type;
+  const branches = rows.map(b => {
+    const n = parseNotes(b['ملاحظات']);
+    const hours = nrm(b['مواعيد العمل']) || n.sch;
+    const services = nrm(b['الخدمات']) ? nrm(b['الخدمات']).split(/[،,]\s*/).map(nrm).filter(Boolean) : n.serv;
+    return {area: nrm(b['المنطقة']), addr: nrm(b['العنوان']), map: /^https?:\/\//i.test(nrm(b['رابط الموقع'])) ? nrm(b['رابط الموقع']) : '', desc: safe(n.desc), hours: safe(hours), services: services.map(safe).filter(Boolean), hasEm: n.em, hasPhone: b['فيه رقم'] === 'نعم', pid: id, confirm: nrm(b['تاريخ التأكيد'])};
+  });
+  const multi = branches.length > 1;
+  const title = `${name}${label && label !== name ? ' - ' + label : ''}${area ? ' في ' + area : ''} | ميعادك`;
+  const addrFull = [branches[0].area, branches[0].addr].filter(Boolean).join(' - ');
+  let desc = `${name}${label ? ' - ' + label : ''}${area ? ' في ' + area : ''}${gov ? '، ' + gov : ''}.${branches[0].addr ? ' العنوان: ' + branches[0].addr + '.' : ''}${branches[0].hours ? ' المواعيد: ' + branches[0].hours + '.' : ''} بيانات الحجز والموقع على ميعادك.`;
+  desc = desc.length > 300 ? desc.slice(0, 297) + '...' : desc;
+  const lastmod = (branches.map(b => b.confirm).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop()) || today;
+  const url = `${SITE}/p/${id}/`;
+  const type_ld = ldType(d);
+  const mk = b => { const c = coords(b.map); const o = {'@type': 'PostalAddress', addressCountry: 'EG'}; if (b.area) o.addressLocality = b.area; if (gov) o.addressRegion = gov; if (b.addr) o.streetAddress = b.addr; return {addr: o, geo: c ? {'@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lon} : undefined}; };
+  const b0 = mk(branches[0]);
+  const ld = {'@context': 'https://schema.org', '@type': type_ld, '@id': url + '#entity', name, url, address: b0.addr};
+  if (spec && (type_ld === 'Physician' || type_ld === 'Dentist' || type_ld === 'MedicalClinic')) ld.medicalSpecialty = spec;
+  if (b0.geo) ld.geo = b0.geo;
+  if (branches[0].hours) ld.description = `مواعيد العمل: ${branches[0].hours}`;
+  if (multi) ld.department = branches.slice(1).map(b => { const m = mk(b); return {'@type': type_ld === 'Physician' || type_ld === 'Dentist' ? 'MedicalClinic' : type_ld, name: `${name} - ${b.area}`, address: m.addr}; });
+  const crumbLd = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{'@type': 'ListItem', position: 1, name: 'ميعادك', item: SITE + '/'}, {'@type': 'ListItem', position: 2, name: g.cat, item: SITE + '/'}, {'@type': 'ListItem', position: 3, name, item: url}]};
+  const ldJson = o => JSON.stringify(o).replace(/</g, '\\u003c');
+
+  const dl = b => `<dl class="dl">${gov ? `<dt>المحافظة</dt><dd>${esc(gov)}</dd>` : ''}${b.area ? `<dt>المدينة أو المركز</dt><dd>${esc(b.area)}</dd>` : ''}${b.addr ? `<dt>العنوان</dt><dd>${esc(b.addr)}</dd>` : ''}${b.desc ? `<dt>نبذة</dt><dd>${esc(b.desc)}</dd>` : ''}${b.hours ? `<dt>مواعيد العمل</dt><dd>${esc(b.hours)}</dd>` : ''}${b.services.length ? `<dt>الخدمات</dt><dd><ul>${b.services.map(x => `<li>${esc(x)}</li>`).join('')}</ul></dd>` : ''}${b.hasEm ? `<dt>رقم الطوارئ</dt><dd>موجود على صفحة الكارت في ميعادك</dd>` : ''}${b.confirm ? `<dt>آخر تأكيد</dt><dd>${esc(b.confirm)}</dd>` : ''}</dl>`;
+  const acts = b => `<div class="acts">${b.hasPhone ? `<a class="btn" data-pid="${esc(id)}" href="#">📞 اتصال</a>` : `<span class="btn off" aria-disabled="true">📞 الرقم هيضاف قريبًا</span>`}${b.map ? `<a class="btn alt" href="${esc(b.map)}" target="_blank" rel="noopener">🗺️ الموقع</a>` : ''}</div>`;
+  const body = multi ? branches.map((b, i) => `<div class="branch"><h3>${esc(b.area || ('فرع ' + (i + 1)))}</h3>${dl(b)}${acts(b)}</div>`).join('') : dl(branches[0]) + acts(branches[0]);
+  // زرار الاتصال فى الفروع المتعددة بيستخدم نفس id الكارت (زى الموقع)
+  const robots = PREVIEW ? 'noindex,nofollow' : 'index,follow';
+  const canon = `<link rel="canonical" href="${url}">`;
+  const page = `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="robots" content="${robots}">
+${canon}
+<meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><meta property="og:site_name" content="ميعادك">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
+<meta name="theme-color" content="#0f766e">
+<script type="application/ld+json">${ldJson(ld)}</script>
+<script type="application/ld+json">${ldJson(crumbLd)}</script>
+${baseStyle}${extraCSS}</head><body>
+<header>${logoHdr}<h1>${esc(name)}</h1><p>${esc([label, area, gov].filter(Boolean).join(' - '))}</p></header>
+<main>
+<nav class="crumb" aria-label="مسار التصفح"><a href="${SITE}/">ميعادك</a> › <span>${esc(g.cat)}</span> › <span>${esc(name)}</span></nav>
+<div class="card"><i class="av big">${iconSvg(spec || type)}</i><h2>${esc(name)}</h2><span class="chip">${esc(type)}</span>${spec ? ` <span class="chip">${esc(spec)}</span>` : ''}${multi ? ` <span class="chip">${branches.length} فروع</span>` : ''}
+${body}
+<a class="more2" href="${SITE}/?spa=1#p=${esc(id)}">افتح الكارت كامل على ميعادك ‹</a></div>
+<a class="cta" href="${SITE}/">افتح ميعادك وشوف باقي الأماكن</a>
+</main>
+${footer}
+<script src="${SITE}/ph.js?v=1"></script><script src="${SITE}/home.js?v=1"></script>
+</body></html>`;
+  pages.push({id, name, url, lastmod, page, title});
+}
+
+// ---- فحوصات ----
+const ids = new Set(pages.map(p => p.id));
+if (ids.size !== pages.length) throw new Error('ids مكررة');
+if (pages.length !== groups.length) throw new Error('عدد الصفحات مش زى عدد الكروت');
+if (groups.length !== nCardsDom) throw new Error(`عدد الكروت ${groups.length} غير ${nCardsDom} فى الـDOM`);
+let bad = 0;
+for (const p of pages) {
+  const l = latin(p.page.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' '));
+  const m = l.match(/(?:\+?20)?0?1[0-25]\d{8}/g);
+  const raw = p.page.match(/(?:\+?20)?0?1[0-25]\d{8}|tel:|wa\.me/g);
+  if (m || raw) { bad++; console.error('رقم/لينك تليفون ظاهر فى', p.id, m || raw); }
+  for (const j of p.page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(j[1]);
+}
+if (bad) throw new Error('فيه صفحات فيها أرقام: ' + bad);
+
+fs.rmSync(path.join(OUT, 'p'), {recursive: true, force: true});
+fs.mkdirSync(path.join(OUT, 'p'), {recursive: true});
+for (const p of pages) { fs.mkdirSync(path.join(OUT, 'p', p.id), {recursive: true}); fs.writeFileSync(path.join(OUT, 'p', p.id, 'index.html'), p.page); }
+
+// ---- صفحات تحويل للمعرّفات القديمة (alias) -> المعرّف الحالى ----
+const aliasMap = JSON.parse(fs.readFileSync(path.join(REPO, 'ids-alias.json'), 'utf8'));
+const cur = new Set(pages.map(p => p.id));
+const aliasPages = [];
+for (const [oldId, newId] of Object.entries(aliasMap)) {
+  if (!/^[a-z0-9]+$/.test(oldId) || cur.has(oldId) || !cur.has(newId)) continue;
+  const to = `${SITE}/p/${newId}/`;
+  const h = `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>ميعادك</title><meta name="robots" content="noindex,follow">
+<link rel="canonical" href="${to}"><meta http-equiv="refresh" content="0;url=${to}">
+<script>location.replace(${JSON.stringify(to)})</script></head>
+<body><p><a href="${to}">افتح الصفحة على ميعادك</a></p></body></html>`;
+  fs.mkdirSync(path.join(OUT, 'p', oldId), {recursive: true});
+  fs.writeFileSync(path.join(OUT, 'p', oldId, 'index.html'), h);
+  aliasPages.push(oldId);
+}
+
+// ---- سايت ماب كامل (القديم + صفحات الكروت) ----
+const smOld = fs.readFileSync(path.join(REPO, 'sitemap.xml'), 'utf8');
+const oldBlocks = [...smOld.matchAll(/<url>[\s\S]*?<\/url>/g)].map(x => x[0]).filter(b => !/<loc>[^<]*\/(d|p)\//.test(b));
+const newBlocks = pages.map(p => `<url><loc>${p.url}</loc><lastmod>${p.lastmod}</lastmod></url>`);
+const sm = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...oldBlocks, ...newBlocks].join('\n')}\n</urlset>\n`;
+fs.writeFileSync(path.join(OUT, PREVIEW ? 'sitemap-new.xml' : 'sitemap.xml'), sm);
+console.log(JSON.stringify({aliasPages: aliasPages.length, pages: pages.length, oldSitemapUrls: oldBlocks.length, newSitemapUrls: oldBlocks.length + newBlocks.length, phoneLikeStripped: stripped, preview: PREVIEW, out: OUT}));
+process.exit(0);

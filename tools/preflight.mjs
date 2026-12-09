@@ -10,7 +10,7 @@ const root = process.cwd();
 const LIVE = process.argv.includes('--live');
 const BASE = process.env.SITE || 'https://atebba-misr-eg.github.io/';
 // أى وكيل يضيف صفوف للدليل يحدّث الرقم ده فى نفس الكوميت (قاعدة من 2026-12-08)
-const EXPECTED_ROWS = Number(process.env.EXPECTED_ROWS || 643);
+const EXPECTED_ROWS = Number(process.env.EXPECTED_ROWS || 646);
 const COLS = ['الاسم','النوع','المنطقة','العنوان','فيه رقم'];
 const fail = m => { console.error('FAIL: ' + m); process.exit(1); };
 const ok = m => console.log('ok: ' + m);
@@ -137,5 +137,34 @@ if (r.badtier && r.badtier.length) fail('قيمة تمييز مش معروفة �
 if (!r.calloffs) fail('مفيش أى زرار اتصال رمادى للكروت اللى من غير رقم');
 if (!r.calls) fail('مفيش أى زرار اتصال أخضر شغال');
 if ((r.calloffs + r.calls) !== r.cards) fail('عدد زراير الاتصال (' + r.calloffs + ' رمادى + ' + r.calls + ' أخضر) مش مطابق لعدد الكروت ' + r.cards);
+// صفحات الكروت لازم تطابق data.csv: زرار اتصال لكل سطر «فيه رقم = نعم» و«هيضاف قريبًا» لكل سطر من غير رقم
+const VZ = ["أورام","باطنة","تخسيس وتغذية","جراحة أطفال","جراحة أورام","جراحة أوعية دموية","جراحة تجميل","جراحة سمنة ومناظير","جراحة عامة","جراحة عمود فقري","جراحة قلب وصدر","جراحة مخ وأعصاب","جهاز هضمي ومناظير","حساسية ومناعة","حقن مجهري وأطفال أنابيب","ذكورة وعقم","روماتيزم","سكر وغدد صماء","سمعيات","صدر وجهاز تنفسي","طب الأسرة","طب المسنين","نطق وتخاطب","طب بيطري","طب تقويمي","علاج الآلام","علاج طبيعي وإصابات ملاعب","عيون","كبد","كلى","مراكز أشعة","مسالك بولية","معامل تحاليل","ممارسة عامة","جلدية","أسنان","نفسي","أطفال وحديثي الولادة","مخ وأعصاب","عظام","نساء وتوليد","أنف وأذن وحنجرة","قلب وأوعية دموية","الأشعة التداخلية","أمراض دم"];
+const catOfP = d => { const t=d["النوع"], sp=(d["التخصص"]||"").trim();
+  if (t=="صيدلية") return "الصيدليات"; if (t=="مستشفى") return "المستشفيات";
+  if (t=="معمل تحاليل") return "معامل تحاليل"; if (t=="مركز أشعة") return "مراكز أشعة";
+  if (t=="مركز طبي") { if (sp.split("·").filter(x=>x.trim()).length>=3) return "المراكز الطبية"; return VZ.indexOf(sp)>=0?sp:"المراكز الطبية"; }
+  return VZ.indexOf(sp)>=0?sp:"تخصصات أخرى"; };
+const lidP = d => { if (d["معرف"]) return d["معرف"]; let h=5381; const n=(d["الاسم"]||"")+"|"+catOfP(d);
+  for (let i=0;i<n.length;i++) h=((h*33)^n.charCodeAt(i))>>>0; return h.toString(36); };
+const { parseCSV } = await import('./csvlib.mjs');
+const rowsP = parseCSV(csv);
+const want = new Map();
+for (const d of rowsP) { const id = lidP(d); if (!want.has(id)) want.set(id, {name:d["الاسم"], ph:0, noph:0});
+  const w = want.get(id); if (d["فيه رقم"]=="نعم") w.ph++; else w.noph++; }
+const stalePages = []; const noPage = [];
+for (const [id, w] of want) {
+  const f = path.join(root, 'p', id, 'index.html');
+  if (!fs.existsSync(f)) { noPage.push(id + ' ' + w.name); continue; }
+  const h = fs.readFileSync(f, 'utf8');
+  if (/http-equiv="refresh"/.test(h)) continue;
+  const calls = (h.match(/class="btn" data-pid="/g) || []).length;
+  // الصفحة ممكن تجمع فروع أكتر من سطر بنفس المعرّف، فالمقارنة على الاتجاه مش على العدد بالظبط
+  if (w.ph > 0 && calls === 0) stalePages.push(id + ' ' + w.name + ' (الداتا فيها رقم والصفحة بتقول هيضاف قريبًا)');
+  if (w.ph === 0 && calls > 0) stalePages.push(id + ' ' + w.name + ' (الصفحة فيها ' + calls + ' اتصال والداتا مفيهاش رقم)');
+}
+if (stalePages.length) fail('صفحات كروت مش مطابقة لـ data.csv (' + stalePages.length + '): ' + stalePages.slice(0, 5).join(' | ') + ' — شغّل node tools/gen-pages.mjs --repo . --out .');
+ok('صفحات الكروت مطابقة لـ data.csv (' + want.size + ' كارت)');
+if (noPage.length) console.log('تحذير: كروت في الداتا ملهاش صفحة /p/ (' + noPage.length + '): ' + noPage.slice(0, 5).join(' | '));
+
 ok('PASS: ' + r.cards + ' كارت (' + r.calls + ' زرار شغال، ' + r.calloffs + ' رمادى)، ' + r.vip + ' مميز، ' + r.ads + ' إعلان - ينفع تنشر');
 process.exit(0);
