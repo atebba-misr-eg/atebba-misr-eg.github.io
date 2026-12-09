@@ -30,22 +30,18 @@ function parseCSV(t) {
   const h = rows.shift().map(x => x.trim());
   return rows.map(a => { const o = {}; h.forEach((k, i) => o[k] = (a[i] || '').trim()); return o; });
 }
-const CATRX = [
-  ['مخ وأعصاب', /مخ|أعصاب|اعصاب/], ['عظام', /عظام|علاج طبيعي/], ['أطفال', /أطفال|اطفال/],
-  ['نساء وتوليد', /نساء|توليد/], ['قلب', /قلب/], ['صدر', /صدر/], ['باطنة', /باطنة/],
-  ['مسالك بولية', /مسالك|بولية/], ['عيون', /عيون|رمد/], ['جراحة تجميل', /جراحة التجميل|حروق|جراحة اليد/],
-  ['جراحة عامة', /جراحة/], ['جلدية', /جلد/], ['تغذية', /تغذية/], ['أسنان', /أسنان|اسنان/]
-];
+const VZ = ["أورام","باطنة","تخسيس وتغذية","جراحة أطفال","جراحة أورام","جراحة أوعية دموية","جراحة تجميل","جراحة سمنة ومناظير","جراحة عامة","جراحة عمود فقري","جراحة قلب وصدر","جراحة مخ وأعصاب","جهاز هضمي ومناظير","حساسية ومناعة","حقن مجهري وأطفال أنابيب","ذكورة وعقم","روماتيزم","سكر وغدد صماء","سمعيات","صدر وجهاز تنفسي","طب الأسرة","طب المسنين","نطق وتخاطب","طب بيطري","طب تقويمي","علاج الآلام","علاج طبيعي وإصابات ملاعب","عيون","كبد","كلى","مراكز أشعة","مسالك بولية","معامل تحاليل","ممارسة عامة","جلدية","أسنان","نفسي","أطفال وحديثي الولادة","مخ وأعصاب","عظام","نساء وتوليد","أنف وأذن وحنجرة","قلب وأوعية دموية","الأشعة التداخلية","أمراض دم"];
 function catOf(d) {
-  const t = d['النوع'], sp = d['التخصص'] || '';
-  if (/قلب/.test(sp)) return 'قلب';
-  if (t == 'معمل تحاليل') return 'معامل التحاليل';
-  if (t == 'مركز أشعة') return 'مراكز الأشعة';
+  const t = d['النوع'], sp = (d['التخصص'] || '').trim();
   if (t == 'صيدلية') return 'الصيدليات';
   if (t == 'مستشفى') return 'المستشفيات';
-  if (t == 'مركز طبي') return 'المراكز الطبية';
-  const m = CATRX.find(c => c[1].test(sp));
-  return m ? m[0] : (sp || 'تخصصات أخرى');
+  if (t == 'معمل تحاليل') return 'معامل تحاليل';
+  if (t == 'مركز أشعة') return 'مراكز أشعة';
+  if (t == 'مركز طبي') {
+    if (sp.split('·').filter(x => x.trim()).length >= 3) return 'المراكز الطبية';
+    return VZ.indexOf(sp) >= 0 ? sp : 'المراكز الطبية';
+  }
+  return VZ.indexOf(sp) >= 0 ? sp : 'تخصصات أخرى';
 }
 const gk = d => (d['الاسم'] || '') + '|' + catOf(d);
 function lid(d) {
@@ -86,6 +82,9 @@ const byId = new Map();
 const byExact = new Map();
 const byName = new Map();
 const nz = s => String(s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+let ALIAS = {};
+try { ALIAS = JSON.parse(fs.readFileSync(path.join(root, 'ids-alias.json'), 'utf8')); } catch (e) { ALIAS = {}; }
+const curId = id => ALIAS[id] || id;
 for (const d of rows) {
   const id = lid(d);
   if (!byId.has(id)) byId.set(id, d);
@@ -110,10 +109,11 @@ function resolveName(nm) {
 
 const merged = new Map();
 for (const [id, n] of counts) {
-  const d = byId.get(id);
+  const d = byId.get(curId(id));
   if (!d) continue;
-  const cur = merged.get(id);
-  if (cur) cur.n += n; else merged.set(id, { id, name: d['الاسم'], n });
+  const cid = lid(d);
+  const cur = merged.get(cid);
+  if (cur) cur.n += n; else merged.set(cid, { id: cid, name: d['الاسم'], n });
 }
 const missing = [];
 for (const [nm, n] of names) {

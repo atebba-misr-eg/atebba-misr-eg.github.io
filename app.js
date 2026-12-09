@@ -121,8 +121,12 @@ function render(){
   <a class="more" href="#p=${lid(d)}">${tot>1?"كل الفروع":"التفاصيل"} ‹</a>
   ${vp?vfeat(d):""}${d["تاريخ التأكيد"]?`<div class="upd">آخر تأكيد: ${esc(d["تاريخ التأكيد"])}</div>`:""}</div>`}).join("")||(EMPTYMSG[cat]?'<div class="empty"><div>'+(CATICON[cat]||"🩺")+'</div><b>'+EMPTYMSG[cat]+'</b></div>':'<div class="empty"><div>🔎</div><b>مفيش نتائج</b><p class="muted">جرّب كلمة تانية أو شيّل الفلتر.</p></div>');
 }
+window.__idAlias=null;
+function aliasLoad(cb){if(window.__idAlias){cb(window.__idAlias);return}if(window.__aliasQ){window.__aliasQ.push(cb);return}window.__aliasQ=[cb];
+ fetch("/ids-alias.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}).then(function(j){window.__idAlias=j||{};var q=window.__aliasQ||[];window.__aliasQ=null;q.forEach(function(f){try{f(window.__idAlias)}catch(e){}})})}
 function show(){
  const m=/^#p=([a-z0-9]+)$/.exec(location.hash),g0=m&&data.find(x=>lid(x)==m[1]);
+ if(!g0&&m){aliasLoad(function(A){var n=A&&A[m[1]];if(n&&n!==m[1]){try{history.replaceState(null,"","#p="+n)}catch(e){location.hash="p="+n}show()}});$("detail").hidden=true;$("listview").hidden=false;document.title="ميعادك | دليل أطباء مصر";return}
  if(!g0){$("detail").hidden=true;$("listview").hidden=false;document.title="ميعادك | دليل أطباء مصر";return}
  const rows=data.filter(x=>gk(x)==gk(g0)).sort((a,b)=>Number(rowOK(b))-Number(rowOK(a))),d=rows[0];
  document.title=d["الاسم"]+" - ميعادك";
