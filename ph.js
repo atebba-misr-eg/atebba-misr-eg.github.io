@@ -23,12 +23,17 @@ document.addEventListener("click",function(e){
  if(a.getAttribute("data-busy"))return;
  a.setAttribute("data-busy","1");
  var t0=a.textContent;a.textContent="بنجيب الرقم...";
- fetch(API+"?id="+encodeURIComponent(id)).then(function(r){return r.json()}).then(function(j){
-  a.removeAttribute("data-busy");a.textContent=t0;
-  var list=String((j&&j.p)||"").split("/").filter(Boolean);
+ function pl(j){return String((j&&j.p)||"").split("/").filter(Boolean)}
+ function use(list){a.removeAttribute("data-busy");a.textContent=t0;
   if(!list.length){a.textContent="الرقم هيضاف قريبًا";a.removeAttribute("data-pid");return}
   if(list.length===1){dial(list[0]);return}
-  menu(a,list);
+  menu(a,list)}
+ function oldMap(){if(window.__phOld)return Promise.resolve(window.__phOld);return fetch("/ph-oldids.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}).then(function(j){window.__phOld=j||{};return window.__phOld})}
+ fetch(API+"?id="+encodeURIComponent(id)).then(function(r){return r.json()}).then(function(j){
+  var list=pl(j);
+  if(list.length){use(list);return}
+  return oldMap().then(function(M){var o=M[id];if(!o){use([]);return}
+   return fetch(API+"?id="+encodeURIComponent(o)).then(function(r){return r.json()}).then(function(j2){use(pl(j2))})});
  }).catch(function(){a.removeAttribute("data-busy");a.textContent="تعذر الجلب، جرب تاني";setTimeout(function(){a.textContent=t0},2500)});
 },true);
 })();
