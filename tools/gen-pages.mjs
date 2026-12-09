@@ -1,5 +1,6 @@
 // يولّد صفحة ثابتة لكل كارت: p/<id>/index.html + sitemap + صفحات التحويل. بيتشغّل إجباريًا من tools/publish.sh
 import fs from 'fs';
+import crypto from 'crypto';
 import path from 'path';
 import {createRequire} from 'module';
 const req = createRequire(import.meta.url);
@@ -84,6 +85,9 @@ function ldType(d) {
 }
 
 const today = new Date().toISOString().slice(0, 10);
+// رقم نسخة الملفات المساعدة بنفس طريقة tools/bump-cache.mjs (هاش المحتوى) عشان صفحات /p/ ماتجيبش نسخة قديمة من الكاش
+const assetV = f => { try { return crypto.createHash('sha1').update(fs.readFileSync(path.join(REPO, f))).digest('hex').slice(0, 8); } catch (e) { return '1'; } };
+const PHV = assetV('ph.js'), HOMEV = assetV('home.js');
 const pages = [];
 for (const g of groups) {
   const rows = g.rows, d = rows[0], id = g.id;
@@ -141,7 +145,7 @@ ${body}
 <a class="cta" href="${SITE}/">افتح ميعادك وشوف باقي الأماكن</a>
 </main>
 ${footer}
-<script src="${SITE}/ph.js?v=1"></script><script src="${SITE}/home.js?v=1"></script>
+<script src="${SITE}/ph.js?v=${PHV}"></script><script src="${SITE}/home.js?v=${HOMEV}"></script>
 <script>
 /* زرار واتساب: بيبان لو الكارت له رقم موبايل (010/011/012/015)، وبيفتح الشات.
    الرقم مشفّر وبيتجاب ويفك وقت الضغط بس — مفيش أرقام في الصفحة. */

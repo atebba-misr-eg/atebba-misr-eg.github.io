@@ -25,7 +25,7 @@ document.addEventListener("click",function(e){
  var t0=a.textContent;a.textContent="بنجيب الرقم...";
  function pl(j){return String((j&&j.p)||"").split("/").filter(Boolean)}
  function use(list){a.removeAttribute("data-busy");a.textContent=t0;
-  if(!list.length){a.textContent="الرقم هيضاف قريبًا";a.removeAttribute("data-pid");return}
+  if(!list.length){a.textContent="الرقم قريبًا";a.removeAttribute("data-pid");return}
   if(list.length===1){dial(list[0]);return}
   menu(a,list)}
  function oldMap(){if(window.__phOld)return Promise.resolve(window.__phOld);return fetch("/ph-oldids.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}).then(function(j){window.__phOld=j||{};return window.__phOld})}
