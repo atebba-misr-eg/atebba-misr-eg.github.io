@@ -261,4 +261,5 @@ header .logo::before{content:"";display:block;width:22px;height:22px;font-size:0
 .plink:hover{color:#0b5f58;border-bottom-color:#0b5f58}
 
 /* زرار واتساب معطّل (مفيش رقم واتساب متسجل) */
+.wi{width:1.05em;height:1.05em;vertical-align:-.16em;margin-inline-end:6px}
 .waoff{flex:1.7;display:inline-flex;align-items:center;justify-content:center;padding:13px 8px;border-radius:15px;font-size:14px;font-weight:800;background:#cfd8d6;color:#6f827f;cursor:not-allowed;box-shadow:none;text-align:center}
