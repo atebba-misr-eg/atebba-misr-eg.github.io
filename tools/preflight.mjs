@@ -10,7 +10,7 @@ const root = process.cwd();
 const LIVE = process.argv.includes('--live');
 const BASE = process.env.SITE || 'https://atebba-misr-eg.github.io/';
 // أى وكيل يضيف صفوف للدليل يحدّث الرقم ده فى نفس الكوميت (قاعدة من 2026-12-08)
-const EXPECTED_ROWS = Number(process.env.EXPECTED_ROWS || 638);
+const EXPECTED_ROWS = Number(process.env.EXPECTED_ROWS || 642);
 const COLS = ['الاسم','النوع','المنطقة','العنوان','فيه رقم'];
 const fail = m => { console.error('FAIL: ' + m); process.exit(1); };
 const ok = m => console.log('ok: ' + m);
