@@ -5,6 +5,16 @@
 <meta name="google-site-verification" content="vdMkLZNrPaVpqkzqaqylW5HhOPfA3L10--lcr7CokeU" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* لينكات قديمة #p=<id>: تحويل لصفحة الكارت الثابتة /p/<id>/  (بتتنفذ مرة واحدة وقت فتح الصفحة، مش على تنقلات الموقع الداخلية) */
+(function(){try{
+ var m=/^#p=([a-z0-9]+)$/.exec(location.hash); if(!m) return;
+ if(/[?&]spa=1/.test(location.search)) return;
+ var path=location.pathname, base=path.replace(/[^\/]*$/,'');
+ var target = /\/[^\/]*\.html$/.test(path) ? base+'p/'+m[1]+'/index.html' : base+'p/'+m[1]+'/';
+ location.replace(target);
+}catch(e){}})();
+</script>
 <title>ميعادك | دليل أطباء مصر</title>
 <meta name="description" content="ميعادك دليل أطباء مصر: دور على دكتور أو صيدلية أو معمل أو مركز طبي، وشوف العنوان والتليفون وكلمهم مباشرة.">
 <link rel="canonical" href="https://atebba-misr-eg.github.io/">
