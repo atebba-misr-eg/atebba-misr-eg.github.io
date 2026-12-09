@@ -73,10 +73,10 @@ const body = groupList.map(([cat, list]) => {
 const allPage = `<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>كل الأطباء والمعامل والصيدليات | ميعادك</title>
-<meta name="description" content="دليل كامل لكل الكروت المسجّلة على ميعادك: ${cards.length} طبيب ومركز ومعمل وصيدلية في الشرقية والإسماعيلية وبورسعيد، بلينك مباشر لصفحة كل كارت.">
+<meta name="description" content="دليل كامل لكل الكروت المسجّلة على ميعادك: ${listed.length} طبيب ومركز ومعمل وصيدلية في الشرقية والإسماعيلية وبورسعيد، بلينك مباشر لصفحة كل كارت.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="${SITE}/all/">
-<meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><meta property="og:title" content="كل الأطباء والمعامل والصيدليات | ميعادك"><meta property="og:description" content="دليل كامل لكل الكروت المسجّلة على ميعادك: ${cards.length} كارت، بلينك مباشر لصفحة كل كارت."><meta property="og:url" content="${SITE}/all/">
+<meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><meta property="og:title" content="كل الأطباء والمعامل والصيدليات | ميعادك"><meta property="og:description" content="دليل كامل لكل الكروت المسجّلة على ميعادك: ${listed.length} كارت، بلينك مباشر لصفحة كل كارت."><meta property="og:url" content="${SITE}/all/">
 <meta name="theme-color" content="#0f766e">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"كل الأطباء والمعامل والصيدليات | ميعادك","url":"${SITE}/all/","isPartOf":{"@type":"WebSite","name":"ميعادك","url":"${SITE}/"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ميعادك","item":"${SITE}/"},{"@type":"ListItem","position":2,"name":"كل الكروت","item":"${SITE}/all/"}]}}</script>
 <style>
@@ -104,7 +104,7 @@ footer a{display:inline-block;margin:4px;padding:8px 14px;border-radius:10px;bac
 @media(max-width:430px){header h1{font-size:19px}.grp{padding:10px 11px}.grp li a{font-size:13.5px}}
 </style></head><body>
 <header><a class="brand" href="${SITE}/"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2.5-6 4 12 2.5-6H22"/></svg></span>ميعادك</a>
-<h1>كل الأطباء والمعامل والصيدليات</h1><p>${cards.length} كارت في ${groupList.length} قسم — لينك مباشر لصفحة كل كارت</p>
+<h1>كل الأطباء والمعامل والصيدليات</h1><p>${listed.length} كارت في ${groupList.length} قسم — لينك مباشر لصفحة كل كارت</p>
 <div class="top"><a href="${SITE}/">الرئيسية</a><a href="${SITE}/specialties.html">التخصصات والمناطق</a></div></header>
 <main>
 ${body}
