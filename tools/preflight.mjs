@@ -161,17 +161,28 @@ const lidP = d => { if (d["معرف"]) return d["معرف"]; let h=5381; const n
   for (let i=0;i<n.length;i++) h=((h*33)^n.charCodeAt(i))>>>0; return h.toString(36); };
 const { parseCSV } = await import('./csvlib.mjs');
 const rowsP = parseCSV(csv);
+// التجميع زى الموقع بالظبط: الاسم + التخصص. الكارت الواحد ممكن يكون له أكتر من صف (فروع).
+const gkP = d => (d["الاسم"] || "") + "|" + catOfP(d);
+const byCard = new Map();
+for (const d of rowsP) { const k = gkP(d); if (!byCard.has(k)) byCard.set(k, []); byCard.get(k).push(d); }
 const want = new Map(); const noPage = [];
-for (const d of rowsP) { const id = lidP(d); if (!want.has(id)) want.set(id, {name:d["الاسم"], ph:0}); if (d["فيه رقم"]=="نعم") want.get(id).ph++; }
+for (const rs of byCard.values()) {
+  const id = lidP(rs[0]);
+  want.set(id, {name: rs[0]["الاسم"], ph: rs.filter(d => d["فيه رقم"] == "نعم").length, pids: rs.map(lidP)});
+}
 const stalePages = [];
 for (const [id, w] of want) {
   const f = path.join(root, 'p', id, 'index.html');
   if (!fs.existsSync(f)) { noPage.push(id + ' ' + w.name); continue; }
   const h = fs.readFileSync(f, 'utf8');
   if (/http-equiv="refresh"/.test(h)) continue;
-  const calls = (h.match(/class="btn" data-pid="/g) || []).length;
+  const pagePids = [...h.matchAll(/class="btn" data-pid="([^"]*)"/g)].map(m => m[1]);
+  const calls = pagePids.length;
+  const alien = [...new Set(pagePids.filter(pid => !w.pids.includes(pid)))];
+  if (alien.length) stalePages.push(id + ' ' + w.name + ' (زرار اتصال بمعرّف مش بتاع الفروع: ' + alien.join(',') + ')');
   if (w.ph > 0 && calls === 0) stalePages.push(id + ' ' + w.name + ' (الداتا فيها رقم والصفحة بتقول هيضاف قريبًا)');
   if (w.ph === 0 && calls > 0) stalePages.push(id + ' ' + w.name + ' (الصفحة فيها اتصال والداتا مفيهاش رقم)');
+  if (w.ph > 0 && calls !== w.ph) stalePages.push(id + ' ' + w.name + ' (أزرار الاتصال ' + calls + ' والداتا فيها ' + w.ph + ' فرع برقم)');
 }
 if (stalePages.length) fail('صفحات كروت مش مطابقة لـ data.csv (' + stalePages.length + '): ' + stalePages.slice(0, 5).join(' | ') + ' — شغّل node tools/gen-pages.mjs --repo . --out .');
 ok('صفحات الكروت مطابقة لـ data.csv (' + want.size + ' كارت)');
