@@ -7,6 +7,13 @@ import path from 'path';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const BASE = 'https://atebba-misr-eg.github.io/';
 const groups = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/seo-pages.json'), 'utf8'));
+// عدد الكروت + صفحات /p/ (لازم تدخل السايت ماب، وإلا السكربت يمسحها)
+const pDir = path.join(ROOT, 'p');
+const pIds = fs.existsSync(pDir) ? fs.readdirSync(pDir).filter(d => {
+  const f = path.join(pDir, d, 'index.html');
+  return fs.statSync(path.join(pDir, d)).isDirectory() && fs.existsSync(f) && !/http-equiv="refresh"/.test(fs.readFileSync(f, 'utf8'));
+}) : [];
+const CARD_COUNT = pIds.length;
 
 const CSS = `<style id="seo-links-css">
 .seo-links{max-width:900px;margin:28px auto 0;padding:24px 16px 38px;border-top:1px solid #e1ebe9;background:#f3f7f6;font-family:Tahoma,Arial,sans-serif;direction:rtl;text-align:right;box-sizing:border-box}
@@ -40,6 +47,7 @@ function listFor(currentSlug) {
 function blockFor(currentSlug) {
   const nav = [];
   if (currentSlug !== '') nav.push(`<a class="seo-home" href="${BASE}">الرئيسية</a>`);
+  nav.push(`<a class="seo-home" href="${BASE}all/">كل الكروت (${CARD_COUNT})</a>`);
   if (currentSlug !== 'specialties') nav.push(`<button class="seo-all" type="button" id="seo-all-btn" aria-expanded="false" aria-controls="seo-list">كل التخصصات والمناطق <span class="ar" aria-hidden="true">▾</span></button>`);
   const all = nav.length ? '  ' + nav.join(' ') + '\n' : '';
   const toggle = currentSlug === 'specialties' ? '' : "\n<script id=\"seo-more\">(function(){var b=document.getElementById('seo-all-btn'),l=document.getElementById('seo-list');if(!b||!l)return;b.addEventListener('click',function(){var o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',o?'false':'true');l.hidden=o})})();<\/script>";
@@ -139,7 +147,7 @@ footer{margin-top:26px;padding:26px 18px 34px;background:#0b3f3b;color:#b6d3ce;b
 footer a{display:inline-block;margin:4px;padding:8px 14px;border-radius:10px;background:#ffffff1a;color:#fff;text-decoration:none;font-weight:700;font-size:13px}
 @media(max-width:430px){.allbtn{font-size:15px;padding:12px 14px}.pills a{font-size:12px;padding:5px 9px}.grp{padding:9px 10px}}
 </style></head><body>
-<header><a class="brand" href="${BASE}"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2.5-6 4 12 2.5-6H22"/></svg></span>ميعادك</a><h1>كل التخصصات والمناطق</h1><p>${totalPages} صفحة في دليل ميعادك</p></header>
+<header><a class="brand" href="${BASE}"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2.5-6 4 12 2.5-6H22"/></svg></span>ميعادك</a><h1>كل التخصصات والمناطق</h1><p>${totalPages} صفحة في دليل ميعادك</p><p style="margin-top:8px"><a href="${BASE}all/" style="color:#fff;font-weight:800;text-decoration:underline">كل الكروت (${CARD_COUNT}) ←</a></p></header>
 <main>
 <button class="allbtn" type="button" id="allbtn" aria-expanded="false" aria-controls="alllist">كل التخصصات والمناطق <span class="ar" aria-hidden="true">▾</span></button>
 <div id="alllist" hidden>
@@ -158,9 +166,10 @@ fs.writeFileSync(path.join(ROOT, 'specialties.html'), hub());
 
 // 3) sitemap: homepage + hub + every inner page, all lastmod today
 const today = new Date().toISOString().slice(0, 10);
-const urls = [BASE, BASE + 'specialties.html'];
+const urls = [BASE, BASE + 'specialties.html', BASE + 'all/'];
 for (const g of groups) for (const it of g.items) if (it.slug) urls.push(BASE + it.slug + '.html');
 for (const e of extra) if (!e.noindex) urls.push(BASE + e.url);
+for (const id of pIds.sort()) urls.push(BASE + 'p/' + id + '/');
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(u => `<url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n') + '\n</urlset>\n';
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap);

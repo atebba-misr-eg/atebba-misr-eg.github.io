@@ -6,6 +6,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
+/* زرار واتساب: الرقم مشفّر ومش بيتحط في الصفحة كأرقام — بيتجاب ويفك وقت الضغط بس.
+   بيفتح المحادثة لو الرقم موبايل (010/011/012/015)، ولو أرضى أو مفيش رقم بيقول «سيتم الإضافة قريبًا». */
+(function(){var K="miadak",API="https://miadak-review.rizkm781.workers.dev/p?id=";
+function dec(t){if(!t)return "";if(/^[0-9+]+$/.test(t))return t;try{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var b=atob(t),o="";for(var i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^K.charCodeAt(i%K.length));return o}catch(e){return ""}}
+function off(a){var s=document.createElement("span");s.className="waoff";s.setAttribute("aria-disabled","true");s.textContent="سيتم الإضافة قريبًا";if(a.parentNode)a.parentNode.replaceChild(s,a)}
+function open(n){n=String(n).replace(/[^0-9]/g,"");if(n.indexOf("00")===0)n=n.slice(2);if(n.charAt(0)==="0")n="20"+n.slice(1);var w=window.open("https://wa.me/"+n,"_blank");if(w){try{w.opener=null}catch(e){}}}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-waid]");if(!a)return;e.preventDefault();
+ if(a.getAttribute("data-busy"))return;a.setAttribute("data-busy","1");var t0=a.textContent;a.textContent="بنجيب الرقم...";
+ fetch(API+encodeURIComponent(a.getAttribute("data-waid")),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+  var list=String((j&&j.p)||"").split("/").filter(Boolean).map(function(v){return dec(v).replace(/[^0-9]/g,"")});
+  var mob=list.filter(function(n){return /^01[0125][0-9]{8}$/.test(n)})[0];
+  a.removeAttribute("data-busy");a.textContent=t0;
+  if(mob){open(mob)}else{off(a)}
+ }).catch(function(){a.removeAttribute("data-busy");a.textContent="تعذر الجلب، جرب تاني";setTimeout(function(){a.textContent=t0},2500)});
+},true);})();
+</script>
+<script>
 /* لينكات قديمة #p=<id>: تحويل لصفحة الكارت الثابتة /p/<id>/  (بتتنفذ مرة واحدة وقت فتح الصفحة، مش على تنقلات الموقع الداخلية) */
 (function(){try{
  var m=/^#p=([a-z0-9]+)$/.exec(location.hash); if(!m) return;
@@ -108,7 +125,7 @@ header{position:relative}
 </style>
 <section class="seo-links" aria-label="كل صفحات دليل ميعادك">
   <h2>كل صفحات دليل ميعادك</h2>
-  <button class="seo-all" type="button" id="seo-all-btn" aria-expanded="false" aria-controls="seo-list">كل التخصصات والمناطق <span class="ar" aria-hidden="true">▾</span></button>
+  <a class="seo-home" href="https://atebba-misr-eg.github.io/all/">كل الكروت (625)</a> <button class="seo-all" type="button" id="seo-all-btn" aria-expanded="false" aria-controls="seo-list">كل التخصصات والمناطق <span class="ar" aria-hidden="true">▾</span></button>
 <div class="seo-list" id="seo-list" hidden>
   <h3>الحسينية</h3>
   <ul>

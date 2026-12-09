@@ -190,7 +190,7 @@ function renderPage(c) {
       : `<span class="btn off" aria-disabled="true">📞 الرقم هيضاف قريبًا</span>`;
     const mapBtn = map ? `<a class="btn alt" href="${esc(map)}" target="_blank" rel="noopener">🗺️ الموقع</a>` : "";
     const notesLine = notes ? `<p class="note">📝 ${esc(notes.slice(0, 140))}${notes.length > 140 ? "…" : ""}</p>` : "";
-    return `<div class="card"><i class="av">${iconSvg(spec)}</i><h2>${esc(name)}</h2><span class="chip">${esc(spec)}</span><p>📍 ${esc(addr)}</p>${notesLine}<div class="acts">${call}${mapBtn}</div></div>`;
+    return `<div class="card"><i class="av">${iconSvg(spec)}</i><h2><a href="/p/${esc(lid(d))}/" style="color:inherit;text-decoration:none">${esc(name)}</a></h2><span class="chip">${esc(spec)}</span><p>📍 ${esc(addr)}</p>${notesLine}<div class="acts">${call}${mapBtn}</div></div>`;
   }).join("\n");
 
   // لينكات داخلية
