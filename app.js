@@ -145,7 +145,7 @@ function show(){
   if(cut(o.sch))h+='<dt>المواعيد</dt><dd>'+esc(cut(o.sch))+'</dd>';
   if(cut(o.em))h+='<dt>رقم الطوارئ</dt><dd>'+esc(cut(o.em))+'</dd>';
   return h}
- const dl=b=>`<dl>${govOf(b)?`<dt>المحافظة</dt><dd>${esc(govOf(b))}</dd>`:""}${b["المنطقة"]?`<dt>المدينة أو المركز</dt><dd>${esc(b["المنطقة"])}</dd>`:""}${b["العنوان"]?`<dt>العنوان</dt><dd>${esc(b["العنوان"])}</dd>`:""}${noteRows(b)}${b["تاريخ التأكيد"]?`<dt>آخر تأكيد</dt><dd>${esc(b["تاريخ التأكيد"])}</dd>`:""}</dl>`;
+ const dl=b=>`<dl>${govOf(b)?`<dt>المحافظة</dt><dd>${esc(govOf(b))}</dd>`:""}${b["المنطقة"]?`<dt>المدينة أو المركز</dt><dd>${esc(b["المنطقة"])}</dd>`:""}${b["العنوان"]?`<dt>العنوان</dt><dd>${esc(b["العنوان"])}</dd>`:""}${(b["الخدمات"]||"").trim()?`<dt>الخدمات</dt><dd><ul class="svc" style="margin:4px 0;padding-inline-start:20px">${(b["الخدمات"]||"").split(/[،,]\s*/).filter(Boolean).map(function(x){return "<li>"+esc(x.trim())+"</li>"}).join("")}</ul></dd>`:""}${noteRows(b)}${b["تاريخ التأكيد"]?`<dt>آخر تأكيد</dt><dd>${esc(b["تاريخ التأكيد"])}</dd>`:""}</dl>`;
  const body=rows.length==1?dl(d)+`<div class="btns big">${btns(d)}</div>`:
   rows.map((b,i)=>`<div class="branch"><h3>${esc(b["المنطقة"]||("فرع "+(i+1)))}</h3>${dl(b)}<div class="btns big">${btns(b)}</div></div>`).join("");
  $("detail").innerHTML=`<a class="back" href="#" id="back">› رجوع للقائمة</a><div class="card"><i class="av big">${iconSvg(catOf(d))}</i><h1>${esc(d["الاسم"])}</h1>

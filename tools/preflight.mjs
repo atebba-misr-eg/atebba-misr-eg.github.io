@@ -227,6 +227,27 @@ if (stalePages.length) fail('صفحات كروت مش مطابقة لـ data.csv
 ok('صفحات الكروت مطابقة لـ data.csv (' + want.size + ' كارت)');
 if (noPage.length) console.log('تحذير: كروت في الداتا ملهاش صفحة /p/ (' + noPage.length + '): ' + noPage.slice(0, 5).join(' | '));
 
+// ---- الخدمات: أي صف فيه خدمات لازم تظهر في صفحة الكارت بنفس النص ----
+const svcBad = [];
+let svcCards = 0, svcItems = 0;
+for (const [id, w] of want) {
+  const rs = [...byCard.values()].find(x => lidP(x[0]) === id);
+  if (!rs) continue;
+  const f = path.join(root, 'p', id, 'index.html');
+  if (!fs.existsSync(f)) continue;
+  const h = fs.readFileSync(f, 'utf8');
+  if (/http-equiv="refresh"/.test(h)) continue;
+  const items = [];
+  for (const d of rs) for (const it of String(d['الخدمات'] || '').split(/[،,]\s*/).map(x => x.trim()).filter(Boolean)) items.push(it);
+  if (!items.length) continue;
+  svcCards++; svcItems += items.length;
+  if (!h.includes('<dt>الخدمات</dt>')) { svcBad.push(id + ' ' + w.name + ' (مفيش قسم الخدمات)'); continue; }
+  const miss = [...new Set(items)].filter(it => !h.includes(it.replace(/&/g, '&amp;').replace(/</g, '&lt;')));
+  if (miss.length) svcBad.push(id + ' ' + w.name + ' (خدمات ناقصة: ' + miss.join(' / ') + ')');
+}
+if (svcBad.length) fail('الخدمات مش مطابقة لـ data.csv (' + svcBad.length + '): ' + svcBad.slice(0, 5).join(' | ') + ' — شغّل node tools/gen-pages.mjs --repo . --out .');
+ok('الخدمات مطابقة لـ data.csv (' + svcCards + ' كارت، ' + svcItems + ' خدمة)');
+
 
 // ---- الهيد الموحّد في كل الصفحات: أيقونات + og:site_name + og:image + بيانات WebSite ----
 const ICON_FILES = ['favicon.ico', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'og.jpg', 'manifest.json'];
