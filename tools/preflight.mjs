@@ -82,7 +82,7 @@ function countCards(html, get, rows) {
       badtier: badtier.slice(0, 5),
       cards: w.document.querySelectorAll('.card').length,
       calloffs: w.document.querySelectorAll('.calloff').length,
-      calls: w.document.querySelectorAll('a.call[data-pid]').length,
+      calls: w.document.querySelectorAll('a.call[data-pid],a.call[data-ph]').length,
       vip: w.document.querySelectorAll('.vipcard').length,
       ads: (w.ADS || []).length,
       errors: errors.slice(0, 4)
@@ -217,7 +217,8 @@ for (const [id, w] of want) {
   const h = fs.readFileSync(f, 'utf8');
   if (/http-equiv="refresh"/.test(h)) continue;
   const pagePids = [...h.matchAll(/class="btn" data-pid="([^"]*)"/g)].map(m => m[1]);
-  const calls = pagePids.length;
+  const pagePhs = [...h.matchAll(/class="btn" data-ph="([^"]*)"/g)].map(m => m[1]);
+  const calls = pagePids.length + pagePhs.length;
   const alien = [...new Set(pagePids.filter(pid => !w.pids.includes(pid)))];
   if (alien.length) stalePages.push(id + ' ' + w.name + ' (زرار اتصال بمعرّف مش بتاع الفروع: ' + alien.join(',') + ')');
   if (w.ph > 0 && calls === 0) stalePages.push(id + ' ' + w.name + ' (الداتا فيها رقم والصفحة بتقول هيضاف قريبًا)');
@@ -248,6 +249,41 @@ for (const [id, w] of want) {
 }
 if (svcBad.length) fail('الخدمات مش مطابقة لـ data.csv (' + svcBad.length + '): ' + svcBad.slice(0, 5).join(' | ') + ' — شغّل node tools/gen-pages.mjs --repo . --out .');
 ok('الخدمات مطابقة لـ data.csv (' + svcCards + ' كارت، ' + svcItems + ' خدمة)');
+
+// ---- أرقام الفروع المتحققة (branch-phones.json): مشفّرة، والعنوان لازم يطابق، والصفحة لازم تعرضها ----
+const BPHF = path.join(root, 'branch-phones.json');
+let bphOk = 0, bphCards = 0;
+if (fs.existsSync(BPHF)) {
+  let B = null;
+  try { B = JSON.parse(fs.readFileSync(BPHF, 'utf8')); } catch (e) { fail('branch-phones.json مش JSON صالح: ' + e.message); }
+  const dec = v => {
+    try {
+      let t = String(v || '').replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '=';
+      const b = Buffer.from(t, 'base64'); let o = '';
+      for (let i = 0; i < b.length; i++) o += String.fromCharCode(b[i] ^ 'miadak'.charCodeAt(i % 'miadak'.length));
+      return o;
+    } catch (e) { return ''; }
+  };
+  const bad = [];
+  for (const id of Object.keys(B)) {
+    if (id.startsWith('_')) continue;
+    const rs = [...byCard.values()].find(x => lidP(x[0]) === id);
+    if (!rs) { bad.push(id + ' (كارت مش موجود)'); continue; }
+    bphCards++;
+    const f = path.join(root, 'p', id, 'index.html');
+    const h = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+    for (const addr of Object.keys(B[id])) {
+      const enc = B[id][addr];
+      const n = dec(enc);
+      if (!/^[0-9]{7,15}$/.test(n)) { bad.push(id + ' / ' + addr + ' (قيمة مش مشفّرة صح)'); continue; }
+      if (!rs.some(d => String(d['العنوان'] || '').trim() === addr)) { bad.push(id + ' / ' + addr + ' (العنوان مش في الداتا)'); continue; }
+      if (h && !h.includes('data-ph="' + enc + '"')) { bad.push(id + ' / ' + addr + ' (الصفحة مش بتعرضه)'); continue; }
+      bphOk++;
+    }
+  }
+  if (bad.length) fail('أرقام الفروع مش مظبوطة (' + bad.length + '): ' + bad.slice(0, 4).join(' | ') + ' — شغّل node tools/gen-pages.mjs --repo . --out .');
+  ok('أرقام الفروع المتحققة سليمة (' + bphOk + ' فرع في ' + bphCards + ' كارت)');
+}
 
 // ---- إشعارات التطبيق (push.json): تسلسل الـ id سليم + مفيش إشعار اتمسح ----
 function pushTool(args) {

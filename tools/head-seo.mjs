@@ -35,6 +35,8 @@ function strip(html) {
   h = h.replace(/<meta[^>]+property=["']og:(?:site_name|image|image:width|image:height|image:alt)["'][^>]*>\s*/gi, "");
   // بيانات WebSite المنظمة القديمة (لو موجودة بالشكل اليدوي)
   h = h.replace(/<script type=["']application\/ld\+json["']>\s*\{"@context":"https:\/\/schema\.org","@type":"WebSite"[\s\S]*?<\/script>\s*/g, "");
+  // نسيب الهيد بشكل واحد ثابت: مفيش سطر فاضي قبل </head> (كان بيتراكم سطر كل نشر)
+  h = h.replace(/\s*<\/head>/i, "</head>");
   return h;
 }
 
