@@ -167,6 +167,12 @@ if (!fs.existsSync(smap2File)) fail('مفيش سايت ماب تانى sm.xml �
 const smap2 = fs.readFileSync(smap2File, 'utf8');
 if (smap2 !== smap) fail('sm.xml مش مطابق لـ sitemap.xml — شغّل node tools/gen-pages.mjs');
 ok('سايت ماب تانى sm.xml مطابق لـ sitemap.xml (' + smapP + ' صفحة كارت)');
+// صفحات المدينة /d/ لازم تكون في السايت ماب
+const dDir = path.join(root, 'd');
+const dFiles = fs.existsSync(dDir) ? fs.readdirSync(dDir).filter(f => f.endsWith('.html')) : [];
+const dMissing = dFiles.filter(f => smap.indexOf('<loc>' + BASE.replace(/\/$/, '') + '/d/' + f + '</loc>') < 0);
+if (dMissing.length) fail('صفحات مدينة مش في السايت ماب: ' + dMissing.join(', ') + ' — شغّل node tools/gen-pages.mjs');
+if (dFiles.length) ok('صفحات المدينة في السايت ماب (' + dFiles.length + ' صفحة)');
 
 // صفحات الكروت لازم تطابق data.csv: زرار اتصال للكروت اللى ليها رقم و«هيضاف قريبًا» للباقى
 const VZ = ["أورام","باطنة","تخسيس وتغذية","جراحة أطفال","جراحة أورام","جراحة أوعية دموية","جراحة تجميل","جراحة سمنة ومناظير","جراحة عامة","جراحة عمود فقري","جراحة قلب وصدر","جراحة مخ وأعصاب","جهاز هضمي ومناظير","حساسية ومناعة","حقن مجهري وأطفال أنابيب","ذكورة وعقم","روماتيزم","سكر وغدد صماء","سمعيات","صدر وجهاز تنفسي","طب الأسرة","طب المسنين","نطق وتخاطب","طب بيطري","طب تقويمي","علاج الآلام","علاج طبيعي وإصابات ملاعب","عيون","كبد","كلى","مراكز أشعة","مسالك بولية","معامل تحاليل","ممارسة عامة","جلدية","أسنان","نفسي","أطفال وحديثي الولادة","مخ وأعصاب","عظام","نساء وتوليد","أنف وأذن وحنجرة","قلب وأوعية دموية","الأشعة التداخلية","أمراض دم"];
@@ -205,6 +211,63 @@ for (const [id, w] of want) {
 if (stalePages.length) fail('صفحات كروت مش مطابقة لـ data.csv (' + stalePages.length + '): ' + stalePages.slice(0, 5).join(' | ') + ' — شغّل node tools/gen-pages.mjs --repo . --out .');
 ok('صفحات الكروت مطابقة لـ data.csv (' + want.size + ' كارت)');
 if (noPage.length) console.log('تحذير: كروت في الداتا ملهاش صفحة /p/ (' + noPage.length + '): ' + noPage.slice(0, 5).join(' | '));
+
+
+// ---- الهيد الموحّد في كل الصفحات: أيقونات + og:site_name + og:image + بيانات WebSite ----
+const ICON_FILES = ['favicon.ico', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'og.jpg', 'manifest.json'];
+const missIcon = ICON_FILES.filter(f => !fs.existsSync(path.join(root, f)));
+if (missIcon.length) fail('ملفات الأيقونات/صورة المشاركة ناقصة في جذر الموقع: ' + missIcon.join(', '));
+function* walkHtml(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory()) { if (!['.git', 'node_modules', 'tools', 'photos', 'i', 'test'].includes(e.name)) yield* walkHtml(path.join(dir, e.name)); }
+    else if (e.name.endsWith('.html')) yield path.join(dir, e.name);
+  }
+}
+const headBad = [];
+let headCount = 0;
+for (const f of walkHtml(root)) {
+  const h = fs.readFileSync(f, 'utf8');
+  if (/http-equiv="refresh"/.test(h) || (h.length < 1500 && !/<footer/i.test(h))) continue;
+  headCount++;
+  const rel = path.relative(root, f).split(path.sep).join('/');
+  const kids = rel.startsWith('kids/');
+  const need = [];
+  if (!kids && !/rel="icon" href="\/favicon\.ico"/.test(h)) need.push('favicon');
+  if (!/og:site_name" content="ميعادك"/.test(h)) need.push('og:site_name');
+  if (!/og:image" content="https:\/\/atebba-misr-eg\.github\.io\/og\.jpg"/.test(h)) need.push('og:image');
+  if (!/"@type":"WebSite"/.test(h) || !/alternateName":"دليل أطباء مصر/.test(h)) need.push('WebSite JSON-LD');
+  if (need.length) headBad.push(rel + ' (' + need.join('+') + ')');
+}
+if (headBad.length) fail('صفحات ناقصة في الهيد (' + headBad.length + '): ' + headBad.slice(0, 5).join(' | ') + ' — شغّل node tools/head-seo.mjs --write');
+ok('الهيد موحّد في ' + headCount + ' صفحة (أيقونات + og:site_name + og:image + WebSite JSON-LD)');
+
+// ---- لينكات داخلية في كل صفحة كارت: /all/ + ٤ كروت قريبة على الأقل + تخصصه/مدينته ----
+const { loadCfg } = await import('./famlib.mjs');
+const F = loadCfg(root);
+const rowById = new Map();
+for (const rs of byCard.values()) rowById.set(lidP(rs[0]), rs[0]);
+const relBad = [];
+let relOk = 0;
+for (const [id] of want) {
+  const f = path.join(root, 'p', id, 'index.html');
+  if (!fs.existsSync(f)) continue;
+  const h = fs.readFileSync(f, 'utf8');
+  if (/http-equiv="refresh"/.test(h)) continue;
+  const block = (h.match(/<nav class="rel"[\s\S]*?<\/nav>/) || [''])[0];
+  const others = new Set([...h.matchAll(/href="\/p\/([^"\/]+)\//g)].map(m => m[1]).filter(x => x !== id));
+  const d0 = rowById.get(id);
+  const f0 = d0 ? F.famOfRow(d0) : null;
+  const area0 = d0 ? F.canonArea(d0['المنطقة']) : null;
+  const specPage = f0 && area0 ? F.famAreaUrl(f0.key, area0) : null;
+  const cityPage = area0 ? F.areaPageUrl(area0) : null;
+  const need = [];
+  if (!/href="https:\/\/atebba-misr-eg\.github\.io\/all\/"/.test(block)) need.push('/all/');
+  if (others.size < 4) need.push('كروت قريبة(' + others.size + ')');
+  if ((specPage || cityPage) && !/href="https:\/\/atebba-misr-eg\.github\.io\/(s\/|d\/|[a-z0-9\-]+\.html)/.test(block)) need.push('لينك التخصص/المدينة');
+  if (need.length) relBad.push(id + ' (' + need.join('+') + ')'); else relOk++;
+}
+if (relBad.length) fail('صفحات كروت ناقصة لينكات داخلية (' + relBad.length + '): ' + relBad.slice(0, 5).join(' | ') + ' — شغّل node tools/gen-pages.mjs --repo . --out .');
+ok('لينكات داخلية في ' + relOk + ' صفحة كارت (/all/ + كروت قريبة + تخصص/مدينة)');
 
 ok('PASS: ' + r.cards + ' كارت (' + r.calls + ' زرار شغال، ' + r.calloffs + ' رمادى)، ' + r.vip + ' مميز، ' + r.ads + ' إعلان - ينفع تنشر');
 process.exit(0);

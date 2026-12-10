@@ -6,6 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import { parseCSV } from './csvlib.mjs';
+import { seoHead } from './seo-head.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SITE = 'https://atebba-misr-eg.github.io';
@@ -102,7 +103,7 @@ main{max-width:900px;margin:0 auto;padding:14px 14px 40px}
 footer{margin-top:20px;padding:22px 18px 30px;background:#0b3f3b;color:#b6d3ce;border-radius:26px 26px 0 0;text-align:center;font-size:13px}
 footer a{display:inline-block;margin:4px;padding:8px 14px;border-radius:10px;background:#ffffff1a;color:#fff;text-decoration:none;font-weight:700;font-size:13px}
 @media(max-width:430px){header h1{font-size:19px}.grp{padding:10px 11px}.grp li a{font-size:13.5px}}
-</style></head><body>
+</style>${seoHead()}</head><body>
 <header><a class="brand" href="${SITE}/"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2.5-6 4 12 2.5-6H22"/></svg></span>ميعادك</a>
 <h1>كل الأطباء والمعامل والصيدليات</h1><p>${listed.length} كارت في ${groupList.length} قسم — لينك مباشر لصفحة كل كارت</p>
 <div class="top"><a href="${SITE}/">الرئيسية</a><a href="${SITE}/specialties.html">التخصصات والمناطق</a></div></header>

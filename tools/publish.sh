@@ -20,6 +20,8 @@ push_with_token(){
 # ٠) إعادة توليد صفحات الكروت من data.csv — إجبارى، ولو فشل مفيش نشر
 export NODE_PATH="${NODE_PATH:-/tmp/toolsnpm/node_modules}"
 node tools/gen-pages.mjs --repo . --out . || die "توليد صفحات الكروت فشل - مفيش نشر"
+# ٠ب) توحيد الهيد (أيقونات + og + بيانات WebSite) في كل الصفحات
+node tools/head-seo.mjs --write || die "توحيد الهيد فشل - مفيش نشر"
 
 # ١) فحص محلي إلزامي
 bash check.sh || die "الفحص المحلي فشل - مفيش نشر"

@@ -1,0 +1,183 @@
+// صفحات «دليل أطباء <المنطقة>» الثابتة تحت /d/<area-slug>.html
+// الاستخدام: node tools/gen-area.mjs [--write] [area1 area2 ...]
+//   من غير --write بيطبع الخطة بس (dry run).
+//   أسماء المناطق والتخصصات بتتقري من tools/spec-families.json (نفس صفحات /s/).
+import fs from "fs";
+import path from "path";
+import { parseCSV } from "./csvlib.mjs";
+import { loadCfg, nrm } from "./famlib.mjs";
+import { seoHead } from "./seo-head.mjs";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const { FAM, AREAS, SITE, canonArea, famOfRow, famAreaUrl } = loadCfg(ROOT);
+const ICONJ = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/icons.json"), "utf8"));
+const args = process.argv.slice(2);
+const WRITE = args.includes("--write");
+// --min N: المناطق اللى فيها أقل من N كارت منعملهاش صفحة (محتوى رقيق) — بتتخطى
+const minIx = args.indexOf("--min");
+const MIN = minIx >= 0 ? Number(args[minIx + 1]) || 0 : 0;
+const areasArg = args.filter((a, i) => !a.startsWith("--") && !(minIx >= 0 && i === minIx + 1));
+
+function iconSvg(name) {
+  let id = "stethoscope";
+  for (const [k, re] of ICONJ.rules) { try { if (new RegExp(re).test(name || "")) { id = k; break; } } catch (e) {} }
+  const body = ICONJ.icons[id] || ICONJ.icons.stethoscope || "";
+  return `<svg viewBox="0 0 24 24" style="${ICONJ.style}" aria-hidden="true">${body}</svg>`;
+}
+const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const rows = parseCSV(fs.readFileSync(path.join(ROOT, "data.csv"), "utf8"));
+
+// ---------- نفس منطق app.js/spec-area.mjs بالحرف: catOf / gk / lid ----------
+const CATRX = [["مخ وأعصاب", /مخ|أعصاب|اعصاب/], ["عظام", /عظام|علاج طبيعي/], ["أطفال", /أطفال|اطفال/], ["نساء وتوليد", /نساء|توليد/], ["قلب", /قلب/], ["صدر", /صدر/], ["باطنة", /باطنة/], ["مسالك بولية", /مسالك/], ["عيون", /عيون/], ["أنف وأذن", /أنف|انف|أذن|اذن/], ["جلدية", /جلد/], ["أسنان", /أسنان|اسنان/]];
+function catOf(d) {
+  const t = d["النوع"], sp = d["التخصص"] || "";
+  if (/قلب/.test(sp)) return "قلب";
+  if (t == "معمل تحاليل") return "معامل التحاليل";
+  if (t == "مركز أشعة") return "مراكز الأشعة";
+  if (t == "صيدلية") return "الصيدليات";
+  if (t == "مستشفى") return "المستشفيات";
+  if (t == "مركز طبي") return "المراكز الطبية";
+  const m = CATRX.find(c => c[1].test(sp));
+  return m ? m[0] : (sp || "تخصصات أخرى");
+}
+const gk = d => nrm(d["الاسم"]) + "|" + catOf(d);
+function lid(d) {
+  if (d["معرف"]) return d["معرف"];
+  let h = 5381; const s = gk(d);
+  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
+const CSS = `:root{--g:#0f766e;--g2:#0b3f3b;--mut:#5b7773;--bg:#f3f7f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#14302c;font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+a{color:var(--g)}
+.wrap{max-width:920px;margin:0 auto;padding:0 14px 40px}
+header{background:linear-gradient(135deg,#0f766e,#0b3f3b);color:#fff;padding:18px 16px 22px;border-radius:0 0 26px 26px;text-align:center}
+header .brand{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;font-size:16px}
+header .logo{width:34px;height:34px;border-radius:10px;background:#fff;display:inline-flex;align-items:center;justify-content:center}
+header h1{margin:12px 0 6px;font-size:26px}
+header p{margin:0;color:#cfe8e3;font-size:14px}
+.top{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.top a{background:#ffffff22;color:#fff;text-decoration:none;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.crumb{font-size:12.5px;color:var(--mut);margin:14px 0 0}
+.crumb a{text-decoration:none}
+.intro{background:#fff;border-radius:18px;padding:14px 16px;margin:12px 0 18px;box-shadow:0 1px 4px #0000000d;font-size:14.5px}
+.grp{background:#fff;border-radius:18px;padding:14px 16px;margin:0 0 14px;box-shadow:0 1px 4px #0000000d}
+.grp h2{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp h2 a{text-decoration:none}
+.grp .av{width:26px;height:26px;border-radius:8px;background:#e8f4f2;display:inline-flex;align-items:center;justify-content:center}
+.grp .av svg{width:16px;height:16px}
+.cnt{font-size:12px;color:var(--g);background:#e8f4f2;border-radius:999px;padding:1px 9px;font-weight:700}
+.more{font-size:12.5px;font-weight:700;text-decoration:none;background:#e8f4f2;border-radius:999px;padding:3px 10px}
+ul.cards{list-style:none;margin:0;padding:0}
+ul.cards li{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px dashed #eaf1ef}
+ul.cards li:last-child{border-bottom:0}
+ul.cards li a{font-weight:700;text-decoration:none;font-size:14.5px}
+.chip{font-size:11.5px;color:var(--mut);background:#f3f7f6;border-radius:999px;padding:0 8px}
+.area{font-size:12px;color:var(--mut)}
+footer{margin-top:22px;padding:22px 18px 30px;background:var(--g2);color:#b6d3ce;border-radius:26px 26px 0 0;text-align:center;font-size:13px}
+footer a{display:inline-block;margin:4px;padding:8px 14px;border-radius:10px;background:#ffffff1a;color:#fff;text-decoration:none;font-weight:700;font-size:13px}
+@media(max-width:430px){header h1{font-size:21px}}`;
+
+const TYPE_NAMES = { "دكتور": "دكتور", "مركز طبي": "مركز طبي", "مستشفى": "مستشفى", "معمل تحاليل": "معمل تحاليل", "مركز أشعة": "مركز أشعة", "صيدلية": "صيدلية" };
+function typePhrase(list) {
+  const c = {};
+  for (const d of list) { const t = nrm(d["النوع"]) || "مكان"; c[t] = (c[t] || 0) + 1; }
+  return Object.keys(TYPE_NAMES).filter(t => c[t]).map(t => `${c[t]} ${TYPE_NAMES[t]}`).join(" و");
+}
+
+function build(area) {
+  const a = AREAS[area];
+  const list = rows.filter(r => canonArea(r["المنطقة"]) === area);
+  if (!a || !list.length) return null;
+  const gov = a.governorate || nrm(list[0]["المحافظة"]) || "";
+
+  const byFam = new Map();
+  for (const d of list) {
+    const f = famOfRow(d);
+    if (!byFam.has(f.key)) byFam.set(f.key, { f, rows: [] });
+    byFam.get(f.key).rows.push(d);
+  }
+  const groupsArr = [...byFam.values()].map(g => ({ ...g, n: g.rows.length }));
+  const isDoc = g => /^دكتور/.test(g.f.label) ? 0 : 1;
+  groupsArr.sort((x, y) => isDoc(x) - isDoc(y) || y.n - x.n || x.f.label.localeCompare(y.f.label, "ar"));
+  const n = list.length, nf = groupsArr.length;
+
+  const h1 = `دليل أطباء ${area}`;
+  const title = `دليل أطباء ${area} | ميعادك`;
+  const desc = `دليل أطباء ${area}${gov ? "، " + gov : ""} على ميعادك: ${typePhrase(list)} في ${nf} تخصص، بالعناوين وأرقام التليفون والمواعيد.`.slice(0, 300);
+
+  const groups = groupsArr.map(({ f, rows: arr, n: cnt }) => {
+    const url = f.slug ? famAreaUrl(f.key, area) : null;
+    const sorted = [...arr].sort((x, y) => nrm(x["الاسم"]).localeCompare(nrm(y["الاسم"]), "ar"));
+    const items = sorted.map(d => {
+      const name = nrm(d["الاسم"]);
+      const spec = nrm(d["التخصص"] || d["النوع"]);
+      const street = nrm(d["العنوان"]);
+      return `<li><a href="/p/${esc(lid(d))}/">${esc(name)}</a>${spec && spec !== f.label ? ` <span class="chip">${esc(spec)}</span>` : ""}${street ? ` <span class="area">📍 ${esc(street.slice(0, 60))}</span>` : ""}</li>`;
+    }).join("\n");
+    const head = url
+      ? `<h2><span class="av">${iconSvg(f.label)}</span><a href="${esc(url)}">${esc(f.label)} في ${esc(area)}</a><span class="cnt">${cnt}</span><a class="more" href="${esc(url)}">الصفحة كاملة ‹</a></h2>`
+      : `<h2><span class="av">${iconSvg(f.label)}</span>${esc(f.label)} في ${esc(area)}<span class="cnt">${cnt}</span></h2>`;
+    const anchor = "f-" + f.label.replace(/[^\p{L}\p{N}]+/gu, "-");
+    return `<section class="grp" id="${esc(anchor)}">${head}<ul class="cards">${items}</ul></section>`;
+  }).join("\n");
+
+  const otherAreas = Object.keys(AREAS).filter(x => x !== area && fs.existsSync(path.join(ROOT, "d", AREAS[x].slug + ".html")) && (x === "الحسينية" || x === "الزقازيق"));
+  const otherLinks = otherAreas.map(x => `<a href="/d/${esc(AREAS[x].slug)}.html">دليل أطباء ${esc(x)}</a>`).join("");
+
+  const ld = {
+    "@context": "https://schema.org", "@type": "CollectionPage",
+    name: h1, url: `${SITE}/d/${a.slug}.html`,
+    about: { "@type": "Place", name: area, address: { "@type": "PostalAddress", addressLocality: area, addressRegion: gov, addressCountry: "EG" } },
+    isPartOf: { "@type": "WebSite", name: "ميعادك", alternateName: "دليل أطباء مصر", url: SITE + "/" },
+    numberOfItems: n,
+  };
+  const crumb = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: "ميعادك", item: SITE + "/" },
+    { "@type": "ListItem", position: 2, name: "التخصصات والمناطق", item: SITE + "/specialties.html" },
+    { "@type": "ListItem", position: 3, name: h1, item: `${SITE}/d/${a.slug}.html` }] };
+  const j = o => JSON.stringify(o).replace(/</g, "\\u003c");
+
+  const html = `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="${SITE}/d/${esc(a.slug)}.html">
+<meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><meta property="og:site_name" content="ميعادك">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}/d/${esc(a.slug)}.html">
+<meta name="theme-color" content="#0f766e">
+<script type="application/ld+json">${j(ld)}</script>
+<script type="application/ld+json">${j(crumb)}</script>
+<style>${CSS}</style>${seoHead()}</head><body>
+<header><a class="brand" href="${SITE}/"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2.5-6 4 12 2.5-6H22"/></svg></span>ميعادك</a>
+<h1>${esc(h1)}</h1><p>${n} نتيجة في ${nf} تخصص — ${esc(gov)}</p>
+<div class="top"><a href="${SITE}/">الرئيسية</a><a href="${SITE}/specialties.html">كل التخصصات والمناطق</a>${otherLinks}</div></header>
+<div class="wrap">
+<nav class="crumb" aria-label="مسار التصفح"><a href="${SITE}/">ميعادك</a> › <a href="${SITE}/specialties.html">التخصصات والمناطق</a> › <span>${esc(area)}</span></nav>
+<div class="intro">دليل أطباء <b>${esc(area)}</b> على ميعادك بيجمع ${esc(typePhrase(list))} في ${nf} تخصص، مقسّمين تحت. دوس على اسم أى دكتور أو مركز تشوف صفحته بالعنوان والمواعيد وطريقة الاتصال.</div>
+${groups}
+<footer><b style="color:#fff">ميعادك</b> | دليل أطباء مصر<br>البيانات بتتحدث من أصحابها وممكن تكون قديمة، اتأكد قبل ما تروح.<br><a href="${SITE}/">الرئيسية</a><a href="${SITE}/specialties.html">كل التخصصات والمناطق</a></footer>
+</div></body></html>
+`;
+  return { area, slug: a.slug, n, nf, title, desc, h1, html, rel: `d/${a.slug}.html` };
+}
+
+const targets = areasArg.length ? areasArg : (MIN ? Object.keys(AREAS) : ["الحسينية", "الزقازيق"]);
+const skipped = [];
+const plan = targets.map(a => { const p = build(a); if (p && MIN && p.n < MIN) { skipped.push(`${p.area} (${p.n})`); return null; } return p; }).filter(Boolean);
+if (skipped.length) console.log(`اتخطت ${skipped.length} منطقة أقل من ${MIN} كارت: ${skipped.join(" | ")}`);
+if (!plan.length) { console.log(JSON.stringify({ error: "مفيش منطقة مطابقة" })); process.exit(1); }
+for (const p of plan) {
+  console.log(`${p.area} -> /${p.rel}  (${p.n} كارت، ${p.nf} تخصص)`);
+  console.log(`  title: ${p.title}`);
+  console.log(`  desc:  ${p.desc}`);
+  if (WRITE) {
+    const out = path.join(ROOT, p.rel);
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, p.html);
+    console.log(`  كتبت ${p.rel} (${p.html.length} بايت)`);
+  }
+}

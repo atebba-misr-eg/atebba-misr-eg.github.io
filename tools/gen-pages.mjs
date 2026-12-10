@@ -2,6 +2,8 @@
 import fs from 'fs';
 import crypto from 'crypto';
 import path from 'path';
+import { loadCfg } from './famlib.mjs';
+import { seoHead } from './seo-head.mjs';
 import {createRequire} from 'module';
 const req = createRequire(import.meta.url);
 let JSDOM, VirtualConsole;
@@ -53,6 +55,16 @@ const extraCSS = `<style>
 .av svg{width:32px;height:32px;display:block}
 .more2{display:block;text-align:center;margin:14px 0 4px;color:#0b5f58;font-weight:800}
 .btn.wa{background:linear-gradient(180deg,#25b866,#1fa855);color:#fff;border:0}
+.rel{margin:14px 0 0;padding:14px 16px;background:#fff;border:1px solid #e1ebe9;border-radius:18px}
+.rel h2{margin:0 0 8px;font-size:15.5px;color:#12302d}
+.rel .relrow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.rel .relrow a{display:inline-block;padding:7px 12px;border-radius:999px;background:#e8f4f2;color:#0b5f58;font-weight:700;font-size:13px;text-decoration:none}
+.rel ul.relcards{list-style:none;margin:0;padding:0}
+.rel ul.relcards li{padding:6px 0;border-bottom:1px dashed #eaf1ef;font-size:14px}
+.rel ul.relcards li:last-child{border-bottom:0}
+.rel ul.relcards a{font-weight:700;color:#0b5f58;text-decoration:none}
+.rel .chip2{font-size:11.5px;color:#5f7471;background:#f3f7f6;border-radius:999px;padding:0 8px}
+.rel .area2{font-size:11.5px;color:#8a9a98}
 </style>`;
 const ICONJ = JSON.parse(fs.readFileSync(path.join(REPO, 'tools/icons.json'), 'utf8'));
 function iconSvg(name) { let id = 'stethoscope'; for (const [k, re] of ICONJ.rules) { try { if (new RegExp(re).test(name || '')) { id = k; break; } } catch (e) {} } const body = (ICONJ.icons[id] || ICONJ.icons.stethoscope || '').replace(/href=(['"])i\//g, "href=$1" + SITE + "/i/"); return `<svg viewBox="0 0 24 24" style="${ICONJ.style}" aria-hidden="true">${body}</svg>`; }
@@ -89,6 +101,42 @@ const today = new Date().toISOString().slice(0, 10);
 const assetV = f => { try { return crypto.createHash('sha1').update(fs.readFileSync(path.join(REPO, f))).digest('hex').slice(0, 8); } catch (e) { return '1'; } };
 const PHV = assetV('ph.js'), HOMEV = assetV('home.js');
 const pages = [];
+// ---- لينكات داخلية لكل كارت: التخصص×المدينة + صفحة المدينة + /all/ + كروت قريبة ----
+const F = loadCfg(REPO);
+const cardIdx = groups.map(g => { const d0 = g.rows[0]; const f = F.famOfRow(d0); const area = F.canonArea(d0['المنطقة']); return { id: g.id, name: nrm(d0['الاسم']), fam: f.key, label: f.label, area, cat: g.cat }; });
+const byId = new Map(cardIdx.map(x => [x.id, x]));
+const sameFamArea = new Map(), sameArea = new Map(), sameFam = new Map();
+for (const x of cardIdx) {
+  if (x.area) { const k = x.fam + '|' + x.area; if (!sameFamArea.has(k)) sameFamArea.set(k, []); sameFamArea.get(k).push(x); }
+  if (x.area) { if (!sameArea.has(x.area)) sameArea.set(x.area, []); sameArea.get(x.area).push(x); }
+  if (!sameFam.has(x.fam)) sameFam.set(x.fam, []); sameFam.get(x.fam).push(x);
+}
+function nearbyFor(id) {
+  const me = byId.get(id); if (!me) return [];
+  const pick = [];
+  const add = arr => { for (const x of (arr || [])) { if (pick.length >= 6) return; if (x.id !== me.id && !pick.some(y => y.id === x.id)) pick.push(x); } };
+  if (me.area) add(sameFamArea.get(me.fam + '|' + me.area));
+  if (me.area) add(sameArea.get(me.area));
+  add(sameFam.get(me.fam));
+  add(cardIdx); // لو التخصص نادر: نكمّل من باقى الكروت عشان مفيش صفحة تفضل من غير لينكات
+  return pick.slice(0, 6);
+}
+function relBlock(g) {
+  const me = byId.get(g.id); if (!me) return '';
+  const areaUrl = me.area ? F.areaPageUrl(me.area) : null;
+  let relUrl = me.area ? F.famAreaUrl(me.fam, me.area) : null;
+  let relLabel = relUrl ? `${me.label} في ${me.area}` : '';
+  if (!relUrl && areaUrl) { relUrl = areaUrl + '#f-' + encodeURIComponent(me.label.replace(/[^\p{L}\p{N}]+/gu, '-')); relLabel = `${me.label} في ${me.area}`; }
+  const near = nearbyFor(g.id);
+  const chips = [
+    relUrl ? `<a href="${esc(relUrl)}">${esc(relLabel)}</a>` : '',
+    areaUrl ? `<a href="${esc(areaUrl)}">دليل أطباء ${esc(me.area)}</a>` : '',
+    `<a href="${SITE}/all/">كل الأطباء والمراكز</a>`,
+  ].filter(Boolean).join('');
+  const list = near.length ? `<h2>كروت قريبة</h2><ul class="relcards">${near.map(x => `<li><a href="/p/${esc(x.id)}/">${esc(x.name)}</a> <span class="chip2">${esc(x.cat)}</span>${x.area ? ` <span class="area2">${esc(x.area)}</span>` : ''}</li>`).join('')}</ul>` : '';
+  return `<nav class="rel" aria-label="لينكات داخلية"><h2>لينكات سريعة</h2><div class="relrow">${chips}</div>${list}</nav>`;
+}
+
 for (const g of groups) {
   const rows = g.rows, d = rows[0], id = g.id;
   const name = nrm(d['الاسم']), type = nrm(d['النوع']), spec = nrm(d['التخصص']);
@@ -124,6 +172,7 @@ for (const g of groups) {
   // كل فرع بيستخدم معرّفه هو، والرقم بيتجاب من الستور بنفس المعرّف
   const robots = PREVIEW ? 'noindex,nofollow' : 'index,follow';
   const canon = `<link rel="canonical" href="${url}">`;
+  const rel = relBlock(g);
   const page = `<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
@@ -135,13 +184,14 @@ ${canon}
 <meta name="theme-color" content="#0f766e">
 <script type="application/ld+json">${ldJson(ld)}</script>
 <script type="application/ld+json">${ldJson(crumbLd)}</script>
-${baseStyle}${extraCSS}</head><body>
+${baseStyle}${extraCSS}${seoHead()}</head><body>
 <header>${logoHdr}<h1>${esc(name)}</h1><p>${esc([label, area, gov].filter(Boolean).join(' - '))}</p></header>
 <main>
 <nav class="crumb" aria-label="مسار التصفح"><a href="${SITE}/">ميعادك</a> › <span>${esc(g.cat)}</span> › <span>${esc(name)}</span></nav>
 <div class="card"><i class="av big">${iconSvg(spec || type)}</i><h2>${esc(name)}</h2><span class="chip">${esc(type)}</span>${spec ? ` <span class="chip">${esc(spec)}</span>` : ''}${multi ? ` <span class="chip">${branches.length} فروع</span>` : ''}
 ${body}
 <a class="more2" href="${SITE}/?spa=1#p=${esc(id)}">افتح الكارت كامل على ميعادك ‹</a></div>
+${rel}
 <a class="cta" href="${SITE}/">افتح ميعادك وشوف باقي الأماكن</a>
 </main>
 ${footer}
@@ -209,9 +259,13 @@ for (const [oldId, newId] of Object.entries(aliasMap)) {
 const smOld = fs.readFileSync(path.join(REPO, 'sitemap.xml'), 'utf8');
 const oldBlocks = [...smOld.matchAll(/<url>[\s\S]*?<\/url>/g)].map(x => x[0]).filter(b => !/<loc>[^<]*\/(d|p)\//.test(b));
 const newBlocks = pages.map(p => `<url><loc>${p.url}</loc><lastmod>${p.lastmod}</lastmod></url>`);
-const sm = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...oldBlocks, ...newBlocks].join('\n')}\n</urlset>\n`;
+// صفحات المدينة /d/ (دليل أطباء <المنطقة>) — بتتولّد بـ tools/gen-area.mjs
+const dDir = path.join(REPO, 'd');
+const dPages = fs.existsSync(dDir) ? fs.readdirSync(dDir).filter(f => f.endsWith('.html')).sort() : [];
+const dBlocks = dPages.map(f => `<url><loc>${SITE}/d/${f}</loc><lastmod>${today}</lastmod></url>`);
+const sm = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...oldBlocks, ...dBlocks, ...newBlocks].join('\n')}\n</urlset>\n`;
 fs.writeFileSync(path.join(OUT, PREVIEW ? 'sitemap-new.xml' : 'sitemap.xml'), sm);
 // نفس المحتوى على مسار تانى: Search Console عالق على /sitemap.xml بحالة Couldn't fetch (١٠ ديسمبر ٢٠٢٦)
 if (!PREVIEW) fs.writeFileSync(path.join(OUT, 'sm.xml'), sm);
-console.log(JSON.stringify({aliasPages: aliasPages.length, pages: pages.length, oldSitemapUrls: oldBlocks.length, newSitemapUrls: oldBlocks.length + newBlocks.length, phoneLikeStripped: stripped, preview: PREVIEW, out: OUT}));
+console.log(JSON.stringify({aliasPages: aliasPages.length, pages: pages.length, oldSitemapUrls: oldBlocks.length, dPages: dPages.length, newSitemapUrls: oldBlocks.length + dBlocks.length + newBlocks.length, phoneLikeStripped: stripped, preview: PREVIEW, out: OUT}));
 process.exit(0);
