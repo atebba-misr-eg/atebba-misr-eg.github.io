@@ -144,6 +144,13 @@ const allHtml = fs.readFileSync(allFile, 'utf8');
 const allLinks = new Set([...allHtml.matchAll(/href="\/p\/([^"\/]+)\//g)].map(m => m[1]));
 if (allLinks.size !== r.cards) fail('صفحة الزحف /all/ فيها ' + allLinks.size + ' لينك والمتوقع ' + r.cards + ' — شغّل node tools/gen-crawl.mjs');
 if (!/href="https:\/\/atebba-misr-eg\.github\.io\/all\/"/.test(html)) fail('مفيش لينك لصفحة الزحف /all/ في الرئيسية');
+// كل لينك في /all/ لازم يروح لصفحة /p/ موجودة فعلًا (مفيش لينك مكسور)
+const brokenAll = [...allLinks].filter(id => !fs.existsSync(path.join(root, 'p', id, 'index.html')));
+if (brokenAll.length) fail('لينكات مكسورة في /all/: ' + brokenAll.slice(0, 5).join(', '));
+// ولازم يبقى فيه لينك ليها في فوتر الرئيسية (مسار زحف واضح لجوجل)
+const footBlock = (html.match(/<footer[\s\S]*?<\/footer>/) || [''])[0];
+if (!/href="https:\/\/atebba-misr-eg\.github\.io\/all\/"/.test(footBlock)) fail('مفيش لينك لدليل الكروت /all/ في فوتر الرئيسية');
+ok('فوتر الرئيسية فيه لينك لدليل الكروت /all/، وكل لينك في /all/ بيروح لصفحة موجودة');
 const smap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
 if (smap.indexOf('<loc>https://atebba-misr-eg.github.io/all/</loc>') < 0) fail('صفحة /all/ مش في السايت ماب');
 const smapP = (smap.match(/<loc>https:\/\/atebba-misr-eg\.github\.io\/p\/[^<]+<\/loc>/g) || []).length;
