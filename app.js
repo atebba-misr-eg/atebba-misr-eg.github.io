@@ -36,7 +36,8 @@ let cat="";
 const VZ=["أورام","باطنة","تخسيس وتغذية","جراحة أطفال","جراحة أورام","جراحة أوعية دموية","جراحة تجميل","جراحة سمنة ومناظير","جراحة عامة","جراحة عمود فقري","جراحة قلب وصدر","جراحة مخ وأعصاب","جهاز هضمي ومناظير","حساسية ومناعة","حقن مجهري وأطفال أنابيب","ذكورة وعقم","روماتيزم","سكر وغدد صماء","سمعيات","صدر وجهاز تنفسي","طب الأسرة","طب المسنين","نطق وتخاطب","طب بيطري","طب تقويمي","علاج الآلام","علاج طبيعي وإصابات ملاعب","عيون","كبد","كلى","مراكز أشعة","مسالك بولية","معامل تحاليل","ممارسة عامة","جلدية","أسنان","نفسي","أطفال وحديثي الولادة","مخ وأعصاب","عظام","نساء وتوليد","أنف وأذن وحنجرة","قلب وأوعية دموية","الأشعة التداخلية","أمراض دم"];
 const EMPTYMSG={"المستشفيات":"لا يوجد مستشفيات حاليا","المراكز الطبية":"لا يوجد مركز طبي حاليا","مراكز أشعة":"لا يوجد مركز أشعة حاليا","الصيدليات":"لا يوجد صيدليات حاليا","معامل تحاليل":"لا يوجد معامل حاليا"};const CATICON={"معامل تحاليل":"🧪","مراكز أشعة":"📷","الصيدليات":"💊","المستشفيات":"🏥","المراكز الطبية":"🛏️"};
 function iconSvg(name){var st=window.MIADAK_ICON_STYLE||"",ic=window.MIADAK_ICONS||{},rs=window.MIADAK_ICON_RULES||[],id="stethoscope",i;for(i=0;i<rs.length;i++){try{if(new RegExp(rs[i][1]).test(name||"")){id=rs[i][0];break}}catch(e){}}var body=ic[id]||ic.stethoscope||"";return '<svg viewBox="0 0 24 24" style="'+st+'" aria-hidden="true">'+body+'</svg>'}
-function catOf(d){const t=d["النوع"],sp=(d["التخصص"]||"").trim();
+const SPAL={"أطفال":"أطفال وحديثي الولادة"};
+function catOf(d){const t=d["النوع"],sp=SPAL[(d["التخصص"]||"").trim()]||(d["التخصص"]||"").trim();
  if(t=="صيدلية")return "الصيدليات";if(t=="مستشفى")return "المستشفيات";if(t=="معمل تحاليل")return "معامل تحاليل";if(t=="مركز أشعة")return "مراكز أشعة";
  if(t=="مركز طبي"){if(sp.split("·").filter(x=>x.trim()).length>=3)return "المراكز الطبية";return VZ.indexOf(sp)>=0?sp:"المراكز الطبية"}
  return VZ.indexOf(sp)>=0?sp:"تخصصات أخرى"}
@@ -55,7 +56,7 @@ function addressOK(d){
 }
 function cardComplete(d){return d["فيه رقم"]=="نعم"&&addressOK(d)}
 function rowOK(d){const q=norm($("q").value),t=$("type").value,sp=$("spec").value,a=$("area").value,g=$("gov").value;
- return (!cat||catOf(d)==cat)&&(!t||d["النوع"]==t)&&(!sp||d["التخصص"]==sp)&&(!g||govOf(d)==g)&&(!a||anrm(d["المنطقة"])==anrm(a))&&
+ return (!cat||catOf(d)==cat)&&(!t||d["النوع"]==t)&&(!sp||(SPAL[d["التخصص"]]||d["التخصص"])==sp)&&(!g||govOf(d)==g)&&(!a||anrm(d["المنطقة"])==anrm(a))&&
   (!q||norm([d["الاسم"],d["التخصص"],govOf(d),d["المنطقة"],d["العنوان"],d["النوع"]].join(" ")).includes(q))}
 function groupBy(rows){const m=new Map();rows.forEach(d=>{const k=gk(d);if(!m.has(k))m.set(k,[]);m.get(k).push(d)});return [...m.values()]}
 let userPos=null;
