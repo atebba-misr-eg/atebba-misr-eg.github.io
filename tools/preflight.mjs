@@ -248,6 +248,16 @@ for (const [id, w] of want) {
 if (svcBad.length) fail('الخدمات مش مطابقة لـ data.csv (' + svcBad.length + '): ' + svcBad.slice(0, 5).join(' | ') + ' — شغّل node tools/gen-pages.mjs --repo . --out .');
 ok('الخدمات مطابقة لـ data.csv (' + svcCards + ' كارت، ' + svcItems + ' خدمة)');
 
+// ---- إشعارات التطبيق (push.json): تسلسل الـ id سليم + مفيش إشعار اتمسح ----
+function pushTool(args) {
+  return execFileSync('node', [path.join(root, 'tools/push.mjs'), ...args], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+}
+try { pushTool(['--check']); }
+catch (e) { fail('push.json مش سليم: ' + String((e.stderr || e.stdout || e.message)).trim().slice(0, 300)); }
+try { pushTool(['--guard']); }
+catch (e) { fail('حماية الإشعارات: ' + String((e.stderr || e.stdout || e.message)).trim().slice(0, 300)); }
+ok('إشعارات التطبيق سليمة (تسلسل الـ id متزايد، ومفيش إشعار اتمسح)');
+
 
 // ---- الهيد الموحّد في كل الصفحات: أيقونات + og:site_name + og:image + بيانات WebSite ----
 const ICON_FILES = ['favicon.ico', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'og.jpg', 'manifest.json'];
