@@ -151,6 +151,11 @@ if (brokenAll.length) fail('لينكات مكسورة في /all/: ' + brokenAll.
 const footBlock = (html.match(/<footer[\s\S]*?<\/footer>/) || [''])[0];
 if (!/href="https:\/\/atebba-misr-eg\.github\.io\/all\/"/.test(footBlock)) fail('مفيش لينك لدليل الكروت /all/ في فوتر الرئيسية');
 ok('فوتر الرئيسية فيه لينك لدليل الكروت /all/، وكل لينك في /all/ بيروح لصفحة موجودة');
+// لينك قناة اليوتيوب لازم يبقى موجود في فوتر الرئيسية وفوتر /all/
+if (!/youtube\.com\/@miadakeg/.test(footBlock)) fail('مفيش لينك قناة اليوتيوب في فوتر الرئيسية');
+const allFoot = (allHtml.match(/<footer[\s\S]*?<\/footer>/) || [''])[0];
+if (!/youtube\.com\/@miadakeg/.test(allFoot)) fail('مفيش لينك قناة اليوتيوب في فوتر /all/ — شغّل node tools/gen-crawl.mjs');
+ok('لينك قناة اليوتيوب موجود في فوتر الرئيسية وفوتر /all/');
 const smap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
 if (smap.indexOf('<loc>https://atebba-misr-eg.github.io/all/</loc>') < 0) fail('صفحة /all/ مش في السايت ماب');
 const smapP = (smap.match(/<loc>https:\/\/atebba-misr-eg\.github\.io\/p\/[^<]+<\/loc>/g) || []).length;

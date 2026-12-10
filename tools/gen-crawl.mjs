@@ -109,7 +109,7 @@ footer a{display:inline-block;margin:4px;padding:8px 14px;border-radius:10px;bac
 <main>
 ${body}
 </main>
-<footer><b style="color:#fff">ميعادك</b> | دليل أطباء مصر<br>البيانات بتتحدث من أصحابها وممكن تكون قديمة، اتأكد قبل ما تروح.<br><a href="${SITE}/">الرئيسية</a><a href="${SITE}/specialties.html">كل التخصصات والمناطق</a></footer>
+<footer><b style="color:#fff">ميعادك</b> | دليل أطباء مصر<br>البيانات بتتحدث من أصحابها وممكن تكون قديمة، اتأكد قبل ما تروح.<br><a href="${SITE}/">الرئيسية</a><a href="${SITE}/specialties.html">كل التخصصات والمناطق</a><a href="https://www.youtube.com/@miadakeg" target="_blank" rel="noopener" aria-label="قناة يوتيوب" title="قناة ميعادك على يوتيوب" style="background:#FF0000"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px;margin-inline-end:5px"><path fill="#fff" d="M21.6 7.2c-.2-.9-.9-1.6-1.8-1.8C18 5 12 5 12 5s-6 0-7.8.4c-.9.2-1.6.9-1.8 1.8C2 9 2 12 2 12s0 3 .4 4.8c.2.9.9 1.6 1.8 1.8C6 19 12 19 12 19s6 0 7.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.8.4-4.8.4-4.8s0-3-.4-4.8z"/><path fill="#FF0000" d="M10 15V9l5.2 3L10 15z"/></svg>يوتيوب</a></footer>
 </body></html>
 `;
 
