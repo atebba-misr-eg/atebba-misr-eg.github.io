@@ -14,7 +14,7 @@ const GOVS=["القاهرة","الجيزة","الإسكندرية","القليو
 const GOV_CITIES={"الشرقية":["الزقازيق","العاشر من رمضان","بلبيس","أبو حماد","أبو كبير","ههيا","ديرب نجم","فاقوس","الحسينية","كفر صقر","منيا القمح","مشتول السوق","الإبراهيمية","أولاد صقر","القرين","الصالحية الجديدة","صان الحجر","القنايات","منشأة أبو عمر","سعود","يشة قايد"],"الدقهلية":["ميت غمر"],"بورسعيد":["بورسعيد"],"الإسماعيلية":["الإسماعيلية"]};
 const CITY_GOV={};Object.keys(GOV_CITIES).forEach(g=>GOV_CITIES[g].forEach(c=>CITY_GOV[c]=g));
 function govOf(d){return d["المحافظة"]||CITY_GOV[d["المنطقة"]]||""}
-function govCities(g){const s=new Set(GOV_CITIES[g]||[]);data.forEach(d=>{if(govOf(d)==g&&d["المنطقة"])s.add(d["المنطقة"])});return [...s].sort((x,y)=>x.localeCompare(y,"ar"))}
+function govCities(g){const s=new Set(),seen=new Set();(GOV_CITIES[g]||[]).forEach(c=>{const k=anrm(c);if(!k||seen.has(k))return;seen.add(k);s.add(areaLabel(c))});data.forEach(d=>{if(govOf(d)==g&&d["المنطقة"]){const k=anrm(d["المنطقة"]);if(seen.has(k))return;seen.add(k);s.add(areaLabel(d["المنطقة"]))}});return [...s].sort((x,y)=>x.localeCompare(y,"ar"))}
 const $=id=>document.getElementById(id);
 const TYPES=["دكتور","مستشفى","مركز أشعة","معمل تحاليل","مركز طبي","صيدلية"];
 function fill(sel,key,base){let ex=[...new Set(data.map(d=>d[key]).filter(Boolean))].filter(x=>!(base||[]).includes(x));ex=key==="التخصص"?ex.filter(x=>VZ.indexOf(x)>=0).sort((a,b)=>VZ.indexOf(a)-VZ.indexOf(b)):ex.sort((a,b)=>a.localeCompare(b,"ar"));const v=[...(base||[]),...ex];
@@ -55,7 +55,7 @@ function addressOK(d){
 }
 function cardComplete(d){return d["فيه رقم"]=="نعم"&&addressOK(d)}
 function rowOK(d){const q=norm($("q").value),t=$("type").value,sp=$("spec").value,a=$("area").value,g=$("gov").value;
- return (!cat||catOf(d)==cat)&&(!t||d["النوع"]==t)&&(!sp||d["التخصص"]==sp)&&(!g||govOf(d)==g)&&(!a||d["المنطقة"]==a)&&
+ return (!cat||catOf(d)==cat)&&(!t||d["النوع"]==t)&&(!sp||d["التخصص"]==sp)&&(!g||govOf(d)==g)&&(!a||anrm(d["المنطقة"])==anrm(a))&&
   (!q||norm([d["الاسم"],d["التخصص"],govOf(d),d["المنطقة"],d["العنوان"],d["النوع"]].join(" ")).includes(q))}
 function groupBy(rows){const m=new Map();rows.forEach(d=>{const k=gk(d);if(!m.has(k))m.set(k,[]);m.get(k).push(d)});return [...m.values()]}
 let userPos=null;
@@ -63,6 +63,11 @@ function coords(d){const ml=d["رابط الموقع"]||"";const m=/query=(-?\d+
 function km(a,b){const r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))}
 const AREA_FB={"اولاد صقر":[30.9303,31.6975],"القرين":[30.6161,31.7353],"صان الحجر":[30.9769,31.88],"منشاه ابو عمر":[30.9075,32.0225],"سعود":[30.8651,31.9652],"الاسماعيليه":[30.5833,32.2667],"ميت غمر":[30.7167,31.25]};
 function anrm(s){return String(s||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim()}
+var _alab=null,_alabn=-1;
+function areaLabel(s){var k=anrm(s);if(!k)return String(s||"").trim();
+ if(!_alab||_alabn!==data.length){var m={};data.forEach(function(d){var kk=anrm(d["المنطقة"]);if(!kk)return;var v=String(d["المنطقة"]).trim();if(!v)return;var o=m[kk]||(m[kk]={});o[v]=(o[v]||0)+1});
+  _alab={};Object.keys(m).forEach(function(kk){var best="",bc=-1;Object.keys(m[kk]).forEach(function(v){var c=m[kk][v];if(c>bc||(c===bc&&v.length>best.length)){best=v;bc=c}});_alab[kk]=best});_alabn=data.length}
+ return _alab[k]||String(s||"").trim()}
 let _ac=null,_acn=-1;
 function acent(){if(_ac&&_acn===data.length)return _ac;_acn=data.length;_ac={};const g={};data.forEach(d=>{const c=coords(d);if(!c)return;const k=anrm(d["المنطقة"]);(g[k]=g[k]||[]).push(c)});for(const k in g){const a=g[k].map(x=>x[0]).sort((p,q)=>p-q),o=g[k].map(x=>x[1]).sort((p,q)=>p-q),m=a.length>>1;_ac[k]=[a[m],o[m]]}for(const k in AREA_FB)if(!_ac[k])_ac[k]=AREA_FB[k];return _ac}
 function epos(d){const c=coords(d);if(c)return c;return acent()[anrm(d["المنطقة"])]||null}
@@ -171,7 +176,7 @@ async function init(){
  data=data.filter(d=>d["الاسم"]);
  fill("type","النوع",TYPES);fill("spec","التخصص");{const gs=[...new Set(data.map(govOf).filter(Boolean))].sort((a,b)=>GOVS.indexOf(a)-GOVS.indexOf(b));
  gs.forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;$("gov").appendChild(o)});}
- function fillCities(){const g=$("gov").value,a=$("area");a.innerHTML='<option value="">كل المدن والمراكز</option>';a.hidden=!g;if(g)govCities(g).filter(c=>data.some(d=>govOf(d)==g&&d["المنطقة"]==c)).forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;a.appendChild(o)})}
+ function fillCities(){const g=$("gov").value,a=$("area");a.innerHTML='<option value="">كل المدن والمراكز</option>';a.hidden=!g;if(g)govCities(g).filter(c=>data.some(d=>govOf(d)==g&&anrm(d["المنطقة"])==anrm(c))).forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;a.appendChild(o)})}
  fillCities();$("gov").addEventListener("change",()=>{fillCities();render()});
  ["q","type","spec","area","gov"].forEach(i=>$(i).addEventListener("input",render));render();
  window.addEventListener("hashchange",()=>{window.__inapp=true;show()});show();
@@ -253,10 +258,10 @@ function dec(){
 function qf(){var h=!cat&&!$("q").value.trim(),q=document.getElementById("qf");if(!q){q=document.createElement("div");q.id="qf";$("list").insertAdjacentElement("beforebegin",q);
   q.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var k=b.getAttribute("data-k"),v=b.getAttribute("data-v");
    if(k=="s"){$("spec").value=$("spec").value==v?"":v;$("spec").dispatchEvent(new Event("input",{bubbles:true}))}
-   else{if($("area").value==v){$("area").value="";$("area").dispatchEvent(new Event("input",{bubbles:true}))}else{var r=data.find(function(x){return x["المنطقة"]==v});if(r){$("gov").value=govOf(r);$("gov").dispatchEvent(new Event("change",{bubbles:true}));$("area").value=v;$("area").dispatchEvent(new Event("input",{bubbles:true}))}}}})}
+   else{if(anrm($("area").value)==anrm(v)){$("area").value="";$("area").dispatchEvent(new Event("input",{bubbles:true}))}else{var r=data.find(function(x){return anrm(x["المنطقة"])==anrm(v)});if(r){$("gov").value=govOf(r);$("gov").dispatchEvent(new Event("change",{bubbles:true}));$("area").value=areaLabel(v);$("area").dispatchEvent(new Event("input",{bubbles:true}))}}}})}
  q.hidden=h;if(h)return;
  var pool=data.filter(function(x){return x["الاسم"]&&(!cat||catOf(x)==cat)});
- function top(k){var m={};pool.forEach(function(x){var v=x[k];if(v)m[v]=(m[v]||0)+1});return Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,8)}
+ function top(k){var m={},ord=[];pool.forEach(function(x){var v=x[k];if(!v)return;var key=(k==="المنطقة")?anrm(v):v;if(!m[key]){m[key]={n:0,v:(k==="المنطقة")?areaLabel(v):v};ord.push(key)}m[key].n++});return ord.sort(function(a,b){return m[b].n-m[a].n}).slice(0,8).map(function(key){return m[key].v})}
  var sp=top("التخصص"),ar=top("المنطقة");
  function row(t,kk,arr,cur){return arr.length>1?'<div><b>'+t+'</b><div class="r">'+arr.map(function(v){return '<button type="button" data-k="'+kk+'" data-v="'+esc(v)+'" class="'+(cur==v?"on":"")+'">'+esc(v)+'</button>'}).join("")+'</div></div>':""}
  var html=row("التخصص","s",sp,$("spec").value)+row("المنطقة","a",ar,$("area").value);

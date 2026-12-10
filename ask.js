@@ -2,7 +2,8 @@
 function N(s){return (s||"").toString().toLowerCase().replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[؟?!.,،:؛"'()\-_/]/g," ").replace(/\s+/g," ").trim()}
 function E(s){return (s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var SPECS=[
-["عظام",/عظام|مفاصل|كسور|عمود فقري|علاج طبيعي|تاهيل/],
+["عظام",/عظام|مفاصل|كسور|عمود فقري/],
+["علاج طبيعي",/علاج طبيعي|تاهيل|فيزيوثيرابي|تمارين علاجيه/],
 ["أطفال",/اطفال|طفل|اطفل|حديثي الولاده|نونو/],
 ["نساء وتوليد",/نساء|توليد|ولاده|حمل|عقم|ستات|حريمي/],
 ["قلب",/قلب|ايكو|اوعيه دمويه/],
@@ -162,6 +163,8 @@ function relevant(q){var D=(typeof data!="undefined"?data:[]),sp=specOf(q),ar=ar
  return rs}
 function line(d){return [d["الاسم"],d["التخصص"]||d["النوع"],d["المنطقة"]].filter(Boolean).join(" - ")}
 function clean(t){return (t||"").toString().replace(/<[^>]*>/g," ").replace(/https?:\/\/\S+/g,"").replace(/[0-9\u0660-\u0669+][0-9\u0660-\u0669\s\-]{5,}[0-9\u0660-\u0669]/g,"").replace(/\s+/g," ").trim().slice(0,600)}
+function numClaim(a){return /[0-9\u0660-\u0669]|اتنين|اثنين|دكتورين|دكتورتين|تلات|ثلاث|اربعه|أربعه|خمسه|سته|سبعه|تمانيه|تمنيه|تسعه|عشره|نتيجتين|كذا/.test(a||"")}
+function namesIn(a,rs){var A=N(a||"");return rs.filter(function(d){var n=N(d["الاسم"]).replace(/^(ا\.د |ا د |د |دكتور |دكتوره )/,"");return n.length>3&&A.indexOf(n)>-1}).length}
 var STOP=N("و في موجود موجوده متخصص متخصصه هو هي ده دي اللي عنده عندها ممكن تقدر تقدري تكلم اتصل او لو علي على من الي بس كمان برضو يقدر يوجد متاح متاحه ليه ليها اللى له لها عيادة عياده بتاع بتاعه في فى").split(" ");
 var GEN=["طبي","طبيه","تحاليل","اشعه","التخصصي","التخصصيه","كبير","كبيره","قريب","قريبه","جديد","حكومي","خاص","خاصه","تاني","تانيه","اي","ايه","واحد"];
 function okNames(a,rs){var ents=rs.slice(0,8).map(function(d){return N(d["الاسم"]).replace(/^(ا\.د |ا د |د |دكتور |دكتوره )/,"")});
@@ -186,9 +189,14 @@ function answer(q,raw){
  var r=route(q);
  if(r.kind!="rows"&&r.kind!="altRows"){localAnswer(q,raw);return}
  var rs=(r.kind=="rows")?r.rows:r.altRows;
+ var spUsed=(r.kind=="altRows"&&r.alt)?r.alt:r.sp;
+ var intro="لقيت "+rs.length+" "+E(spUsed?spUsed[0]:"")+(r.area?" في "+E(r.area):"")+(rs.length>5?" (بعرض أول 5)":"")+":";
  var wait=msg("ثواني بدور...","b");
- worker(raw,rs).then(function(a){wait.textContent=a;rs.slice(0,5).forEach(function(d){msg(card(d),"b")});M.scrollTop=M.scrollHeight}).catch(function(){if(wait.parentNode)wait.parentNode.removeChild(wait);localAnswer(q,raw)})
+ worker(raw,rs).then(function(a){
+  var show=(a&&!numClaim(a)&&namesIn(a,rs)<=Math.min(5,rs.length))?a:"";
+  wait.innerHTML=E(intro)+(show?'<div style="margin-top:2px;color:#33534f">'+E(show)+'</div>':"");
+  rs.slice(0,5).forEach(function(d){msg(card(d),"b")});M.scrollTop=M.scrollHeight}).catch(function(){if(wait.parentNode)wait.parentNode.removeChild(wait);localAnswer(q,raw)})
 }
 document.getElementById("askr").addEventListener("submit",function(e){e.preventDefault();ask(I.value)});
-if(typeof window!=="undefined")window.__askTest={N:N,specOf:specOf,areaOf:areaOf,rowMatch:rowMatch,relevant:relevant,route:route,childQ:childQ,localAnswer:localAnswer,waBtn:waBtn,card:card};
+if(typeof window!=="undefined")window.__askTest={N:N,specOf:specOf,areaOf:areaOf,rowMatch:rowMatch,relevant:relevant,route:route,childQ:childQ,localAnswer:localAnswer,waBtn:waBtn,card:card,numClaim:numClaim,namesIn:namesIn};
 })();
