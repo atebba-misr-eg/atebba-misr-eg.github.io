@@ -7,6 +7,7 @@ import path from "path";
 import { parseCSV } from "./csvlib.mjs";
 import { loadCfg, nrm } from "./famlib.mjs";
 import { seoHead } from "./seo-head.mjs";
+import { createRequire } from "module";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const { FAM, AREAS, SITE, canonArea, famOfRow, famAreaUrl } = loadCfg(ROOT);
@@ -48,6 +49,47 @@ function lid(d) {
   for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
   return h.toString(36);
 }
+
+// ---- معرّفات الكروت من الموقع نفسه: بنشغّل app.js فى jsdom وناخد lid/catOf بتوعه ----
+const req = createRequire(import.meta.url);
+let JSDOM, VirtualConsole;
+try { ({ JSDOM, VirtualConsole } = req("jsdom")); } catch (e) { ({ JSDOM, VirtualConsole } = req("/tmp/toolsnpm/node_modules/jsdom")); }
+const SITE_BASE = "https://atebba-misr-eg.github.io/";
+async function siteIdMap() {
+  try {
+    const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+    const get = u => fs.readFileSync(path.join(ROOT, String(u).split("?")[0]), "utf8");
+    const srcs = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]).filter(s => !/^https?:/.test(s));
+    const clean = html.replace(/<script[^>]*src="[^"]*"[^>]*>\s*<\/script>/g, "");
+    const vc = new VirtualConsole(); vc.on("jsdomError", () => {});
+    const dom = new JSDOM(clean, { url: SITE_BASE, runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: vc });
+    const w = dom.window;
+    w.fetch = async u => { const url = new URL(String(u), SITE_BASE); if (url.origin !== new URL(SITE_BASE).origin) return { ok: false, status: 404, text: async () => "", json: async () => ({}) }; const t = await get(url.pathname); return { ok: true, status: 200, text: async () => t, json: async () => JSON.parse(t) }; };
+    if (!w.matchMedia) w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
+    for (const s of srcs) { const el = w.document.createElement("script"); el.textContent = await get(s); w.document.body.appendChild(el); }
+    w.document.dispatchEvent(new w.Event("DOMContentLoaded", { bubbles: true })); w.dispatchEvent(new w.Event("load"));
+    await new Promise(r => setTimeout(r, 3500));
+    w.__gk = d => gk(d);
+    const pairs = JSON.parse(w.eval("JSON.stringify(data.map(r=>({k:__gk(r),id:lid(r)})))"));
+    const m = new Map();
+    for (const p of pairs) if (p && p.k && p.id) m.set(p.k, p.id);
+    if (typeof w.close === "function") w.close();
+    console.log("site ids:", m.size);
+    return m;
+  } catch (e) { console.error("siteIdMap فشل:", String(e.message || e).slice(0, 200)); return new Map(); }
+}
+const SITEIDS = await siteIdMap();
+const ALIAS = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "ids-alias.json"), "utf8")); } catch (e) { return {}; } })();
+// لو الرابط طلع صفحة تحويل قديمة، نمشى للمعرّف الحقيقى
+function pageCanon(id) {
+  try {
+    const t = fs.readFileSync(path.join(ROOT, "p", String(id), "index.html"), "utf8");
+    const m = t.match(/rel="canonical" href="[^"]*\/p\/([^/"]+)\//);
+    if (m && m[1] && m[1] !== id) return m[1];
+  } catch (e) {}
+  return id;
+}
+const idOf = d => pageCanon(SITEIDS.get(gk(d)) || ALIAS[lid(d)] || lid(d));
 
 const CSS = `:root{--g:#0f766e;--g2:#0b3f3b;--mut:#5b7773;--bg:#f3f7f6}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#14302c;font-family:Tahoma,Arial,sans-serif;line-height:1.7}
@@ -115,7 +157,7 @@ function build(area) {
       const name = nrm(d["الاسم"]);
       const spec = nrm(d["التخصص"] || d["النوع"]);
       const street = nrm(d["العنوان"]);
-      return `<li><a href="/p/${esc(lid(d))}/">${esc(name)}</a>${spec && spec !== f.label ? ` <span class="chip">${esc(spec)}</span>` : ""}${street ? ` <span class="area">📍 ${esc(street.slice(0, 60))}</span>` : ""}</li>`;
+      return `<li><a href="/p/${esc(idOf(d))}/">${esc(name)}</a>${spec && spec !== f.label ? ` <span class="chip">${esc(spec)}</span>` : ""}${street ? ` <span class="area">📍 ${esc(street.slice(0, 60))}</span>` : ""}</li>`;
     }).join("\n");
     const head = url
       ? `<h2><span class="av">${iconSvg(f.label)}</span><a href="${esc(url)}">${esc(f.label)} في ${esc(area)}</a><span class="cnt">${cnt}</span><a class="more" href="${esc(url)}">الصفحة كاملة ‹</a></h2>`
