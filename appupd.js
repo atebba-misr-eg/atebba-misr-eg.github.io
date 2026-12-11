@@ -3,7 +3,7 @@ var d=document,ls=window.localStorage;
 var ua=navigator.userAgent||"";
 if(!/Android/i.test(ua))return;
 var m=ua.match(/MiadakApp\/([0-9]+(?:\.[0-9]+)?)/);
-var LATEST=2;
+var LATEST=2.2;
 var isApp=!!m, ver=m?parseFloat(m[1]):0;
 var wv=/;\s*wv\)/.test(ua);
 var social=/FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Telegram|MicroMessenger|Snapchat|Twitter|GSA\/|SamsungBrowser|Pinterest/i.test(ua);
