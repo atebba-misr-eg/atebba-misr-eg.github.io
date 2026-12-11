@@ -12,6 +12,15 @@ catch (e) { ({JSDOM, VirtualConsole} = req('/tmp/toolsnpm/node_modules/jsdom'));
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
 const REPO = opt('repo', '/tmp/miadak'), OUT = opt('out', '/tmp/preview'), PREVIEW = argv.includes('--preview');
+// ---- QR لكل كارت (نفس مولّد الموقع qrk.js، بيتولد وقت البناء فيبقى SVG جاهز) ----
+let qrFn = null; try { qrFn = req(path.join(REPO, 'qrk.js')); } catch (e) {}
+function qrSvgFor(text, px) {
+  if (!qrFn) return '';
+  const qr = qrFn(0, 'M'); qr.addData(String(text)); qr.make();
+  const n = qr.getModuleCount(), qz = 4, tot = n + qz * 2; let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += 'M' + (c + qz) + ' ' + (r + qz) + 'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + tot + ' ' + tot + '" width="' + px + '" height="' + px + '" shape-rendering="crispEdges" role="img" aria-label="كود QR لصفحة الكارت"><rect width="' + tot + '" height="' + tot + '" fill="#ffffff"/><path d="' + d + '" fill="#0f2b28"/></svg>';
+}
 const waMap = (() => { try { return JSON.parse(fs.readFileSync(path.join(REPO, 'wa.json'), 'utf8')); } catch (e) { return {}; } })();
 // 1 = موبايل (يفتح واتساب)، 0 = أرضى (الزرار معطّل). مفتاح غايب = منعتمد على وجود رقم، والضغط نفسه بيتأكد.
 const waOn = (id, hasPhone) => { const v = waMap[id]; return v === 1 || (v === undefined && !!hasPhone); };
@@ -55,7 +64,8 @@ const extraCSS = `<style>
 .av svg{width:32px;height:32px;display:block}
 .more2{display:block;text-align:center;margin:14px 0 4px;color:#0b5f58;font-weight:800}
 .btn.wa{background:linear-gradient(180deg,#25b866,#1fa855);color:#fff;border:0}
-.rel{margin:14px 0 0;padding:14px 16px;background:#fff;border:1px solid #e1ebe9;border-radius:18px}
+.qwrap{margin:16px 0 4px;padding:12px;border:1px solid #dbe8e6;border-radius:14px;background:#f7fbfa}.qrw{display:flex;gap:12px;align-items:flex-start}.qrw .qrimg{flex:0 0 auto;background:#fff;border:1px solid #e3eeec;border-radius:10px;padding:6px;line-height:0}.qrw .qrimg svg{display:block;width:150px;height:150px}.qrw .qrt{flex:1 1 auto;min-width:0}.qrw h3{margin:0 0 6px;font-size:15px;color:#0b5f58}.qrw p{margin:0 0 8px;font-size:13px;line-height:1.7;color:#2c4a46;word-break:break-word}
+.qwrap .qlink{display:block;direction:ltr;text-align:center;color:#0f766e;font-weight:800;font-size:11.5px;margin:11px 0 9px;white-space:nowrap;overflow-x:auto}.qwrap .qprint{display:block;text-align:center;font-size:13.5px;font-weight:800;color:#fff;background:#0f766e;border-radius:11px;padding:10px 12px;text-decoration:none}.qprint{display:inline-block;font-size:13px;font-weight:800;color:#0f766e;text-decoration:none}.rel{margin:14px 0 0;padding:14px 16px;background:#fff;border:1px solid #e1ebe9;border-radius:18px}
 .rel h2{margin:0 0 8px;font-size:15.5px;color:#12302d}
 .rel .relrow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
 .rel .relrow a{display:inline-block;padding:7px 12px;border-radius:999px;background:#e8f4f2;color:#0b5f58;font-weight:700;font-size:13px;text-decoration:none}
@@ -199,7 +209,7 @@ ${baseStyle}${extraCSS}${seoHead()}</head><body>
 <nav class="crumb" aria-label="مسار التصفح"><a href="${SITE}/">ميعادك</a> › <span>${esc(g.cat)}</span> › <span>${esc(name)}</span></nav>
 <div class="card"><i class="av big">${iconSvg(spec || type)}</i><h2>${esc(name)}</h2><span class="chip">${esc(type)}</span>${spec ? ` <span class="chip">${esc(spec)}</span>` : ''}${multi ? ` <span class="chip">${branches.length} فروع</span>` : ''}
 ${body}
-<a class="more2" href="${SITE}/?spa=1#p=${esc(id)}">افتح الكارت كامل على ميعادك ‹</a></div>
+<a class="more2" href="${SITE}/?spa=1#p=${esc(id)}">افتح الكارت كامل على ميعادك ‹</a><div class="qwrap"><div class="qrw"><div class="qrimg">${qrSvgFor(url,180)}</div><div class="qrt"><h3>كارت للمشاركة والطباعة</h3><p>ده كارت ${esc(name)} على ميعادك، فيه العنوان والمواعيد والرقم:</p></div></div><div class="qlink" dir="ltr">${esc(url)}</div><a class="qprint" href="${SITE}/print.html?p=${esc(id)}">نسخة نضيفة للطباعة ‹</a></div></div>
 ${rel}
 <a class="cta" href="${SITE}/">افتح ميعادك وشوف باقي الأماكن</a>
 </main>

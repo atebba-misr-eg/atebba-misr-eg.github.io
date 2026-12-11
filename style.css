@@ -263,3 +263,26 @@ header .logo::before{content:"";display:block;width:22px;height:22px;font-size:0
 /* زرار واتساب معطّل (مفيش رقم واتساب متسجل) */
 .wi{width:1.05em;height:1.05em;vertical-align:-.16em;margin-inline-end:6px}
 .waoff{flex:1.7;display:inline-flex;align-items:center;justify-content:center;padding:13px 8px;border-radius:15px;font-size:14px;font-weight:800;background:#cfd8d6;color:#6f827f;cursor:not-allowed;box-shadow:none;text-align:center}
+
+/* أيقونات التخصصات (spec-icons.js) — نفس الوزن البصري لكل التخصصات */
+.si{width:19px;height:19px;flex:0 0 auto;vertical-align:-4px}
+.tag.tsp{display:inline-flex;align-items:center;gap:5px;padding-inline-start:9px;direction:rtl}
+.tag.tsp .si{width:19px;height:19px;vertical-align:0}
+@media(max-width:430px){.si,.tag.tsp .si{width:18px;height:18px}}
+@media (prefers-color-scheme: dark){.si{filter:brightness(1.45) saturate(1.1)}}
+
+/* ---- كارت QR + رسالة المشاركة ---- */
+.qrblk{margin:16px 0 6px;padding:14px;border:1px solid #dbe8e6;border-radius:16px;background:#f7fbfa}
+.qrhead{font-size:13px;font-weight:800;color:#0b5f58;margin-bottom:10px}
+.qrrow{display:flex;gap:12px;align-items:flex-start}
+.qrimg{flex:0 0 auto;background:#fff;border:1px solid #e3eeec;border-radius:12px;padding:7px;line-height:0}
+.qrimg svg{display:block;width:132px;height:132px}
+.qrsay{flex:1 1 auto;min-width:0}
+.qrsay p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#2c4a46;word-break:break-word}
+.qrbtns{display:flex;flex-wrap:wrap;gap:7px}
+.qrbtns button{font-family:inherit;font-size:12.5px;font-weight:700;border:1.5px solid #0f766e;background:#fff;color:#0f766e;border-radius:10px;padding:8px 11px;cursor:pointer}
+.qrbtns button:active{background:#e6f4f2}
+.qlink{display:block;direction:ltr;text-align:center;color:#0f766e;font-weight:800;font-size:11.5px;margin:11px 0 9px;white-space:nowrap;overflow-x:auto;overflow-y:hidden}
+.qprint{display:block;text-align:center;margin-top:2px;font-size:13.5px;font-weight:800;color:#fff;background:#0f766e;border-radius:11px;padding:10px 12px;text-decoration:none}
+.qprint:active{background:#0b5f58}
+@media(max-width:430px){.qrimg svg{width:118px;height:118px}.qrrow{gap:10px}}
