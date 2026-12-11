@@ -33,7 +33,7 @@ if (dry) { console.log('dry-run — مش هيتبعت حاجة'); process.exit(0
 const payload = JSON.stringify({ title, body, url });
 let ok = 0, gone = 0, fail = 0;
 for (const [id, s] of list) {
-  if (!s || !s.e) { fail++; continue; }
+  if (!s || !s.e) { continue; }
   const sub = { endpoint: s.e, keys: s.k };
   try {
     await webpush.sendNotification(sub, payload, { TTL: 86400 });
