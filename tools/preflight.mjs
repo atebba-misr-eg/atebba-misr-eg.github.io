@@ -161,12 +161,6 @@ if (smap.indexOf('<loc>https://atebba-misr-eg.github.io/all/</loc>') < 0) fail('
 const smapP = (smap.match(/<loc>https:\/\/atebba-misr-eg\.github\.io\/p\/[^<]+<\/loc>/g) || []).length;
 if (smapP < r.cards) fail('السايت ماب فيه ' + smapP + ' صفحة كارت والمتوقع ' + r.cards + ' — شغّل node tools/seo-links.mjs');
 ok('مسار الزحف: /all/ فيه ' + allLinks.size + ' لينك كارت، لينك من الرئيسية، والسايت ماب فيه ' + smapP + ' صفحة كارت');
-// السايت ماب التانى (sm.xml) لازم يبقى موجود ومطابق تمامًا — Search Console عالق على /sitemap.xml
-const smap2File = path.join(root, 'sm.xml');
-if (!fs.existsSync(smap2File)) fail('مفيش سايت ماب تانى sm.xml — شغّل node tools/gen-pages.mjs');
-const smap2 = fs.readFileSync(smap2File, 'utf8');
-if (smap2 !== smap) fail('sm.xml مش مطابق لـ sitemap.xml — شغّل node tools/gen-pages.mjs');
-ok('سايت ماب تانى sm.xml مطابق لـ sitemap.xml (' + smapP + ' صفحة كارت)');
 // صفحات المدينة /d/ لازم تكون في السايت ماب
 const dDir = path.join(root, 'd');
 const dFiles = fs.existsSync(dDir) ? fs.readdirSync(dDir).filter(f => f.endsWith('.html')) : [];

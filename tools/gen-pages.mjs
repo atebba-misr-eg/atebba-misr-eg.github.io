@@ -284,7 +284,5 @@ const dPages = fs.existsSync(dDir) ? fs.readdirSync(dDir).filter(f => f.endsWith
 const dBlocks = dPages.map(f => `<url><loc>${SITE}/d/${f}</loc><lastmod>${today}</lastmod></url>`);
 const sm = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...oldBlocks, ...dBlocks, ...newBlocks].join('\n')}\n</urlset>\n`;
 fs.writeFileSync(path.join(OUT, PREVIEW ? 'sitemap-new.xml' : 'sitemap.xml'), sm);
-// نفس المحتوى على مسار تانى: Search Console عالق على /sitemap.xml بحالة Couldn't fetch (١٠ ديسمبر ٢٠٢٦)
-if (!PREVIEW) fs.writeFileSync(path.join(OUT, 'sm.xml'), sm);
 console.log(JSON.stringify({aliasPages: aliasPages.length, pages: pages.length, oldSitemapUrls: oldBlocks.length, dPages: dPages.length, newSitemapUrls: oldBlocks.length + dBlocks.length + newBlocks.length, phoneLikeStripped: stripped, preview: PREVIEW, out: OUT}));
 process.exit(0);
