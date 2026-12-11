@@ -19,7 +19,7 @@ function hs(){sh.hidden=true}
 sh.querySelector(".isok").onclick=hs;
 sh.addEventListener("click",function(e){if(e.target===sh)hs()});
 var bn=d.createElement("div");bn.id="ib";bn.hidden=true;
-bn.innerHTML='<b>ثبّت ميعادك على الشاشة</b><div class="ibr">'+(and?'<a class="ibg" href="https://miadak-review.rizkm781.workers.dev/dl?f=miadak-2.3.apk" style="text-decoration:none;display:inline-flex;align-items:center">📲 نزّل التطبيق</a><a class="ibl" href="https://www.facebook.com/reel/1307621058219011" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;font-size:13px;border-radius:10px;padding:7px 12px">فيديو شرح للتنزيل</a>':'')+'<button class="ibg" type="button">تثبيت</button><button class="ibl" type="button">لاحقًا</button></div>';
+bn.innerHTML='<b>ثبّت ميعادك على الشاشة</b><div class="ibr">'+(and?'<a class="ibg" href="https://miadak-review.rizkm781.workers.dev/dl?f=miadak-2.4.apk" style="text-decoration:none;display:inline-flex;align-items:center">📲 نزّل التطبيق</a><a class="ibl" href="https://www.facebook.com/reel/1307621058219011" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;font-size:13px;border-radius:10px;padding:7px 12px">فيديو شرح للتنزيل</a>':'')+'<button class="ibg" type="button">تثبيت</button><button class="ibl" type="button">لاحقًا</button></div>';
 d.body.appendChild(bn);
 function hb(w){bn.hidden=true;if(w)try{ls.setItem("miadak_inst_later",String(Date.now()))}catch(e){}}
 function later(){try{var t=+ls.getItem("miadak_inst_later");return t&&Date.now()-t<7*864e5}catch(e){return false}}
