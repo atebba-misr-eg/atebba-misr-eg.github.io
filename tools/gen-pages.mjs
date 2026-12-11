@@ -13,7 +13,7 @@ const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
 const REPO = opt('repo', '/tmp/miadak'), OUT = opt('out', '/tmp/preview'), PREVIEW = argv.includes('--preview');
 // ---- QR لكل كارت (نفس مولّد الموقع qrk.js، بيتولد وقت البناء فيبقى SVG جاهز) ----
-let qrFn = null; try { qrFn = req(path.join(REPO, 'qrk.js')); } catch (e) {}
+let qrFn = null; try { qrFn = req(path.resolve(REPO, 'qrk.js')); } catch (e) { console.error('QR lib: ' + e.message); }
 function qrSvgFor(text, px) {
   if (!qrFn) return '';
   const qr = qrFn(0, 'M'); qr.addData(String(text)); qr.make();
