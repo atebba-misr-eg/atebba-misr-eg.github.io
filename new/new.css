@@ -32,17 +32,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hello p{margin:6px 0 0;color:var(--muted);font-size:13.5px}
 
 /* search */
-.search{display:flex;gap:8px;margin:14px 0 12px}
-.search .box{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.search{display:flex;gap:10px;margin:14px 0 12px;align-items:stretch}
+.search .box{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .search input{flex:1;background:none;border:0;outline:0;color:var(--text);font-size:15px;min-width:0}
 .search input::placeholder{color:#7FA79C}
-.search .go{width:52px;height:52px;border-radius:16px;background:var(--mint);color:var(--mint-ink);display:grid;place-items:center;flex:0 0 auto}
+.search .go{width:52px;min-width:52px;height:52px;border-radius:16px;background:var(--mint);color:var(--mint-ink);display:grid;place-items:center;flex:0 0 52px;margin:0}
 .search .go svg{width:20px;height:20px}
 
 /* chips row */
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 10px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;padding:10px 16px;border-radius:14px;background:rgba(127,215,191,.07);border:1px solid var(--line);
+.chip{flex:0 0 auto;padding:9px 14px;border-radius:13px;background:rgba(127,215,191,.07);border:1px solid var(--line);
   color:var(--text);font-size:14px;font-weight:600;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--mint);color:var(--mint-ink);border-color:var(--mint)}
 
