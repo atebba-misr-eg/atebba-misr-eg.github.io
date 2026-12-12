@@ -144,3 +144,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .search .box>svg{color:#7FA79C}
 .trow .tx span{display:block}
 .cat svg{width:24px;height:24px}
+
+/* إعلان مميز */
+.vips{display:grid;gap:10px;margin-bottom:6px}
+.vipcard{background:linear-gradient(180deg,rgba(242,196,120,.10),rgba(18,66,58,1) 55%);border:1px solid rgba(242,196,120,.35);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.vtop{display:flex;align-items:center;gap:10px}
+.vstar{width:34px;height:34px;border-radius:11px;background:rgba(242,196,120,.16);color:#F2C478;display:grid;place-items:center;font-size:16px;flex:0 0 auto}
+.vwho{flex:1;min-width:0}
+.vwho b{display:block;font-size:16px;font-weight:800}
+.vwho span{color:var(--muted);font-size:12.5px}

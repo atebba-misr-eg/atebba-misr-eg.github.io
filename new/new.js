@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 var SITE="https://atebba-misr-eg.github.io", API="https://miadak-review.rizkm781.workers.dev/p?id=", KEY="miadak";
-var DATA=[],POP=[],WA={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",limit:6};
+var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",limit:6};
 
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -72,14 +72,16 @@ function catOf(r){
   if(t==="مستشفى")return "مستشفيات";
   return "أخرى";
 }
+function isVip(r){ var v=nrm(r["مميز"]).toLowerCase(); if(v==="نعم"||v==="ذهبي"||v==="أحمر"||v==="احمر")return 1; return nrm(r["الباقة"]).toLowerCase()==="vip"?1:0 }
 function buildModel(){
   var by={},i,r,lid,c;
   for(i=0;i<DATA.length;i++){
     r=DATA[i]; lid=nrm(r["الاسم"])+"|"+nrm(r["التخصص"]);
     c=coords(r);
-    if(!by[lid]) by[lid]={id:nrm(r["معرف"]),name:nrm(r["الاسم"]),spec:nrm(r["التخصص"]),type:nrm(r["النوع"]),cat:catOf(r),
+    if(!by[lid]) by[lid]={id:IDS[nrm(r["الاسم"])]||nrm(r["معرف"]),name:nrm(r["الاسم"]),spec:nrm(r["التخصص"]),type:nrm(r["النوع"]),cat:catOf(r),
       verified:nrm(r["محقق"])==="نعم",branches:[],wa:0,row:r};
-    by[lid].branches.push({area:nrm(r["المنطقة"]),addr:nrm(r["العنوان"]),c:c,row:r,id:nrm(r["معرف"])});
+    by[lid].branches.push({area:nrm(r["المنطقة"]),addr:nrm(r["العنوان"]),c:c,row:r,id:IDS[nrm(r["الاسم"])]||nrm(r["معرف"])});
+    if(isVip(r)) by[lid].vip=1;
   }
   PROV=Object.keys(by).map(function(k){return by[k]});
   PROV.forEach(function(p){
@@ -153,6 +155,22 @@ function rowCard(p){
 }
 function nounOf(c){ return c==="أطباء"?"دكتور":c==="صيدليات"?"صيدلية":c==="معامل"?"معمل":c==="أشعة"?"مركز أشعة":c==="مستشفيات"?"مستشفى":c==="مراكز طبية"?"مركز طبي":"مكان" }
 function helloText(){ var h=+new Date().toLocaleString("en-US",{timeZone:"Africa/Cairo",hour:"2-digit",hour12:false}); return h<12?"صباح الخير":"مساء الخير"; }
+function vipBlock(){
+  var vips=PROV.filter(function(p){return p.vip}).sort(function(a,b){return (a.dist==null?1e9:a.dist)-(b.dist==null?1e9:b.dist)});
+  if(!vips.length) return "";
+  return '<div class="shead"><h2>⭐ مميز</h2><span class="all">إعلان</span></div>'+
+    '<div class="vips">'+vips.map(function(p){
+      return '<div class="vipcard"><div class="vtop"><span class="vstar">⭐</span><div class="vwho"><b><a href="'+SITE+'/p/'+esc(p.id)+'/">'+esc(p.name)+'</a></b>'+
+        '<span>'+esc([p.spec||p.cat,p.area].filter(Boolean).join(" · "))+'</span></div>'+
+        (p.dist!=null?'<span class="b">'+fmtKm(p.dist)+'</span>':'')+'</div>'+
+        '<div class="addr">'+IC.pin+'<span>'+esc(p.addr||p.area)+'</span></div>'+
+        '<div class="acts">'+
+          '<a class="btn primary" href="tel:1" data-call="'+esc(p.id)+'">'+IC.call+' اتصال</a>'+
+          '<a class="btn" href="#" data-wa="'+esc(p.id)+'"'+(p.wa?'':' aria-disabled="true"')+'>'+IC.wa+' واتساب</a>'+
+          (p.map?'<a class="btn icon" href="'+esc(p.map)+'" target="_blank" rel="noopener" aria-label="الموقع">'+IC.pin+'</a>':'')+
+        '</div></div>';
+    }).join("")+'</div>';
+}
 function homeView(){
   var cat=STATE.cat, pool=PROV.filter(function(p){return p.cat===cat&&p.dist!=null}).sort(function(a,b){return a.dist-b.dist});
   var hero=pool[0]||PROV.filter(function(p){return p.cat===cat})[0];
@@ -169,6 +187,7 @@ function homeView(){
   '<div class="search"><label class="box">'+IC.search+'<input id="q" type="search" placeholder="دور على دكتور أو تخصص..." value="'+esc(STATE.q)+'" aria-label="بحث"></label>'+
     '<button class="go" id="go" aria-label="ابحث">'+IC.search+'</button></div>'+
   '<div class="chips" id="chips">'+CHIPS.map(function(c){return '<button class="chip" data-cat="'+c+'" aria-pressed="'+(STATE.cat===c)+'">'+c+'</button>'}).join("")+'</div>'+
+  vipBlock()+
   '<div class="shead"><h2>'+esc(heroTitle)+'</h2><a class="all" href="#results" data-open="results">الكل ‹</a></div>'+
   heroCard(hero,heroTitle)+
   '<div class="shead" id="cats"><h2>التصنيفات</h2><a class="all" href="#" data-open="results">الكل ‹</a></div>'+
@@ -253,9 +272,11 @@ function boot(){
   Promise.all([
     fetch("/data.csv?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(parseCSV).catch(function(){return[]}),
     fetch("/popular.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return{items:[]}}),
-    fetch("/wa.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return{}})
+    fetch("/wa.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return{}}),
+    fetch("/all/?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).catch(function(){return""})
   ]).then(function(res){
     DATA=res[0]||[]; POP=res[1]||{items:[]}; WA=res[2]||{};
+    var re=/href="\/p\/([a-z0-9]+)\/">([^<]+)</g,m2; while((m2=re.exec(res[3]||""))){ IDS[nrm(m2[2])]=m2[1] }
     findCenter(); buildModel(); if(/results/.test(location.hash))STATE.view="results"; render();
   });
 }
