@@ -165,6 +165,8 @@ for (const g of groups) {
   const addrFull = [branches[0].area, branches[0].addr].filter(Boolean).join(' - ');
   let desc = `${name}${label ? ' - ' + label : ''}${area ? ' في ' + area : ''}${gov ? '، ' + gov : ''}.${branches[0].addr ? ' العنوان: ' + branches[0].addr + '.' : ''}${branches[0].hours ? ' المواعيد: ' + branches[0].hours + '.' : ''} بيانات الحجز والموقع على ميعادك.`;
   desc = desc.length > 300 ? desc.slice(0, 297) + '...' : desc;
+  // وصف المشاركة (og) من غير عنوان الشارع خالص — اسم + تخصص + مدينة بس
+  const ogDesc = `${name}${label ? ' - ' + label : ''}${area ? '، ' + area : ''}. الكارت على ميعادك.`;
   const lastmod = (branches.map(b => b.confirm).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop()) || today;
   const url = `${SITE}/p/${id}/`;
   const type_ld = ldType(d);
@@ -199,7 +201,7 @@ for (const g of groups) {
 <meta name="robots" content="${robots}">
 ${canon}
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><meta property="og:site_name" content="ميعادك">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(ogDesc)}"><meta property="og:url" content="${url}">
 <meta name="theme-color" content="#0f766e">
 <script type="application/ld+json">${ldJson(ld)}</script>
 <script type="application/ld+json">${ldJson(crumbLd)}</script>
