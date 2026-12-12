@@ -153,3 +153,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .vwho{flex:1;min-width:0}
 .vwho b{display:block;font-size:16px;font-weight:800}
 .vwho span{color:var(--muted);font-size:12.5px}
+
+/* حسابي */
+.accbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px}
+.accbox.center{justify-items:center;text-align:center}
+.accbox .lead{margin:0 0 4px;color:var(--muted);font-size:13.5px}
+.pick{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:right}
+.pick .pic{width:46px;height:46px;border-radius:14px;background:rgba(127,215,191,.14);color:var(--mint);display:grid;place-items:center;flex:0 0 auto}
+.pick .pic svg{width:22px;height:22px}
+.pick b{display:block;font-size:16px}
+.pick span span{color:var(--muted);font-size:12.5px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:9px;background:#fff;color:#1f2937;border-radius:14px;padding:14px;font-weight:800;font-size:15px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px}
+.or:before,.or:after{content:"";height:1px;background:var(--line);flex:1}
+.fld{display:grid;gap:6px}
+.fld span{color:var(--muted);font-size:12.5px}
+.fld input{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:13px 14px;color:var(--text);font-size:15px;outline:0}
+.fld input:focus{border-color:rgba(127,215,191,.55)}
+.more.primary{background:var(--mint);color:var(--mint-ink);border-color:var(--mint);padding:15px;border-radius:14px;font-weight:800}
+.hint{color:#7FA79C;font-size:12px;margin:2px 0 0}
+.okring{width:64px;height:64px;border-radius:50%;background:rgba(127,215,191,.16);color:var(--mint);display:grid;place-items:center;font-size:28px;font-weight:800}

@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 var SITE="https://atebba-misr-eg.github.io", API="https://miadak-review.rizkm781.workers.dev/p?id=", KEY="miadak";
-var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",limit:6};
+var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",limit:6,acc:{role:"",step:0,phone:"",sent:false,code:"",done:false,f:{}}};
 
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -226,17 +226,56 @@ function nav(){
     '<a href="#" data-nav="home" aria-current="'+(STATE.view==="home"?"page":"false")+'">'+IC.home+'الرئيسية</a>'+
     '<a href="#" data-nav="cats">'+IC.grid+'التصنيفات</a>'+
     '<a href="#" data-nav="top">'+IC.star+'الأكثر زيارة</a>'+
-    '<a href="'+SITE+'/#/register">'+IC.user+'حسابي</a>'+
+    '<a href="#" data-nav="acc" aria-current="'+(STATE.view==="acc"?"page":"false")+'">'+IC.user+'حسابي</a>'+
   '</div></nav>';
+}
+function accHeader(t){ return '<div class="rhead"><button class="back" id="accback" aria-label="رجوع">'+IC.back+'</button><h1>'+esc(t)+'</h1><span style="width:42px"></span></div>' }
+function accView(){
+  var a=STATE.acc;
+  if(a.done) return accHeader("تم")+
+    '<div class="accbox center"><div class="okring">✓</div><h3>تم بنجاح</h3>'+
+    '<p>'+ (a.role==="doctor" ? "بياناتك اتسجلت كدكتور وهيتراجعا قبل النشر." : "تم تسجيل حسابك كزائر.") +'</p>'+
+    '<p class="hint">ده عرض تجريبي للواجهة بس — مفيش تسجيل حقيقي ولا بيانات اتبعتت لأي سيرفر.</p>'+
+    '<button class="more" id="acchome">رجوع للرئيسية</button></div>';
+  if(a.step===0) return accHeader("حسابي")+
+    '<div class="accbox"><p class="lead">إنت مين؟</p>'+
+      '<button class="pick" data-role="doctor"><span class="pic">'+IC.doc+'</span><span><b>أنا دكتور</b><span>سجّل عيادتك وبياناتك في ميعادك</span></span></button>'+
+      '<button class="pick" data-role="visitor"><span class="pic">'+IC.user+'</span><span><b>أنا زائر</b><span>احفظ الأماكن اللي تهمك وتابعها</span></span></button>'+
+    '</div>';
+  if(a.step===1){
+    var isDoc=a.role==="doctor";
+    return accHeader(isDoc?"تسجيل دكتور":"تسجيل زائر")+
+      '<div class="accbox">'+
+        '<button class="gbtn" id="gbtn"><svg viewBox="0 0 48 48" width="18" height="18"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.1 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.1h12.5c-.3 2.1-1.7 5.2-4.8 7.3l7.5 5.8c4.4-4.1 6.9-10.1 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.2-5.6l-7.5-5.8c-2 1.4-4.7 2.4-7.7 2.4-6.4 0-11.7-3.6-13.6-8.6l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg> كمّل بجوجل</button>'+
+        '<div class="or"><span>أو</span></div>'+
+        '<label class="fld"><span>رقم الموبايل</span><input id="ph" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" value="'+esc(a.phone)+'"></label>'+
+        (a.sent?'<label class="fld"><span>كود التحقق</span><input id="otp" type="tel" inputmode="numeric" placeholder="أدخل الكود"></label>'+
+          '<p class="hint">تجريبي: اكتب أي ٤ أرقام.</p><button class="more primary" id="verify">تأكيد الكود</button>'
+          :'<button class="more primary" id="send">ابعت كود التحقق</button>')+
+        '<p class="hint">واجهة تجريبية — مفيش رسائل ولا تسجيل حقيقي.</p>'+
+      '</div>';
+  }
+  var f=a.f||{};
+  return accHeader("بيانات الدكتور")+
+    '<div class="accbox">'+
+      '<label class="fld"><span>الاسم</span><input id="d-name" placeholder="د. ..." value="'+esc(f.name||"")+'"></label>'+
+      '<label class="fld"><span>التخصص</span><input id="d-spec" placeholder="مثال: باطنة" value="'+esc(f.spec||"")+'"></label>'+
+      '<label class="fld"><span>المدينة</span><input id="d-city" placeholder="مثال: الحسينية" value="'+esc(f.city||"")+'"></label>'+
+      '<label class="fld"><span>العنوان</span><input id="d-addr" placeholder="الشارع والعلامة المميزة" value="'+esc(f.addr||"")+'"></label>'+
+      '<label class="fld"><span>رقم التواصل</span><input id="d-phone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" value="'+esc(f.phone||a.phone||"")+'"></label>'+
+      '<button class="more primary" id="dsave">حفظ البيانات</button>'+
+      '<p class="hint">واجهة تجريبية — البيانات مش بتتبعت ولا بتتحفظ.</p>'+
+    '</div>';
 }
 function render(){
   var app=el("app");
-  app.innerHTML='<div class="wrap">'+(STATE.view==="home"?homeView():resultsView())+'</div>'+nav()+
+  var body=STATE.view==="home"?homeView():(STATE.view==="acc"?accView():resultsView());
+  app.innerHTML='<div class="wrap">'+body+'</div>'+nav()+
     '<div class="sheet" id="sheet"><div class="card2"><h3>ميعادك</h3>'+
       '<a href="#" data-nav="home">الرئيسية <span>‹</span></a>'+
       '<a href="#" data-nav="cats">التصنيفات <span>‹</span></a>'+
       '<a href="#" data-nav="top">الأكثر زيارة <span>‹</span></a>'+
-      '<a href="'+SITE+'/#/register">سجّل عيادتك <span>‹</span></a>'+
+      '<a href="#" data-nav="acc">سجّل عيادتك <span>‹</span></a>'+
       '<a href="'+SITE+'/">الموقع الحالي <span>‹</span></a>'+
       '<button class="x" id="sheetx">إغلاق</button></div></div>';
   bind();
@@ -253,9 +292,16 @@ function bind(){
   document.querySelectorAll("[data-cat]").forEach(function(n){ n.onclick=function(){ STATE.cat=n.getAttribute("data-cat"); STATE.spec=""; STATE.city=""; if(STATE.view!=="home"){render()}else{go("results")} } });
   document.querySelectorAll("[data-city]").forEach(function(n){ n.onclick=function(){ var c=n.getAttribute("data-city"); STATE.city=(STATE.city===c?"":c); render() } });
   document.querySelectorAll("[data-nav]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); var v=n.getAttribute("data-nav"); el("sheet").classList.remove("on");
-    if(v==="home"){ go("home") } else if(v==="cats"){ go("home"); var t=el("cats"); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}) }
+    if(v==="acc"){ go("acc") } else if(v==="home"){ go("home") } else if(v==="cats"){ go("home"); var t=el("cats"); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}) }
     else if(v==="top"){ go("home"); var t2=el("top"); if(t2)t2.scrollIntoView({behavior:"smooth",block:"start"}) } } });
   document.querySelectorAll("[data-open]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); go("results") } });
+  var ab=el("accback"); if(ab)ab.onclick=function(){ var a=STATE.acc; if(a.step>0&&!a.done){a.step=a.step-1;render()}else{go("home")} };
+  document.querySelectorAll("[data-role]").forEach(function(n){ n.onclick=function(){ STATE.acc.role=n.getAttribute("data-role"); STATE.acc.step=1; render() } });
+  var gb=el("gbtn"); if(gb)gb.onclick=function(){ var a=STATE.acc; if(a.role==="doctor"){a.step=2;render()}else{a.done=true;render()} };
+  var sd=el("send"); if(sd)sd.onclick=function(){ var v=(el("ph")||{}).value||""; if(v.replace(/\D/g,"").length<10){ el("ph").focus(); return } STATE.acc.phone=v; STATE.acc.sent=true; render() };
+  var vf=el("verify"); if(vf)vf.onclick=function(){ var c=(el("otp")||{}).value||""; if(c.replace(/\D/g,"").length<4){ el("otp").focus(); return } var a=STATE.acc; if(a.role==="doctor"){a.step=2;render()}else{a.done=true;render()} };
+  var ds=el("dsave"); if(ds)ds.onclick=function(){ var a=STATE.acc; a.f={name:(el("d-name")||{}).value||"",spec:(el("d-spec")||{}).value||"",city:(el("d-city")||{}).value||"",addr:(el("d-addr")||{}).value||"",phone:(el("d-phone")||{}).value||""}; a.done=true; render() };
+  var ah=el("acchome"); if(ah)ah.onclick=function(){ STATE.acc={role:"",step:0,phone:"",sent:false,code:"",done:false,f:{}}; go("home") };
   document.querySelectorAll("[data-wa]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); if(n.getAttribute("aria-disabled")==="true")return; dial(n.getAttribute("data-wa"),"wa",n) } });
   document.querySelectorAll("[data-call]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); dial(n.getAttribute("data-call"),"tel",n) } });
 }
@@ -277,7 +323,9 @@ function boot(){
   ]).then(function(res){
     DATA=res[0]||[]; POP=res[1]||{items:[]}; WA=res[2]||{};
     var re=/href="\/p\/([a-z0-9]+)\/">([^<]+)</g,m2; while((m2=re.exec(res[3]||""))){ IDS[nrm(m2[2])]=m2[1] }
-    findCenter(); buildModel(); if(/results/.test(location.hash))STATE.view="results"; render();
+    findCenter(); buildModel(); if(/results/.test(location.hash))STATE.view="results";
+    if(/acc/.test(location.hash)){STATE.view="acc"; if(/acc2/.test(location.hash)){STATE.acc.role="doctor";STATE.acc.step=2}}
+    render();
   });
 }
 boot();
