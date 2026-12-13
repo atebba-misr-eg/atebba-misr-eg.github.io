@@ -98,7 +98,14 @@ html body #askf{background:linear-gradient(135deg,#7FD7BF,#4FB39C) !important;co
     if(ubOn){ if(!ib.hidden){ ibWanted=true; ib.hidden=true } }
     else if(ibWanted && ib.getAttribute('data-seen')!=='1'){ ibWanted=false; ib.setAttribute('data-seen','1'); ib.hidden=false }
   }
-  setInterval(sync,350);
+  function placeFab(){
+    var ub=document.getElementById('ub'), ib=document.getElementById('ib'), f=document.getElementById('askf');
+    if(!f) return;
+    var bar = (ub && !ub.hidden) ? ub : ((ib && !ib.hidden) ? ib : null);
+    var h = bar ? bar.getBoundingClientRect().height : 0;
+    f.style.bottom = (h ? (78 + h + 12) : 92) + 'px';
+  }
+  setInterval(function(){ sync(); placeFab() },350);
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('#ib .ibl,#ib .ibg');
     if(b){ var ib=document.getElementById('ib'); if(ib) ib.setAttribute('data-seen','1') }
