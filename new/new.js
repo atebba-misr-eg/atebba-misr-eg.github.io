@@ -396,7 +396,7 @@ function pageView(){
   return '<div class="rhead"><button class="back" id="pageback" aria-label="رجوع">'+IC.back+'</button><h1>'+esc(P.t)+'</h1><span style="width:42px"></span></div>'+
     '<div class="page" data-pg="'+esc(k)+'">'+P.h()+'</div>';
 }
-function goPage(k){ STATE.page=k; STATE.view="page"; render(); window.scrollTo(0,0) }
+function goPage(k){ STATE.page=k; STATE.view="page"; pushView(); render(); window.scrollTo(0,0) }
 function regSubmit(f){
   var F=["الاسم","النوع","التخصص","المنطقة","العنوان","التليفون","مواعيد العمل","ملاحظات"],d={},i,elx,m=el("regm"),b=f.querySelector('button[type=submit]');
   for(i=0;i<F.length;i++){ elx=f.querySelector('[name="'+F[i]+'"]'); d[F[i]]=elx?String(elx.value||"").trim():"" }
@@ -572,7 +572,15 @@ function render(){
       '<button class="x" id="sheetx">إغلاق</button></div></div>'+(STATE.specOpen?specPanel():'');
   bind(); adsStart();
 }
-function go(v){ STATE.view=v; if(v==="results")STATE.limit=6; render(); window.scrollTo(0,0); }
+function pushView(){ try{ history.pushState({v:STATE.view,pg:STATE.page,prev:STATE.prev,sel:STATE.sel?STATE.sel.name:""},"",location.pathname+location.search) }catch(e){} }
+window.addEventListener("popstate",function(e){
+  var st=e.state;
+  if(st&&st.v){
+    STATE.view=st.v; STATE.page=st.pg||""; STATE.prev=st.prev||"home";
+    STATE.sel=st.sel?selOf(st.sel):null; render(); window.scrollTo(0,0);
+  } else { STATE.view="home"; STATE.sel=null; STATE.page=""; render(); window.scrollTo(0,0) }
+});
+function go(v){ STATE.view=v; if(v==="results")STATE.limit=6; pushView(); render(); window.scrollTo(0,0); }
 function bind(){
   var b=el("burg"); if(b)b.onclick=function(){ el("sheet").classList.add("on") };
   var sx=el("sheetx"); if(sx)sx.onclick=function(){ el("sheet").classList.remove("on") };
@@ -597,7 +605,7 @@ function bind(){
     n.onclick=function(e){ if(e.target.closest("a"))return; var k=+n.getAttribute("data-ad"), A=adItems(), a=A[k];
       if(a&&(a.offer||a.vip||/عرض لفترة محدودة/.test((a.title||"")+(a.text||"")))){ e.preventDefault(); goPage("advertise") } };
   });
-  document.querySelectorAll("[data-detail]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); var q=selOf(n.getAttribute("data-detail")); if(!q)return; STATE.prev=STATE.view; STATE.sel=q; STATE.view="detail"; render(); window.scrollTo(0,0) } });
+  document.querySelectorAll("[data-detail]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); var q=selOf(n.getAttribute("data-detail")); if(!q)return; STATE.prev=STATE.view; STATE.sel=q; STATE.view="detail"; pushView(); render(); window.scrollTo(0,0) } });
   var db=el("detback"); if(db)db.onclick=function(){ STATE.view=STATE.prev||"home"; render(); window.scrollTo(0,0) };
   var ds=el("detshare"); if(ds)ds.onclick=function(){ var p=STATE.sel; if(!p)return; var u=SITE+"/p/"+p.id+"/";
     if(navigator.share){ navigator.share({title:p.name,url:u}).catch(function(){}) } else if(navigator.clipboard){ navigator.clipboard.writeText(u); ds.setAttribute("aria-label","اتنسخ") } };
