@@ -93,7 +93,9 @@ function buildModel(){
     p.map=(best&&best.row["رابط الموقع"])||p.row["رابط الموقع"]||"";
     p.specs=String(p.spec||'').split('·').map(function(t){return t.trim()}).filter(Boolean);
     p.open=openState(p.row);
-    p.wa=WA[p.id]===1?1:0;
+    var hp=nrm((p.row||{})["فيه رقم"]);
+    p.hasPhone=!!hp&&hp!=="لا"&&hp!=="0";
+    p.wa=(WA[p.id]===1||(WA[p.id]===undefined&&p.hasPhone))?1:0;
     p.multi=p.branches.length>1;
   });
 }
