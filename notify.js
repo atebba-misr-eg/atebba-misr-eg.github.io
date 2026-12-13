@@ -3,7 +3,6 @@
   var PUB = 'BF670OSj3rmUPZWYnh_JDIvdMn7BD7uIG5bZzb3zOvZKXAssvw--UPM52_Mhqpo0R_tvodet353Aeci3vKC-I8Y';
   var API = 'https://miadak-subs.rizkm781.workers.dev';
   var ls = window.localStorage;
-  var PREVIEW = /[?&]pushcard=1(&|$)/.test(location.search);
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
 
   function key() {
@@ -94,14 +93,7 @@
       return window.matchMedia('(display-mode: standalone)').matches;
     } catch (e) { return false; }
   }
-  var SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
-  function snoozed() {
-    var t = +ls.getItem('miadak_push_snooze') || 0;
-    return t > 0 && (Date.now() - t) < SNOOZE_MS;
-  }
-  function remember(ts) { try { ls.setItem('miadak_push_snooze', String(ts || Date.now())); } catch (e) {} }
-
-  function card(reg, preview) {
+  function card(reg) {
     var d = document, old = d.getElementById('npc');
     if (old) old.remove();
     if (!d.getElementById('npcstyle')) {
@@ -122,7 +114,6 @@
     function close() {
       wrap.remove();
       d.removeEventListener('keydown', onKey);
-      if (!preview) remember();
     }
     function onKey(e) { if (e.key === 'Escape') close(); }
     d.addEventListener('keydown', onKey);
@@ -131,7 +122,6 @@
     wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
     var p = wrap.querySelector('.npc-p');
     p.onclick = function () {
-      if (preview && Notification.permission === 'granted') { close(); return; }
       p.disabled = true; p.textContent = 'بنجهّز…';
       Notification.requestPermission().then(function (res) {
         if (res === 'granted') {
@@ -143,12 +133,10 @@
   }
 
   navigator.serviceWorker.register('./sw.js').then(function (reg) {
-    if (PREVIEW) { card(reg, true); return; }
     if (Notification.permission === 'granted') { subscribe(reg).catch(function () { retryBar(reg); }); return; }
     if (Notification.permission === 'denied') return;
-    if (ls.getItem('miadak_push_no')) return;
-    if (snoozed()) return;
     if (!isIOS() || isStandalone()) { card(reg); return; }
+    if (ls.getItem('miadak_push_no')) return;
     bar('تفعّل إشعارات ميعادك؟ أول ما ينزل جديد هيوصلك على طول.', 'فعّل', function () {
       var el = document.getElementById('np');
       Notification.requestPermission().then(function (p) {
