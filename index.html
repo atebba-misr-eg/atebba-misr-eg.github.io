@@ -27,7 +27,7 @@
   }catch(e){}
 })();
 </script>
-<link rel="stylesheet" href="/new/new.css?v=11"><!--miadak-seo:start-->
+<link rel="stylesheet" href="/new/new.css?v=26"><!--miadak-seo:start-->
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -55,7 +55,7 @@
 <script src="/ads.js?v=d1889217"></script>
 <script src="/new/auth-config.js?v=1"></script>
 <script src="/new/auth.js?v=1"></script>
-<script src="/new/new.js?v=25"></script>
+<script src="/new/new.js?v=26"></script>
 <script defer src="/notify.js?v=6"></script>
 <script defer src="/appupd.js?v=1"></script>
 <script defer src="/ask.js?v=89e84959"></script>
@@ -103,7 +103,7 @@ html body #askf{background:linear-gradient(135deg,#7FD7BF,#4FB39C) !important;co
     if(!f) return;
     var bar = (ub && !ub.hidden) ? ub : ((ib && !ib.hidden) ? ib : null);
     var h = bar ? bar.getBoundingClientRect().height : 0;
-    f.style.bottom = (h ? (78 + h + 12) : 92) + 'px';
+    f.style.setProperty('bottom',(h ? (78 + h + 12) : 148) + 'px','important');
   }
   setInterval(function(){ sync(); placeFab() },350);
   document.addEventListener('click',function(e){
