@@ -311,3 +311,12 @@ a.more{display:block;text-align:center}
 .advstrip .ic svg{width:18px;height:18px}
 .advstrip b{display:block;font-size:14.5px}
 .advstrip span span{color:var(--muted);font-size:12.5px}
+
+/* ---------- أقرب دكتور بموقع الزائر + تعديل البيانات ---------- */
+.geo{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:11px 14px;border-radius:14px;
+  background:rgba(127,215,191,.08);border:1px solid var(--line);color:var(--text);font-size:13.5px;font-weight:700}
+.geo svg{width:16px;height:16px;color:var(--mint);flex:0 0 auto}
+.geo:disabled{opacity:.7}
+.editbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:10px 0}
+.editbox textarea{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:13px;
+  color:var(--text);font:inherit;font-size:15px;padding:12px;margin:8px 0 4px;resize:vertical}

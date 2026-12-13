@@ -3,7 +3,7 @@
 "use strict";
 var PREVIEW=location.pathname.indexOf("/new/")===0;
 var SITE="https://atebba-misr-eg.github.io", API="https://miadak-review.rizkm781.workers.dev/p?id=", KEY="miadak";
-var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",page:"",prev:"",sel:null,limit:6,acc:{role:"",step:0,user:null,err:"",busy:false},specOpen:false};
+var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",page:"",prev:"",sel:null,geo:null,limit:6,acc:{role:"",step:0,user:null,err:"",busy:false},specOpen:false};
 
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -99,6 +99,11 @@ function buildModel(){
     p.multi=p.branches.length>1;
   });
 }
+function recalc(origin){ PROV.forEach(function(p){ var best=null,bd=1e9;
+  p.branches.forEach(function(b){ if(!b.c)return; var d=km(origin,b.c); if(d<bd){bd=d;best=b} });
+  p.near=best; p.dist=best?bd:null; p.area=best?best.area:(p.branches[0]||{}).area||"";
+  p.addr=best?best.addr:(p.branches[0]||{}).addr||"";
+  p.map=(best&&best.row["رابط الموقع"])||p.row["رابط الموقع"]||"" }) }
 function findCenter(){
   var pts=DATA.filter(function(r){return nrm(r["المنطقة"]).indexOf("الحسينية")>=0}).map(coords).filter(Boolean);
   if(!pts.length) pts=DATA.map(coords).filter(Boolean);
@@ -203,6 +208,7 @@ function homeView(){
   '<div class="hello"><h1>'+helloText()+'</h1><p>إحنا في الحسينية، الشرقية · '+nearCount("أطباء")+' دكتور قريب منك</p></div>'+
   '<div class="search"><label class="box">'+IC.search+'<input id="q" type="search" placeholder="دور على دكتور أو تخصص..." value="'+esc(STATE.q)+'" aria-label="بحث"></label>'+
     '<button class="go" id="go" aria-label="ابحث">'+IC.search+'</button></div>'+
+  '<button class="geo" id="geo">'+IC.pin+(STATE.geo?"بترتيب الأقرب لموقعك — اضغط للتحديث":"أقرب دكتور ليك بموقعك")+'</button>'+
   '<div class="chips" id="chips">'+CHIPS.map(function(c){return '<button class="chip" data-cat="'+c+'" aria-pressed="'+(STATE.cat===c&&!spec)+'">'+c+'</button>'}).join("")+'</div>'+
   '<div class="specbar" id="specbar">'+
     '<button class="chip allspec" id="allspecs">كل التخصصات</button>'+
@@ -470,6 +476,12 @@ function detailView(){
   (svcs.length?'<div class="sect"><h3>الخدمات</h3><div class="svcs">'+svcs.map(function(s){return '<span class="svc">'+esc(s)+'</span>'}).join("")+'</div></div>':'')+
   (brs.length>1?'<div class="sect"><h3>الفروع</h3>'+brs.map(function(b){return '<div class="brow">'+IC.pin+'<span><b>'+esc(b.area||"")+'</b>'+(b.addr?' — '+esc(b.addr):'')+'</span></div>'}).join("")+'</div>':'')+
   '<a class="more" href="'+SITE+'/p/'+esc(p.id)+'/">افتح صفحة الكارت الكاملة</a>'+
+  '<button class="more" id="editb">✏️ عدّل بياناتك أو بيانات المكان ده</button>'+
+  '<div id="editbox" hidden class="editbox">'+
+    '<p class="hint">اكتب اللي عايز تعدله وهنبعت الطلب على واتساب، وبنراجعه قبل النشر.</p>'+
+    '<textarea id="editt" rows="3" placeholder="مثال: الرقم اتغير لـ… / المواعيد بقت…"></textarea>'+
+    '<a class="pbtn" id="editsend" href="#" target="_blank" rel="noopener">ابعت التعديل على واتساب</a>'+
+  '</div>'+
   '<a class="more" href="'+waHref("السلام عليكم، عايز أبلّغ عن معلومة غلط في ميعادك:\nاسم المكان: "+p.name+"\nالمعلومة الغلط:\nالصح:")+'" target="_blank" rel="noopener">⚠️ بلّغ عن معلومة غلط</a>';
 }
 
@@ -596,6 +608,15 @@ function bind(){
   var sh=el("sheet"); if(sh)sh.onclick=function(e){ if(e.target===sh)sh.classList.remove("on") };
   var bk=el("back"); if(bk)bk.onclick=function(){ go("home") };
   var mo=el("more"); if(mo)mo.onclick=function(){ STATE.limit=999; render() };
+  var geo=el("geo"); if(geo)geo.onclick=function(){
+    geo.disabled=true; geo.textContent="بنجيب موقعك…";
+    if(!navigator.geolocation){ geo.textContent="المتصفح مش بيدعم الموقع"; return }
+    navigator.geolocation.getCurrentPosition(function(pos){
+      STATE.geo=[pos.coords.latitude,pos.coords.longitude];
+      recalc(STATE.geo); render(); window.scrollTo(0,0);
+      ev("near",{src:"geo"});
+    },function(){ geo.disabled=false; geo.textContent="مقدرناش نجيب موقعك — جرّب تاني"; },{timeout:9000,maximumAge:600000});
+  };
   var g=el("go"); if(g)g.onclick=function(){ STATE.q=(el("q")||{}).value||""; STATE.spec=""; go("results") };
   var qi=el("q"); if(qi)qi.onkeydown=function(e){ if(e.key==="Enter"){ STATE.q=qi.value; STATE.spec=""; go("results") } };
   document.querySelectorAll("[data-cat]").forEach(function(n){ n.onclick=function(){ STATE.cat=n.getAttribute("data-cat"); STATE.spec=""; STATE.city=""; if(STATE.view!=="home"){render()}else{go("results")} } });
@@ -616,6 +637,13 @@ function bind(){
   });
   document.querySelectorAll("[data-detail]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); var q=selOf(n.getAttribute("data-detail")); if(!q)return; STATE.prev=STATE.view; STATE.sel=q; STATE.view="detail"; pushView(); render();
       ev("view-listing",{name:q.name,spec:q.spec||q.type||q.cat,pid:q.id}); window.scrollTo(0,0) } });
+  var eb=el("editb"); if(eb)eb.onclick=function(){ var b=el("editbox"); if(b)b.hidden=!b.hidden; ev("edit-request",{step:"open",pid:(STATE.sel||{}).id}) };
+  var es=el("editsend"); if(es)es.onclick=function(e){
+    var p=STATE.sel, t=(el("editt")||{}).value||"";
+    var msg="السلام عليكم، عايز أعدّل بيانات مكان في ميعادك:\nالاسم: "+(p?p.name:"")+"\nالمنطقة: "+(p?p.area:"")+"\nاللي عايز أعدله: "+t;
+    es.setAttribute("href",waHref(msg));
+    ev("edit-request",{step:"send",pid:(p||{}).id});
+  };
   var db=el("detback"); if(db)db.onclick=function(){ STATE.view=STATE.prev||"home"; render(); window.scrollTo(0,0) };
   var ds=el("detshare"); if(ds)ds.onclick=function(){ var p=STATE.sel; if(!p)return; var u=SITE+"/p/"+p.id+"/";
     if(navigator.share){ navigator.share({title:p.name,url:u}).catch(function(){}) } else if(navigator.clipboard){ navigator.clipboard.writeText(u); ds.setAttribute("aria-label","اتنسخ") } };
@@ -672,6 +700,9 @@ function boot(){
     if(pm){ STATE.view="page"; STATE.page=(pm[1]==="contact"?"support":pm[1]) }
     if(/acc/.test(location.hash)){STATE.view="acc"; if(/acc-doc/.test(location.hash)){STATE.acc.role="doctor";STATE.acc.step=1} else if(/acc-vis/.test(location.hash)){STATE.acc.role="visitor";STATE.acc.step=1}}
     render();
+    try{ window.data=DATA; window.rows=DATA; window.areaOf=function(r){return (r||{})["المنطقة"]||""};
+      window.lid=function(r){ var n=nrm((r||{})["الاسم"]); return IDS[n]||nrm((r||{})["معرف"])||n };
+    }catch(e){}
   });
 }
 boot();
