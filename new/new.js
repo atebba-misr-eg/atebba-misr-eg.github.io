@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 var SITE="https://atebba-misr-eg.github.io", API="https://miadak-review.rizkm781.workers.dev/p?id=", KEY="miadak";
-var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",limit:6,acc:{role:"",step:0,user:null,err:"",busy:false},specOpen:false};
+var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",page:"",limit:6,acc:{role:"",step:0,user:null,err:"",busy:false},specOpen:false};
 
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -212,7 +212,7 @@ function homeView(){
   (spec?'<button class="more" id="specall">شوف كل '+esc(spec)+' ('+specTotal+')</button>':'')+
   '<div class="shead" id="cats"><h2>التصنيفات</h2><a class="all" href="#" data-open="results">الكل ‹</a></div>'+
   '<div class="cats">'+CATS.map(function(c){return '<button class="cat" data-cat="'+c[0]+'">'+IC[c[1]]+'<span>'+c[0]+'</span></button>'}).join('')+'</div>'+
-  '<a class="reg" href="'+SITE+'/#/register"><span class="ic">'+IC.user+'</span><span><b>أنت دكتور؟</b><span>سجّل بياناتك في ميعادك مجانًا</span></span></a>'+
+  '<a class="reg" href="#" data-page="register"><span class="ic">'+IC.user+'</span><span><b>أنت دكتور؟</b><span>سجّل بياناتك في ميعادك مجانًا</span></span></a>'+
   '<div class="shead" id="top"><h2>الأكثر زيارة النهاردة</h2><span class="all">آخر ٧ أيام</span></div>'+
   '<div class="toplist">'+(top||'<div class="empty">مفيش بيانات كفاية لسه</div>')+'</div>'+
   '<div class="foot">نسخة تجريبية · البيانات من دليل ميعادك نفسه</div>';
@@ -291,15 +291,146 @@ function accUserView(a){
       '<button class="more primary" id="acchome">رجوع للدليل</button>'+
     '</div>';
 }
+/* ---------- الصفحات الثابتة (منقولة من الموقع الحالي) ---------- */
+var WA_NUM="201147515077", APK="https://miadak-review.rizkm781.workers.dev/dl?f=miadak-2.5.apk", SUBMIT="https://miadak-review.rizkm781.workers.dev/submit";
+function waHref(t){ return "https://wa.me/"+WA_NUM+"?text="+encodeURIComponent(t) }
+function pbtn(txt,msg,alt){ return '<a class="pbtn'+(alt?' alt':'')+'" target="_blank" rel="noopener" href="'+waHref(msg)+'">'+txt+'</a>' }
+var TYPES=["دكتور","صيدلية","معمل تحاليل","مركز طبي","مركز أشعة","مستشفى","أخرى"];
+function tier(lab,val,off,sub){
+  return '<div class="tier"><div class="lab">'+lab+'</div><div class="val">'+val+'</div>'+
+    (sub?'<div class="tsub">'+sub+'</div>':'')+(off?'<div class="off">'+off+'</div>':'')+'</div>';
+}
+var PAGES={
+about:{t:"من نحن",h:function(){return ''+
+ '<p class="lead">ميعادك دليل مجاني وبسيط لأطباء مصر. بنساعدك توصل لدكتور أو صيدلية أو معمل أو مركز أشعة قريب منك، وتلاقي رقم التليفون والعنوان ومواعيد الشغل في مكان واحد.</p>'+
+ '<h3>إحنا بنعمل إيه</h3><ul><li>بنجمع بيانات الأطباء والمراكز من أصحابها ومن إعلاناتهم.</li><li>بنحاول نحدّث البيانات باستمرار.</li><li>التسجيل والاستخدام مجاني.</li></ul>'+
+ '<h3>تنبيه</h3><p>ميعادك دليل للتواصل فقط. مش مستشفى ومش بنقدم استشارات طبية. وقبل ما تروح، كلّم المكان وتأكد من الموعد.</p>'+
+ pbtn("💬 تواصل معنا على واتساب","السلام عليكم، عايز أتواصل معاكم بخصوص ميعادك:")
+}},
+support:{t:"الدعم",h:function(){return ''+
+ '<p class="lead">لو عندك أي مشكلة أو سؤال، كلمنا على واتساب ونرد عليك في أقرب وقت.</p>'+
+ '<h3>نقدر نساعدك في</h3><ul><li>الإبلاغ عن معلومة غلط (رقم، عنوان، مواعيد)</li><li>تعديل بياناتك لو انت دكتور أو صاحب مكان</li><li>حذف بياناتك من الموقع</li><li>أي اقتراح أو مشكلة في استخدام الموقع</li></ul>'+
+ pbtn("💬 كلّم الدعم على واتساب","السلام عليكم، عندي طلب دعم بخصوص ميعادك:")+
+ pbtn("⚠️ بلّغ عن معلومة غلط","السلام عليكم، عايز أبلّغ عن معلومة غلط في ميعادك:\nاسم الدكتور أو المكان:\nالمعلومة الغلط:\nالصح:",true)
+}},
+register:{t:"سجل نفسك",h:function(){return ''+
+ '<p class="lead">انت دكتور أو صيدلية أو معمل أو مركز أشعة؟ املا البيانات وهنراجعها وننشرها.</p>'+
+ '<form id="regf" class="pform" novalidate>'+
+   '<label class="fld"><span>الاسم</span><input name="الاسم" autocomplete="name"></label>'+
+   '<label class="fld"><span>النوع</span><select name="النوع">'+TYPES.map(function(t){return '<option>'+t+'</option>'}).join("")+'</select></label>'+
+   '<label class="fld"><span>التخصص أو النشاط</span><input name="التخصص"></label>'+
+   '<label class="fld"><span>المدينة أو المنطقة</span><input name="المنطقة"></label>'+
+   '<label class="fld"><span>العنوان بالتفصيل</span><input name="العنوان"></label>'+
+   '<label class="fld"><span>التليفون</span><input name="التليفون" type="tel" inputmode="tel" autocomplete="tel"></label>'+
+   '<label class="fld"><span>مواعيد العمل (اختياري)</span><input name="مواعيد العمل"></label>'+
+   '<label class="fld"><span>ملاحظات (اختياري)</span><input name="ملاحظات"></label>'+
+   '<button class="more primary" type="submit" id="regsub">📩 ابعت بياناتك للمراجعة</button>'+
+   '<p class="hint" id="regm"></p>'+
+ '</form>'+
+ '<p class="hint">بنراجع كل طلب قبل النشر، ومفيش حاجة بتظهر على الموقع غير بعد الموافقة.</p>'+
+ pbtn("📝 سجّل بياناتك على واتساب","السلام عليكم، عايز أسجل بياناتي في ميعادك:\nالاسم:\nالتخصص أو نوع المكان:\nالمحافظة والمدينة:\nالعنوان:\nرقم التليفون:\nمواعيد الشغل:",true)
+}},
+app:{t:"نزّل التطبيق",h:function(){return ''+
+ '<p class="lead">تطبيق ميعادك على أندرويد — نفس الدليل اللي في الموقع، بيفتح أسرع وبيشتغل من غير ما تفتح المتصفح كل مرة.</p>'+
+ '<a class="pbtn" href="'+APK+'">📲 نزّل التطبيق (APK)</a>'+
+ '<div class="qrbox"><img src="/qr-app.png" alt="كود تحميل التطبيق" width="132" height="132"><span>أو امسح الكود بكاميرا الموبايل وهيفتحلك نفس رابط التنزيل.</span></div>'+
+ '<h3>خطوات التنزيل</h3><ul>'+
+   '<li>دوس على زر التنزيل فوق.</li>'+
+   '<li>لو المتصفح سألك «السماح بتثبيت التطبيقات من هذا المصدر»، اختار السماح.</li>'+
+   '<li>افتح الملف اللي اتنزّل واضغط تثبيت.</li>'+
+ '</ul>'+
+ '<p class="hint">التطبيق بياخد الشكل والبيانات من نفس الموقع، فأي تحديث في الدليل بيظهر فيه تلقائي.</p>'
+}},
+advertise:{t:"أعلن معنا",h:function(){return ''+
+ '<div class="pill">🔥 عرض لفترة محدودة</div>'+
+ '<p class="lead">ميعادك بيوصل لناس بتدور على دكتور أو صيدلية أو معمل أو مركز طبي. اختار مكان إعلانك وكلمنا على واتساب.</p>'+
+ '<div class="pkg"><h3>السلايدر الرئيسي</h3><div class="price"><span>100 جنيه / أسبوع</span><s>200 جنيه</s></div>'+
+   '<p>إعلانك بيظهر كصورة 16:9 في أول الصفحة الرئيسية، وبيتبدل مع الإعلانات التانية كل كام ثانية. مناسب للعيادات والمراكز والمعامل اللي عايزة ظهور أكبر.</p>'+
+   pbtn("💬 احجز الإعلان","السلام عليكم، عايز أحجز: إعلان السلايدر الرئيسي (عرض 100 جنيه في الأسبوع)")+'</div>'+
+ '<div class="pkg"><h3>الإعلان الصغير</h3><div class="price"><span>60 جنيه / أسبوع</span><s>120 جنيه</s></div>'+
+   '<p>بطاقة باسمك وبياناتك بتظهر في منطقة مميز فوق القائمة، قبل باقي الأماكن.</p>'+
+   pbtn("💬 احجز الإعلان","السلام عليكم، عايز أحجز: الإعلان الصغير (عرض 60 جنيه في الأسبوع)")+'</div>'+
+ '<div class="pkg free"><h3>🎁 أول أسبوع مجاني</h3><p>أول أسبوع مجاني للعيادات اللي في الحسينية.</p></div>'+
+ '<div class="pkg gold"><h3>⭐ اشتراك موثق (VIP)</h3><ul class="feat">'+
+   '<li>بطاقة ذهبية بتظهر في أول القسم</li><li>أولوية في نتايج البحث</li><li>شارة موثق ⭐</li><li>صور إضافية للمكان</li>'+
+   '<li>مواعيد العمل وقائمة الخدمات</li><li>أزرار الاتصال والواتساب والموقع</li>'+
+   '<li>عرض لفترة محدودة: إعلان واحد بس مع الاشتراك (وانت تختار): <b>الذهبي</b> أسبوع على السلايدر أو أسبوعين على الإعلان الصغير، و<b>الأحمر</b> أسبوع على الإعلان الصغير بس</li>'+
+   '<li>الإعلان عنك على صفحات ميعادك على السوشيال ميديا</li></ul>'+
+   '<div class="tlab gold">الكارت الذهبي</div>'+
+   '<div class="tiers">'+tier("شهر","250 جنيه","خصم 50% لفترة محدودة")+tier("6 شهور","1200 جنيه","خصم 20%","يعني 200 جنيه في الشهر")+tier("سنة كاملة","1800 جنيه","خصم 40%","يعني 150 جنيه في الشهر")+'</div>'+
+   '<div class="tlab red">الكارت الأحمر</div>'+
+   '<div class="tiers">'+tier("شهر","150 جنيه","خصم 50% لفترة محدودة")+tier("6 شهور","720 جنيه","خصم 20%","يعني 120 جنيه في الشهر")+tier("سنة كاملة","1080 جنيه","خصم 40%","يعني 90 جنيه في الشهر")+'</div>'+
+   pbtn("💬 اسأل عن الاشتراك","السلام عليكم، عايز أعرف تفاصيل اشتراك موثق VIP")+'</div>'+
+ '<h3>إعلان خاص</h3><p>لو عندك فكرة تانية، زي حملة أو عرض أو إعلان لمدة معينة، قولنا نظبطها معاك.</p>'+
+ pbtn("💬 اسأل عن التفاصيل","السلام عليكم، عايز أعرف تفاصيل: إعلان خاص",true)+
+ '<h3>إزاي نبدأ</h3><p>ابعتلنا اسمك والتخصص والمكان، وصورة الإعلان لو عندك.</p>'
+}},
+privacy:{t:"سياسة الخصوصية",h:function(){return ''+
+ '<h3>البيانات المعروضة</h3><p>البيانات اللي بتظهر في الموقع (الاسم والتخصص والعنوان والتليفون ومواعيد الشغل) بيانات مهنية، بنجمعها من أصحابها أو من إعلاناتهم المنشورة.</p>'+
+ '<h3>بياناتك كزائر</h3><p>الموقع مش بيطلب منك حساب ولا بيانات شخصية. بنستخدم إحصائيات زيارات عامة من غير ما نعرف انت مين، عشان نحسّن الموقع.</p>'+
+ '<h3>لو بعتلنا على واتساب</h3><p>أي بيانات بتبعتها لنا بنستخدمها بس في إضافة أو تعديل أو حذف الإعلان بتاعك.</p>'+
+ '<h3>حذف بياناتك</h3><p>لو عايز بياناتك تتحذف أو تتعدل، كلمنا وهننفذ الطلب.</p>'+
+ pbtn("🗑️ اطلب حذف أو تعديل بياناتك","السلام عليكم، عايز أطلب حذف أو تعديل بياناتي من ميعادك:\nالاسم:\nرقم التليفون المسجل:",true)
+}},
+terms:{t:"الشروط والأحكام",h:function(){return ''+
+ '<p class="lead">الشروط دي بتنظم استخدام ميعادك. ميعادك غير مسؤول عن أي معلومات أو خدمات مذكورة في الموقع.</p>'+
+ '<h3>إيه هو ميعادك</h3><p>ميعادك دليل بيعرض بيانات تواصل أطباء وصيدليات ومعامل ومراكز طبية، عشان تقدر توصل لهم. ميعادك (تابع لـ M&Y Group) مش مقدم خدمة صحية، ومش مستشفى ولا عيادة، ومش بيقدم أي استشارة طبية أو تشخيص أو علاج. الموقع للتعريف والتواصل بس، ومش بديل عن الدكتور.</p>'+
+ '<h3>دقة البيانات</h3><p>البيانات بتيجي من أصحابها أو من إعلاناتهم، وممكن تكون قديمة أو ناقصة أو اتغيرت. بنحاول نحدّثها، لكن مش بنضمن إنها صحيحة أو كاملة أو متاحة في أي وقت. اتأكد بنفسك قبل ما تروح أو تحجز.</p>'+
+ '<h3>المسؤولية</h3><p>ميعادك مش مسؤول عن دقة أو توفر أو جودة أو نتيجة أي خدمة بيقدمها أي دكتور أو مكان مذكور في الموقع. التعامل معاهم على مسؤوليتك الشخصية، وأي اتفاق أو دفع أو مشكلة بتبقى بينك وبينهم. الموقع بيتقدم كما هو من غير أي ضمان، وفي حدود القانون ميعادك مش مسؤول عن أي خسارة أو ضرر بسبب استخدام الموقع أو الاعتماد على بياناته.</p>'+
+ '<h3>الحالات الطارئة</h3><p>في الطوارئ اتصل بالإسعاف على 123 أو روح أقرب طوارئ، ومتعتمدش على الموقع.</p>'+
+ '<h3>الإعلانات</h3><p>الأماكن المميزة والإعلانات ممكن تكون بمقابل. ده معناه مكان إعلان بس، ومش معناه إن ميعادك بيزكّي صاحبها أو بيضمن خدمته.</p>'+
+ '<h3>المناشدات وحالات الدعم</h3><p>أي مناشدة أو حالة بتظهر في الموقع بتتنشر بطلب من طرف تاني. ميعادك مش بيتحقق منها ومش بيضمنها، ومش طرف في أي تبرع. لو هتساعد، اتأكد بنفسك من الحالة وصاحبها.</p>'+
+ '<h3>تعديل أو حذف بياناتك</h3><p>أي صاحب بيانات يقدر يطلب تعديلها أو حذفها في أي وقت عن طريق زر تواصل معنا على واتساب.</p>'+
+ '<h3>آراؤك واقتراحاتك</h3><p>التقييمات والاقتراحات اللي بتبعتها ممكن نستخدمها عشان نحسّن الموقع، من غير مقابل.</p>'+
+ '<h3>حقنا في التعديل</h3><p>ميعادك له الحق يعدّل أو يشيل أي محتوى أو إعلان في أي وقت، ويغيّر الشروط دي في أي وقت، وآخر نسخة هي المعتمدة.</p>'+
+ '<h3>القانون</h3><p>الشروط دي بتخضع للقانون المصري، وأي خلاف بيتحل قدام المحاكم المصرية المختصة.</p>'+
+ pbtn("📞 كلمنا على واتساب","السلام عليكم، عندي طلب بخصوص بياناتي في ميعادك:")
+}}
+};
+function pageView(){
+  var k=STATE.page,P=PAGES[k]||PAGES.about;
+  return '<div class="rhead"><button class="back" id="pageback" aria-label="رجوع">'+IC.back+'</button><h1>'+esc(P.t)+'</h1><span style="width:42px"></span></div>'+
+    '<div class="page" data-pg="'+esc(k)+'">'+P.h()+'</div>';
+}
+function goPage(k){ STATE.page=k; STATE.view="page"; render(); window.scrollTo(0,0) }
+function regSubmit(f){
+  var F=["الاسم","النوع","التخصص","المنطقة","العنوان","التليفون","مواعيد العمل","ملاحظات"],d={},i,elx,m=el("regm"),b=f.querySelector('button[type=submit]');
+  for(i=0;i<F.length;i++){ elx=f.querySelector('[name="'+F[i]+'"]'); d[F[i]]=elx?String(elx.value||"").trim():"" }
+  if(!d["الاسم"]||!d["التليفون"]){ if(m)m.textContent="اكتب الاسم ورقم التليفون على الأقل."; return }
+  var digits=d["التليفون"].replace(/[^0-9+]/g,"");
+  if(digits.length<7){ if(m)m.textContent="رقم التليفون مش مظبوط."; return }
+  d["التليفون"]=digits;
+  if(b)b.disabled=true; if(m)m.textContent="بنسجل بياناتك...";
+  var ctl=window.AbortController?new AbortController():null, tm=setTimeout(function(){ if(ctl)ctl.abort() },15000);
+  var txt="طلب تسجيل جديد في ميعادك\n"; for(i=0;i<F.length;i++){ if(d[F[i]])txt+=F[i]+": "+d[F[i]]+"\n" }
+  fetch(SUBMIT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d),signal:ctl?ctl.signal:undefined})
+   .then(function(r){ clearTimeout(tm); return r.json() })
+   .then(function(j){
+     if(!j||!j.ok) throw 0;
+     var url="https://wa.me/"+WA_NUM+"?text="+encodeURIComponent(txt);
+     f.outerHTML='<div class="okcard">تم استلام بياناتك ✔<span>هنراجعها وننشرها على الموقع بعد الموافقة.</span>'+
+       '<b>دوس إرسال في واتساب عشان طلبك يوصلنا</b><a class="pbtn" href="'+url+'" target="_blank" rel="noopener">افتح واتساب</a></div>';
+     setTimeout(function(){ try{ location.href=url }catch(x){} },900);
+   })
+   .catch(function(){ clearTimeout(tm); if(b)b.disabled=false; if(m)m.textContent="حصلت مشكلة في الإرسال. جرب تاني بعد شوية." });
+}
+
 function render(){
   var app=el("app");
-  var body=STATE.view==="home"?homeView():(STATE.view==="acc"?accView():resultsView());
+  var body=STATE.view==="home"?homeView():(STATE.view==="acc"?accView():(STATE.view==="page"?pageView():resultsView()));
   app.innerHTML='<div class="wrap">'+body+'</div>'+nav()+
     '<div class="sheet" id="sheet"><div class="card2"><h3>ميعادك</h3>'+
       '<a href="#" data-nav="home">الرئيسية <span>‹</span></a>'+
       '<a href="#" data-nav="cats">التصنيفات <span>‹</span></a>'+
       '<a href="#" data-nav="top">الأكثر زيارة <span>‹</span></a>'+
-      '<a href="#" data-nav="acc">سجّل عيادتك <span>‹</span></a>'+
+      '<a href="#" data-page="register">سجل نفسك <span>‹</span></a>'+
+      '<a href="#" data-page="app">نزّل التطبيق <span>‹</span></a>'+
+      '<a href="#" data-page="advertise">أعلن معنا <span>‹</span></a>'+
+      '<a href="#" data-page="about">من نحن <span>‹</span></a>'+
+      '<a href="#" data-page="support">الدعم <span>‹</span></a>'+
+      '<a href="#" data-page="privacy">الخصوصية <span>‹</span></a>'+
+      '<a href="#" data-page="terms">الشروط والأحكام <span>‹</span></a>'+
+      '<a href="#" data-nav="acc">حسابي <span>‹</span></a>'+
       '<a href="'+SITE+'/">الموقع الحالي <span>‹</span></a>'+
       '<button class="x" id="sheetx">إغلاق</button></div></div>'+(STATE.specOpen?specPanel():'');
   bind();
@@ -324,6 +455,9 @@ function bind(){
   document.querySelectorAll("[data-nav]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); var v=n.getAttribute("data-nav"); el("sheet").classList.remove("on");
     if(v==="acc"){ go("acc") } else if(v==="home"){ go("home") } else if(v==="cats"){ go("home"); var t=el("cats"); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}) }
     else if(v==="top"){ go("home"); var t2=el("top"); if(t2)t2.scrollIntoView({behavior:"smooth",block:"start"}) } } });
+  document.querySelectorAll("[data-page]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); el("sheet").classList.remove("on"); goPage(n.getAttribute("data-page")) } });
+  var pb=el("pageback"); if(pb)pb.onclick=function(){ go("home") };
+  var rf=el("regf"); if(rf)rf.onsubmit=function(e){ e.preventDefault(); regSubmit(rf) };
   document.querySelectorAll("[data-open]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); go("results") } });
   var ab=el("accback"); if(ab)ab.onclick=function(){ var a=STATE.acc; if(a.user){go("home")}else if(a.step>0){a.step=a.step-1;render()}else{go("home")} };
   document.querySelectorAll("[data-role]").forEach(function(n){ n.onclick=function(){ STATE.acc.role=n.getAttribute("data-role"); STATE.acc.step=1; render() } });
@@ -360,6 +494,8 @@ function boot(){
     findCenter(); buildModel(); if(/results/.test(location.hash))STATE.view="results";
     if(/^#specs/.test(location.hash)) STATE.specOpen=true;
     var sm=/spec=([^&]+)/.exec(location.hash); if(sm){ try{ STATE.spec=decodeURIComponent(sm[1]) }catch(e){} }
+    var pm=/^#(register|app|advertise|about|privacy|terms|support)$/.exec(location.hash);
+    if(pm){ STATE.view="page"; STATE.page=pm[1] }
     if(/acc/.test(location.hash)){STATE.view="acc"; if(/acc-doc/.test(location.hash)){STATE.acc.role="doctor";STATE.acc.step=1} else if(/acc-vis/.test(location.hash)){STATE.acc.role="visitor";STATE.acc.step=1}}
     render();
   });
