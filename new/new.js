@@ -478,8 +478,12 @@ function detailView(){
   '<a class="more" href="'+SITE+'/p/'+esc(p.id)+'/">افتح صفحة الكارت الكاملة</a>'+
   '<button class="more" id="editb">✏️ عدّل بياناتك أو بيانات المكان ده</button>'+
   '<div id="editbox" hidden class="editbox">'+
-    '<p class="hint">اكتب اللي عايز تعدله وهنبعت الطلب على واتساب، وبنراجعه قبل النشر.</p>'+
-    '<textarea id="editt" rows="3" placeholder="مثال: الرقم اتغير لـ… / المواعيد بقت…"></textarea>'+
+    '<p class="hint">عدّل اللي محتاج تعديل وهنبعت الطلب على واتساب، وبنراجعه قبل النشر.</p>'+
+    '<label class="fld"><span>الاسم</span><input id="ef-name" value="'+esc(p.name)+'"></label>'+
+    '<label class="fld"><span>التليفون الجديد (سيبه فاضي لو مش هيتغير)</span><input id="ef-phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></label>'+
+    '<label class="fld"><span>العنوان</span><input id="ef-addr" value="'+esc(p.addr||"")+'"></label>'+
+    '<label class="fld"><span>مواعيد العمل</span><input id="ef-hours" value="'+esc(hoursText(p))+'"></label>'+
+    '<label class="fld"><span>أي تعديل تاني</span><textarea id="editt" rows="3" placeholder="مثال: الخدمات بقت… / ضيفوا صور…"></textarea></label>'+
     '<a class="pbtn" id="editsend" href="#" target="_blank" rel="noopener">ابعت التعديل على واتساب</a>'+
   '</div>'+
   '<a class="more" href="'+waHref("السلام عليكم، عايز أبلّغ عن معلومة غلط في ميعادك:\nاسم المكان: "+p.name+"\nالمعلومة الغلط:\nالصح:")+'" target="_blank" rel="noopener">⚠️ بلّغ عن معلومة غلط</a>';
@@ -639,8 +643,13 @@ function bind(){
       ev("view-listing",{name:q.name,spec:q.spec||q.type||q.cat,pid:q.id}); window.scrollTo(0,0) } });
   var eb=el("editb"); if(eb)eb.onclick=function(){ var b=el("editbox"); if(b)b.hidden=!b.hidden; ev("edit-request",{step:"open",pid:(STATE.sel||{}).id}) };
   var es=el("editsend"); if(es)es.onclick=function(e){
-    var p=STATE.sel, t=(el("editt")||{}).value||"";
-    var msg="السلام عليكم، عايز أعدّل بيانات مكان في ميعادك:\nالاسم: "+(p?p.name:"")+"\nالمنطقة: "+(p?p.area:"")+"\nاللي عايز أعدله: "+t;
+    var p=STATE.sel, g=function(id){var n=el(id);return n?String(n.value||"").trim():""};
+    var msg="طلب تعديل بيانات في ميعادك:\nالاسم: "+g("ef-name")+"\n";
+    if(g("ef-phone")) msg+="التليفون الجديد: "+g("ef-phone")+"\n";
+    if(g("ef-addr")) msg+="العنوان: "+g("ef-addr")+"\n";
+    if(g("ef-hours")) msg+="مواعيد العمل: "+g("ef-hours")+"\n";
+    if(g("editt")) msg+="تعديلات تانية: "+g("editt")+"\n";
+    msg+="(الكارت الحالي: "+(p?p.name:"")+" - "+(p?p.area:"")+")";
     es.setAttribute("href",waHref(msg));
     ev("edit-request",{step:"send",pid:(p||{}).id});
   };
