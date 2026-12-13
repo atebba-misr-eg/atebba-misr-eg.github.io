@@ -494,8 +494,9 @@ function boot(){
     findCenter(); buildModel(); if(/results/.test(location.hash))STATE.view="results";
     if(/^#specs/.test(location.hash)) STATE.specOpen=true;
     var sm=/spec=([^&]+)/.exec(location.hash); if(sm){ try{ STATE.spec=decodeURIComponent(sm[1]) }catch(e){} }
-    var pm=/^#(register|app|advertise|about|privacy|terms|support)$/.exec(location.hash);
-    if(pm){ STATE.view="page"; STATE.page=pm[1] }
+    var pid=/^#p=([a-z0-9]+)/.exec(location.hash); if(pid){ try{ location.replace("/p/"+pid[1]+"/"); return }catch(e){} }
+    var pm=/^#\/?(register|app|advertise|about|privacy|terms|support|contact)$/.exec(location.hash);
+    if(pm){ STATE.view="page"; STATE.page=(pm[1]==="contact"?"support":pm[1]) }
     if(/acc/.test(location.hash)){STATE.view="acc"; if(/acc-doc/.test(location.hash)){STATE.acc.role="doctor";STATE.acc.step=1} else if(/acc-vis/.test(location.hash)){STATE.acc.role="visitor";STATE.acc.step=1}}
     render();
   });
