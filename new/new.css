@@ -276,3 +276,38 @@ ul.feat{margin:0 0 4px;padding-inline-start:16px;display:grid;gap:5px;font-size:
 a.more{display:block;text-align:center}
 .dwho .dkind{display:block;color:var(--text);font-size:16px;font-weight:800;margin-top:0}
 .dwho .dkind+.metas{margin-top:8px}
+
+/* ---------- الإعلانات ---------- */
+.ads{margin:12px 0 4px}
+.advp{overflow:hidden;border-radius:var(--r);touch-action:pan-y}
+.adtrk{display:flex;transition:transform .35s ease;will-change:transform}
+.ad{flex:0 0 100%;min-width:100%;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.ad img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.ad.card{padding:14px 14px 12px;display:grid;gap:6px;text-align:center;align-content:start}
+.ad.card .adi{font-size:24px;line-height:1}
+.ad.card .adt{font-size:16px;font-weight:800;display:block}
+.ad.card .adx{color:var(--muted);font-size:13px;line-height:1.7;display:grid;gap:3px}
+.ad.card .adx .of{display:block}
+.ad.card .adx .of b{font-size:15.5px;color:var(--text)}
+.ad.card .adx .of s{opacity:.65}
+.ad.card .adx .of.g{font-weight:800;color:var(--warn)}
+.ad.card .vph{width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid rgba(127,215,191,.5);margin:0 auto}
+.ad.card.advip{background:linear-gradient(160deg,rgba(212,160,23,.22),var(--card) 60%);border-color:rgba(212,160,23,.45)}
+.ad .adbtn{background:var(--mint);color:var(--mint-ink);font-weight:800;font-size:14px;text-align:center;padding:11px;border-radius:13px;margin-top:4px}
+.addots{display:flex;gap:5px;justify-content:center;margin-top:8px}
+.addots button{width:6px;height:6px;border-radius:50%;background:rgba(127,215,191,.28);padding:0}
+.addots button.on{background:var(--mint);width:16px;border-radius:3px}
+.sad{display:grid;gap:3px;background:rgba(242,178,122,.10);border:1px solid rgba(242,178,122,.32);border-radius:16px;
+  padding:12px 14px;margin:14px 0 0;cursor:pointer}
+.sad .sp{font-size:11.5px;font-weight:800;color:var(--warn)}
+.sad .sm{font-size:14px;font-weight:800;color:var(--text)}
+.sad .sm b{color:var(--warn);font-size:16px}
+.sad .sm s{opacity:.6;font-weight:700}
+.sad .sg{font-size:12px;color:var(--muted)}
+.sad a{margin-top:8px;background:var(--mint);color:var(--mint-ink);font-weight:800;font-size:13.5px;text-align:center;padding:10px;border-radius:12px}
+.advstrip{display:flex;align-items:center;gap:10px;background:rgba(127,215,191,.07);border:1px solid var(--line);
+  border-radius:16px;padding:12px 14px;margin:14px 0 0}
+.advstrip .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(127,215,191,.12);color:var(--mint);flex:0 0 auto}
+.advstrip .ic svg{width:18px;height:18px}
+.advstrip b{display:block;font-size:14.5px}
+.advstrip span span{color:var(--muted);font-size:12.5px}

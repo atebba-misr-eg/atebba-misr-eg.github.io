@@ -206,12 +206,15 @@ function homeView(){
     (spec?'<button class="chip spec on" id="specx">'+esc(spec)+' <b>×</b></button>':'')+
     topSpecs.map(function(x){return '<button class="chip spec" data-spec="'+esc(x[0])+'">'+esc(x[0])+'</button>'}).join("")+
   '</div>'+
+  adsBlock()+
   vipBlock()+
   '<div class="shead"><h2>'+esc(heroTitle)+'</h2><a class="all" href="#results" data-open="results">الكل ‹</a></div>'+
   heroCard(hero,heroTitle)+
   (spec?'<button class="more" id="specall">شوف كل '+esc(spec)+' ('+specTotal+')</button>':'')+
   '<div class="shead" id="cats"><h2>التصنيفات</h2><a class="all" href="#" data-open="results">الكل ‹</a></div>'+
   '<div class="cats">'+CATS.map(function(c){return '<button class="cat" data-cat="'+c[0]+'">'+IC[c[1]]+'<span>'+c[0]+'</span></button>'}).join('')+'</div>'+
+  sadBlock()+
+  '<a class="advstrip" href="#" data-page="advertise"><span class="ic">'+IC.star+'</span><span><b>أعلن معنا</b><span>ظهور أكبر لمكانك في ميعادك</span></span></a>'+
   '<a class="reg" href="#" data-page="register"><span class="ic">'+IC.user+'</span><span><b>أنت دكتور؟</b><span>سجّل بياناتك في ميعادك مجانًا</span></span></a>'+
   '<div class="shead" id="top"><h2>الأكثر زيارة النهاردة</h2><span class="all">آخر ٧ أيام</span></div>'+
   '<div class="toplist">'+(top||'<div class="empty">مفيش بيانات كفاية لسه</div>')+'</div>'+
@@ -467,6 +470,86 @@ function detailView(){
   '<a class="more" href="'+waHref("السلام عليكم، عايز أبلّغ عن معلومة غلط في ميعادك:\nاسم المكان: "+p.name+"\nالمعلومة الغلط:\nالصح:")+'" target="_blank" rel="noopener">⚠️ بلّغ عن معلومة غلط</a>';
 }
 
+/* ---------- الإعلانات: السلايدر + الإعلان الصغير (نفس ads.js بتاع الموقع) ---------- */
+var ADT=null, ADP=0;
+function todayISO(){ var d=new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Cairo"}));
+  return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2) }
+function adItems(){
+  var A=(window.ADS||[]).filter(Boolean).slice(), td=todayISO();
+  (window.ADS_SCHED||[]).forEach(function(a){
+    if(!a) return;
+    var f=String(a.from||"").slice(0,10), t2=String(a.to||"").slice(0,10);
+    if(f&&td<f) return; if(t2&&td>t2) return;
+    A.unshift({type:a.type||"card",icon:a.icon||"",title:a.title||"",text:a.text||"",photo:a.photo||"",alt:a.alt||"",
+      btn:a.btn||"",wa:a.wa||"",gold:a.gold||0,pname:a.pname||"",link:a.link||""});
+  });
+  A.forEach(function(a){ if(a&&a.type==="card"&&a.title==="مكانك هنا") a.title="مكان إعلانك هنا" });
+  if(!A.some(function(a){return a&&a.offer})){
+    var oi=0; A.forEach(function(x,k){ if(x&&x.offer) oi=k });
+    A.splice(Math.min(oi+1,A.length),0,{type:"card",offer:1,icon:"🔥",title:"أعلن معنا - عرض لفترة محدودة",
+      text:'<span class="of">السلايدر الرئيسي <b>100</b> <s>200</s> جنيه/أسبوع</span><span class="of">الإعلان الصغير <b>60</b> <s>120</s> جنيه/أسبوع</span><span class="of g">أول أسبوع مجاني لعيادات الحسينية</span>',
+      btn:"احجز إعلانك على واتساب",wa:"السلام عليكم، عايز أحجز إعلان في ميعادك (عرض لفترة محدودة)"});
+  }
+  if(!A.some(function(x){return x&&x.vip})){
+    var vi=0; A.forEach(function(x,k){ if(x&&x.offer) vi=k });
+    A.splice(Math.min(vi+1,A.length),0,{type:"card",vip:1,icon:"⭐",title:"اشتراك موثق VIP",
+      text:'<span class="of">بطاقة ذهبية في أول القسم وأولوية في البحث</span><span class="of">صور ومواعيد وخدمات</span><span class="of g">250 جنيه/شهر، خصم 50% لفترة محدودة</span><span class="of">6 شهور 1200 جنيه · سنة 1800 جنيه</span>',
+      btn:"اعرف المميزات"});
+  }
+  return A;
+}
+function adSlide(a,i){
+  if(a.type==="card"){
+    var pname=a.pname||"";
+    var btnHtml = pname
+      ? '<a class="adbtn" href="#" data-detail="'+esc(pname)+'">'+esc(a.btn||"اعرف المزيد")+'</a>'
+      : (a.wa ? '<a class="adbtn" href="'+waHref(a.wa)+'" target="_blank" rel="noopener">'+esc(a.btn||"تواصل معنا")+'</a>'
+              : (a.offer||a.vip||/عرض لفترة محدودة/.test(a.title+a.text) ? '<a class="adbtn" href="#" data-page="advertise">'+esc(a.btn||"اعرف المميزات")+'</a>' : ''));
+    return '<div class="ad card'+(a.photo?' adph':'')+(a.vip?' advip':'')+'" data-ad="'+i+'">'+
+      (a.photo?'<img class="vph" src="'+esc(a.photo)+'" alt="'+esc(a.alt||a.title||"")+'" loading="lazy">':'<span class="adi">'+esc(a.icon||"")+'</span>')+
+      '<b class="adt">'+esc(a.title||"")+'</b>'+
+      '<div class="adx">'+(a.text||"")+'</div>'+btnHtml+'</div>';
+  }
+  var im='<img src="'+a.src+'" alt="'+esc(a.alt||"إعلان")+'" draggable="false">';
+  return '<div class="ad" data-ad="'+i+'">'+(a.link?'<a href="'+esc(a.link)+'" target="_blank" rel="noopener">'+im+'</a>':im)+'</div>';
+}
+function adsBlock(){
+  var A=adItems(); if(!A.length) return "";
+  return '<div class="ads" id="ads"><div class="advp" id="advp"><div class="adtrk" id="adtrk">'+A.map(adSlide).join("")+'</div></div>'+
+    (A.length>1?'<div class="addots" id="addots">'+A.map(function(_,i){return '<button type="button" class="'+(i===0?'on':'')+'" aria-label="إعلان '+(i+1)+'"></button>'}).join("")+'</div>':'')+
+  '</div>';
+}
+function adsShow(i){
+  var trk=el("adtrk"); if(!trk) return;
+  var n=trk.children.length; if(!n) return;
+  i=((i%n)+n)%n; ADP=i;
+  trk.style.transform="translateX("+(i*100)+"%)";
+  var dots=el("addots"); if(dots){ [].forEach.call(dots.children,function(d,k){ d.className=(k===i?"on":"") }) }
+}
+function adsStart(){
+  if(ADT){ clearInterval(ADT); ADT=null }
+  var trk=el("adtrk"); if(!trk) return;
+  var n=trk.children.length; if(n<2) return;
+  ADP=0; adsShow(0);
+  ADT=setInterval(function(){ if(document.hidden) return; if(!el("adtrk")){ clearInterval(ADT); ADT=null; return } adsShow(ADP+1) },5000);
+  var dots=el("addots");
+  if(dots){ [].forEach.call(dots.children,function(d,k){ d.onclick=function(){ adsShow(k) } }) }
+  var vp=el("advp"), x0=0;
+  if(vp){
+    vp.addEventListener("touchstart",function(e){ x0=e.touches[0].clientX },{passive:true});
+    vp.addEventListener("touchend",function(e){
+      var dx=e.changedTouches[0].clientX-x0, w=vp.clientWidth||1;
+      if(Math.abs(dx)>w*0.15) adsShow(ADP+(dx>0?1:-1));
+    },{passive:true});
+  }
+}
+function sadBlock(){
+  return '<div class="sad" id="sad" data-page="advertise" role="link">'+
+    '<span class="sp">عرض لفترة محدودة</span>'+
+    '<span class="sm">الإعلان الصغير <b>60</b> جنيه/أسبوع <s>120</s></span>'+
+    '<span class="sg">أول أسبوع مجاني لعيادات الحسينية</span>'+
+    '<a href="'+waHref("السلام عليكم، عايز أحجز: الإعلان الصغير (عرض 60 جنيه في الأسبوع)")+'" target="_blank" rel="noopener">احجز على واتساب</a></div>';
+}
 function render(){
   var app=el("app");
   var body=STATE.view==="home"?homeView():(STATE.view==="acc"?accView():(STATE.view==="page"?pageView():(STATE.view==="detail"?detailView():resultsView())));
@@ -485,7 +568,7 @@ function render(){
       '<a href="#" data-nav="acc">حسابي <span>‹</span></a>'+
       '<a href="'+SITE+'/">الموقع الحالي <span>‹</span></a>'+
       '<button class="x" id="sheetx">إغلاق</button></div></div>'+(STATE.specOpen?specPanel():'');
-  bind();
+  bind(); adsStart();
 }
 function go(v){ STATE.view=v; if(v==="results")STATE.limit=6; render(); window.scrollTo(0,0); }
 function bind(){
@@ -507,7 +590,11 @@ function bind(){
   document.querySelectorAll("[data-nav]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); var v=n.getAttribute("data-nav"); el("sheet").classList.remove("on");
     if(v==="acc"){ go("acc") } else if(v==="home"){ go("home") } else if(v==="cats"){ go("home"); var t=el("cats"); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}) }
     else if(v==="top"){ go("home"); var t2=el("top"); if(t2)t2.scrollIntoView({behavior:"smooth",block:"start"}) } } });
-  document.querySelectorAll("[data-page]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); el("sheet").classList.remove("on"); goPage(n.getAttribute("data-page")) } });
+  document.querySelectorAll("[data-page]").forEach(function(n){ n.onclick=function(e){ if(e.target.closest("a"))return; e.preventDefault(); el("sheet").classList.remove("on"); goPage(n.getAttribute("data-page")) } });
+  document.querySelectorAll("[data-ad]").forEach(function(n){
+    n.onclick=function(e){ if(e.target.closest("a"))return; var k=+n.getAttribute("data-ad"), A=adItems(), a=A[k];
+      if(a&&(a.offer||a.vip||/عرض لفترة محدودة/.test((a.title||"")+(a.text||"")))){ e.preventDefault(); goPage("advertise") } };
+  });
   document.querySelectorAll("[data-detail]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); var q=selOf(n.getAttribute("data-detail")); if(!q)return; STATE.prev=STATE.view; STATE.sel=q; STATE.view="detail"; render(); window.scrollTo(0,0) } });
   var db=el("detback"); if(db)db.onclick=function(){ STATE.view=STATE.prev||"home"; render(); window.scrollTo(0,0) };
   var ds=el("detshare"); if(ds)ds.onclick=function(){ var p=STATE.sel; if(!p)return; var u=SITE+"/p/"+p.id+"/";
