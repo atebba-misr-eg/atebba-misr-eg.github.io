@@ -173,3 +173,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .more.primary{background:var(--mint);color:var(--mint-ink);border-color:var(--mint);padding:15px;border-radius:14px;font-weight:800}
 .hint{color:#7FA79C;font-size:12px;margin:2px 0 0}
 .okring{width:64px;height:64px;border-radius:50%;background:rgba(127,215,191,.16);color:var(--mint);display:grid;place-items:center;font-size:28px;font-weight:800}
+
+/* حسابي: حالة تسجيل الدخول */
+.hint.warn{background:#FEF3C7;color:#7C2D12;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;margin:8px 0 0;font-weight:700}
+.who{display:flex;gap:10px;align-items:center;padding:10px 0 4px;border-bottom:1px solid #E6EEEC;margin-bottom:10px}
+.who img{border-radius:50%;object-fit:cover}
+.who>div{display:flex;flex-direction:column;min-width:0}
+.who b{font-size:15px}
+.who span{font-size:12.5px;color:#5B6B68;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gbtn[disabled]{opacity:.6}
