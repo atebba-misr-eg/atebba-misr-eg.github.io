@@ -70,10 +70,82 @@
     }, true);
   }
 
+  var CARD_CSS = '#npc{position:fixed;inset:0;z-index:100000;background:rgba(3,20,17,.74);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;font-family:inherit}' +
+    '#npc .npc-card{position:relative;width:100%;max-width:340px;background:#0B3A32;color:#fff;border:1px solid #1E5A4E;border-radius:20px;padding:22px 18px 16px;text-align:center;box-shadow:0 20px 50px #0006}' +
+    '#npc .npc-x{position:absolute;top:8px;left:8px;width:36px;height:36px;border:0;border-radius:12px;background:#ffffff1a;color:#cfe6df;font-size:18px;font-weight:800;cursor:pointer;line-height:1}' +
+    '#npc .npc-ic{width:54px;height:54px;border-radius:16px;background:rgba(127,223,191,.16);color:#7FDFBF;display:grid;place-items:center;margin:2px auto 12px}' +
+    '#npc h2{margin:0 0 8px;font-size:18px;font-weight:800;line-height:1.4}' +
+    '#npc p{margin:0 0 16px;font-size:13.5px;line-height:1.65;color:#BFD8D0}' +
+    '#npc button{font:inherit;width:100%;border:0;border-radius:14px;font-weight:800;cursor:pointer}' +
+    '#npc .npc-p{background:#7FDFBF;color:#062A24;font-size:15px;padding:14px;min-height:48px}' +
+    '#npc .npc-p[disabled]{opacity:.65;cursor:default}' +
+    '#npc .npc-s{background:transparent;color:#BFD8D0;font-size:14px;padding:12px;margin-top:4px;min-height:44px}';
+
+  var BELL = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+
+  function isIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function isStandalone() {
+    try {
+      if (window.navigator.standalone) return true;
+      return window.matchMedia('(display-mode: standalone)').matches;
+    } catch (e) { return false; }
+  }
+  var SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
+  function snoozed() {
+    var t = +ls.getItem('miadak_push_snooze') || 0;
+    return t > 0 && (Date.now() - t) < SNOOZE_MS;
+  }
+  function remember(ts) { try { ls.setItem('miadak_push_snooze', String(ts || Date.now())); } catch (e) {} }
+
+  function card(reg) {
+    var d = document, old = d.getElementById('npc');
+    if (old) old.remove();
+    if (!d.getElementById('npcstyle')) {
+      var st = d.createElement('style');
+      st.id = 'npcstyle'; st.textContent = CARD_CSS; d.head.appendChild(st);
+    }
+    var wrap = d.createElement('div');
+    wrap.id = 'npc';
+    wrap.innerHTML = '<div class="npc-card" role="dialog" aria-modal="true" aria-labelledby="npct">' +
+      '<button class="npc-x" type="button" aria-label="إغلاق">×</button>' +
+      '<div class="npc-ic">' + BELL + '</div>' +
+      '<h2 id="npct">فعّل إشعارات ميعادك</h2>' +
+      '<p>هنبعتلك أول ما ينزل دكتور جديد أو تحديث في الدليل. تقدر تقفلها في أي وقت.</p>' +
+      '<button class="npc-p" type="button">فعّل الإشعارات</button>' +
+      '<button class="npc-s" type="button">مش دلوقتى</button>' +
+      '</div>';
+    d.body.appendChild(wrap);
+    function close() {
+      wrap.remove();
+      d.removeEventListener('keydown', onKey);
+      remember();
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    d.addEventListener('keydown', onKey);
+    wrap.querySelector('.npc-x').onclick = close;
+    wrap.querySelector('.npc-s').onclick = close;
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    var p = wrap.querySelector('.npc-p');
+    p.onclick = function () {
+      p.disabled = true; p.textContent = 'بنجهّز…';
+      Notification.requestPermission().then(function (res) {
+        if (res === 'granted') {
+          return subscribe(reg).then(function () { close(); }, function () { close(); retryBar(reg); });
+        }
+        close();
+      }).catch(function () { close(); });
+    };
+  }
+
   navigator.serviceWorker.register('./sw.js').then(function (reg) {
     if (Notification.permission === 'granted') { subscribe(reg).catch(function () { retryBar(reg); }); return; }
     if (Notification.permission === 'denied') return;
     if (ls.getItem('miadak_push_no')) return;
+    if (snoozed()) return;
+    if (!isIOS() || isStandalone()) { card(reg); return; }
     bar('تفعّل إشعارات ميعادك؟ أول ما ينزل جديد هيوصلك على طول.', 'فعّل', function () {
       var el = document.getElementById('np');
       Notification.requestPermission().then(function (p) {
