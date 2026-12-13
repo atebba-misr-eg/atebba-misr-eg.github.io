@@ -1,6 +1,7 @@
 /* واجهة ميعادك التجريبية — بيانات حقيقية من الدليل، بدون أي تغيير على الموقع الرسمي */
 (function(){
 "use strict";
+var PREVIEW=location.pathname.indexOf("/new/")===0;
 var SITE="https://atebba-misr-eg.github.io", API="https://miadak-review.rizkm781.workers.dev/p?id=", KEY="miadak";
 var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",page:"",prev:"",sel:null,limit:6,acc:{role:"",step:0,user:null,err:"",busy:false},specOpen:false};
 
@@ -218,7 +219,7 @@ function homeView(){
   '<a class="reg" href="#" data-page="register"><span class="ic">'+IC.user+'</span><span><b>أنت دكتور؟</b><span>سجّل بياناتك في ميعادك مجانًا</span></span></a>'+
   '<div class="shead" id="top"><h2>الأكثر زيارة النهاردة</h2><span class="all">آخر ٧ أيام</span></div>'+
   '<div class="toplist">'+(top||'<div class="empty">مفيش بيانات كفاية لسه</div>')+'</div>'+
-  '<div class="foot">نسخة تجريبية · البيانات من دليل ميعادك نفسه</div>';
+  '<div class="foot">'+(PREVIEW?"نسخة تجريبية · البيانات من دليل ميعادك نفسه":"ميعادك · دليل أطباء مصر")+'</div>';
 }
 function specPanel(){
   var list=specList();
@@ -562,11 +563,12 @@ function render(){
       '<a href="#" data-page="app">نزّل التطبيق <span>‹</span></a>'+
       '<a href="#" data-page="advertise">أعلن معنا <span>‹</span></a>'+
       '<a href="#" data-page="about">من نحن <span>‹</span></a>'+
+      '<a href="https://atebba-misr-eg.github.io/all/">كل الأماكن <span>‹</span></a>'+
       '<a href="#" data-page="support">الدعم <span>‹</span></a>'+
       '<a href="#" data-page="privacy">الخصوصية <span>‹</span></a>'+
       '<a href="#" data-page="terms">الشروط والأحكام <span>‹</span></a>'+
       '<a href="#" data-nav="acc">حسابي <span>‹</span></a>'+
-      '<a href="'+SITE+'/">الموقع الحالي <span>‹</span></a>'+
+      (PREVIEW?'<a href="'+SITE+'/">الموقع الحالي <span>‹</span></a>':'<a href="/old/">النسخة القديمة <span>‹</span></a>')+
       '<button class="x" id="sheetx">إغلاق</button></div></div>'+(STATE.specOpen?specPanel():'');
   bind(); adsStart();
 }

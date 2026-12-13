@@ -30,7 +30,8 @@ const nrm = s => String(s || '').replace(/\s+/g, ' ').trim();
 const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
 // ---- نشغّل الموقع نفسه فى jsdom عشان الكروت والـids تطلع زى الموقع بالظبط ----
-const html = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8');
+// مصدر ثابت لتوليد صفحات الكروت: نسخة من صفحة الموقع القديمة اللي فيها app.js وكل الدوال (مش index.html الحالي، عشان الواجهة تتغير من غير ما نكسر التوليد)
+const html = fs.readFileSync(path.join(REPO, 'tools/gen-source.html'), 'utf8');
 const get = async u => fs.readFileSync(path.join(REPO, String(u).split('?')[0]), 'utf8');
 const srcs = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]).filter(s => !/^https?:/.test(s));
 const clean = html.replace(/<script[^>]*src="[^"]*"[^>]*>\s*<\/script>/g, '');

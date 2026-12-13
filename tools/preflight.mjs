@@ -91,10 +91,12 @@ function countCards(html, get, rows) {
 }
 
 if (LIVE) {
-  const {html, get} = await loadLive();
+  const {get} = await loadLive();
+  // عدّ الكروت بيتعمل على صفحة الدليل (النسخة القديمة على /old/، اللي فيها كل الكروت مرة واحدة)
+  const cardHtml = await (await fetch(BASE + 'old/?pf=' + Date.now())).text();
   const csv = await get('data.csv');
   const rows = csvRows(csv);
-  const r = await countCards(html, get, rows);
+  const r = await countCards(cardHtml, get, rows);
   console.log(JSON.stringify({site: BASE, rows, ...r}));
   if (r.cards === 0) fail('الصفحة الحية مفيش فيها كروت');
   if (r.vip === 0) fail('الصفحة الحية مفيش فيها كارت مميز');
@@ -127,7 +129,9 @@ for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) if (!/^htt
 if (missing.length) fail('ملفات في index.html من غير ?v=: ' + missing.join(', '));
 ok('كل الملفات في index.html عليها رقم نسخة');
 
-const r = await countCards(html, get, rows);
+// مصدر عدّ الكروت: نفس المصدر الثابت اللي بيولّد صفحات /p/ (مش index.html الحالي)
+const cardHtml = fs.readFileSync(path.join(root, 'tools/gen-source.html'), 'utf8');
+const r = await countCards(cardHtml, get, rows);
 console.log(JSON.stringify(r));
 if (r.errors.length) fail('أخطاء في التشغيل: ' + r.errors.join(' | '));
 if (r.cards === 0) fail('مفيش كروت في الصفحة محليًا');
