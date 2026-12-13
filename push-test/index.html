@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ميعادك — تجربة الإشعارات</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--g:#0f766e;--bg:#f6f7f6;--ink:#12211f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+  main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+  h1{font-size:20px;margin:0 0 6px}
+  .note{font-size:13px;color:#4b5b58;margin:0 0 18px}
+  .card{background:#fff;border:1px solid #e2e6e4;border-radius:14px;padding:16px}
+  #status{font-size:15px;font-weight:700;margin-bottom:12px}
+  #status.err{color:#b42318}
+  #status.ok{color:var(--g)}
+  button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 18px;background:var(--g);color:#fff;width:100%;cursor:pointer}
+  button[disabled]{opacity:.55;cursor:default}
+  #id{font-family:ui-monospace,monospace;font-size:13px;direction:ltr;text-align:left;word-break:break-all;background:#f1f4f3;border-radius:8px;padding:8px;margin-top:10px;display:none}
+  #out{font-size:12px;color:#4b5b58;white-space:pre-wrap;margin-top:14px;direction:ltr;text-align:left}
+</style><!--miadak-seo:start-->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta property="og:site_name" content="ميعادك">
+<meta property="og:image" content="https://atebba-misr-eg.github.io/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ميعادك — دليل أطباء مصر">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ميعادك","alternateName":"دليل أطباء مصر","url":"https://atebba-misr-eg.github.io/"}</script>
+<!--miadak-seo:end-->
+</head>
+<body>
+<main>
+  <h1>تجربة إشعارات ميعادك</h1>
+  <p class="note">صفحة تجربة منفصلة عن الموقع الأساسي. مش بتلمس إعدادات الإشعارات الموجودة، وبتستخدم مساحة تجربة لوحدها.</p>
+  <div class="card">
+    <div id="status">لسه ما اشتغلتش.</div>
+    <button id="go" type="button">فعّل التجربة</button>
+    <div id="id"></div>
+    <pre id="out"></pre>
+  </div>
+</main>
+<script>
+(function () {
+  var WORKER = 'https://miadak-subs.rizkm781.workers.dev';
+  var PUB = 'BL6Lxk0EhDM0TdJ4WgcFe6nl4Y5ct8HgRcn9cyxyTMfHGIb_-I6xaLfm9flD7O84G5Am-sAaiXKbFdFHpUPfW-o';
+  var btn = document.getElementById('go');
+  var status = document.getElementById('status');
+  var idBox = document.getElementById('id');
+  var out = document.getElementById('out');
+
+  function say(msg, cls) {
+    status.textContent = msg;
+    status.className = cls || '';
+    out.textContent += '[' + new Date().toLocaleTimeString('ar-EG') + '] ' + msg + '\n';
+  }
+
+  function key() {
+    var s = PUB.replace(/-/g, '+').replace(/_/g, '/');
+    var pad = s.length % 4 ? '='.repeat(4 - (s.length % 4)) : '';
+    var raw = atob(s + pad);
+    var arr = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+    return arr;
+  }
+
+  function register(reg) {
+    return reg.pushManager.getSubscription().then(function (sub) {
+      if (sub) return sub;
+      return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key() });
+    });
+  }
+
+  function save(sub) {
+    return fetch(WORKER + '/sub-test', {
+      method: 'POST',
+      mode: 'cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ e: sub.endpoint, k: sub.toJSON ? sub.toJSON().keys : null })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var data = null;
+        try { data = JSON.parse(t); } catch (e) { data = null; }
+        if (!r.ok) throw new Error('HTTP ' + r.status + (data && data.error ? ' — ' + data.error : ''));
+        if (!data || !data.ok) throw new Error('رد غير متوقع من السيرفر');
+        return data;
+      });
+    });
+  }
+
+  btn.addEventListener('click', function () {
+    btn.disabled = true;
+    idBox.style.display = 'none';
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      say('المتصفح ده مش بيدعم الإشعارات. على آيفون لازم تضيف الصفحة للشاشة الرئيسية الأول (iOS 16.4+).', 'err');
+      btn.disabled = false;
+      return;
+    }
+    say('بنسأل الإذن…');
+    Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') throw new Error('الإذن مرفوض من إعدادات المتصفح (' + p + ')');
+      say('بنسجّل الـservice worker…');
+      return navigator.serviceWorker.register('./sw.js', { scope: './' });
+    }).then(function (reg) {
+      return navigator.serviceWorker.ready.then(function () { return reg; });
+    }).then(function (reg) {
+      say('بنعمل اشتراك إشعارات…');
+      return register(reg);
+    }).then(function (sub) {
+      say('بنبعت الاشتراك لمساحة التجربة…');
+      return save(sub).then(function (data) { return { sub: sub, data: data }; });
+    }).then(function (res) {
+      say('تم. الجهاز مسجّل في مساحة التجربة.', 'ok');
+      idBox.style.display = 'block';
+      idBox.textContent = 'id: ' + res.data.id;
+      btn.textContent = 'إعادة المحاولة';
+      btn.disabled = false;
+    }).catch(function (err) {
+      say('فشل: ' + (err && err.message ? err.message : err), 'err');
+      btn.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>
