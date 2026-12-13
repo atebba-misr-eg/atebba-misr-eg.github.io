@@ -722,7 +722,7 @@ function boot(){
     if(dm){ try{ var dn=decodeURIComponent(dm[1]), dp=selOf(dn); if(dp){ STATE.sel=dp; STATE.view="detail"; STATE.prev="home" } }catch(e){} }
     var pid=/^#p=([a-z0-9]+)/.exec(location.hash); if(pid){ try{ location.replace("/p/"+pid[1]+"/"); return }catch(e){} }
     var pm=/^#\/?(register|app|advertise|about|privacy|terms|support|contact)$/.exec(location.hash);
-    if(pm){ STATE.view="page"; STATE.page=(pm[1]==="contact"?"support":pm[1]) }
+    if(pm){ STATE.view="page"; STATE.page=pm[1] }
     if(/acc/.test(location.hash)){STATE.view="acc"; if(/acc-doc/.test(location.hash)){STATE.acc.role="doctor";STATE.acc.step=1} else if(/acc-vis/.test(location.hash)){STATE.acc.role="visitor";STATE.acc.step=1}}
     render();
     try{ window.data=DATA; window.rows=DATA; window.areaOf=function(r){return (r||{})["المنطقة"]||""};
@@ -730,5 +730,13 @@ function boot(){
     }catch(e){}
   });
 }
+function routeHash(){
+  var h=location.hash||"";
+  var pm=/^#\/?(register|app|advertise|about|privacy|terms|support|contact)$/.exec(h);
+  if(pm){ STATE.view="page"; STATE.page=pm[1]; render(); window.scrollTo(0,0); return }
+  if(/results/.test(h)){ STATE.view="results"; render(); window.scrollTo(0,0); return }
+  if(h==="#cats"||h==="#top"){ var t=document.getElementById(h.slice(1)); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}); return }
+}
+window.addEventListener("hashchange",routeHash);
 boot();
 })();
