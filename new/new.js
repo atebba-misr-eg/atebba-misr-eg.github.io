@@ -360,6 +360,12 @@ app:{t:"نزّل التطبيق",h:function(){return ''+
  '</ul>'+
  '<p class="hint">التطبيق بياخد الشكل والبيانات من نفس الموقع، فأي تحديث في الدليل بيظهر فيه تلقائي.</p>'
 }},
+contact:{t:"تواصل معنا",h:function(){return ''+
+ '<p class="lead">تقدر تكلمنا في أي وقت على واتساب، للاستفسار أو الاقتراح أو الإعلان على ميعادك.</p>'+
+ pbtn("📞 تواصل معنا على واتساب","السلام عليكم، عايز أتواصل معاكم بخصوص ميعادك:")+
+ pbtn("⭐ قيّم الموقع أو قول رأيك","تقييمي لموقع ميعادك:\n⭐ التقييم من 1 إلى 5: \nرأيي في الموقع: ",true)+
+ '<p style="margin:14px 0 0"><a href="https://www.facebook.com/share/19rGqZN1kr/?mibextid=wwXIfr" target="_blank" rel="noopener" style="color:var(--mint);font-weight:800">تابعنا على فيسبوك</a></p>'
+}},
 advertise:{t:"أعلن معنا",h:function(){return ''+
  '<div class="pill">🔥 عرض لفترة محدودة</div>'+
  '<p class="lead">ميعادك بيوصل لناس بتدور على دكتور أو صيدلية أو معمل أو مركز طبي. اختار مكان إعلانك وكلمنا على واتساب.</p>'+
@@ -597,6 +603,8 @@ function render(){
       '<a href="#" data-page="about">من نحن <span>‹</span></a>'+
       '<a href="https://atebba-misr-eg.github.io/all/">كل الأماكن <span>‹</span></a>'+
       '<a href="#" data-page="support">الدعم <span>‹</span></a>'+
+      '<a href="#" data-page="contact">تواصل معنا <span>‹</span></a>'+
+      '<a href="https://www.facebook.com/share/19rGqZN1kr/?mibextid=wwXIfr" target="_blank" rel="noopener">تابعنا على فيسبوك <span>‹</span></a>'+
       '<a href="#" data-page="privacy">الخصوصية <span>‹</span></a>'+
       '<a href="#" data-page="terms">الشروط والأحكام <span>‹</span></a>'+
       '<a href="#" data-nav="acc">حسابي <span>‹</span></a>'+
@@ -642,7 +650,7 @@ function bind(){
   document.querySelectorAll("[data-nav]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); var v=n.getAttribute("data-nav"); el("sheet").classList.remove("on");
     if(v==="acc"){ go("acc") } else if(v==="home"){ go("home") } else if(v==="cats"){ go("home"); var t=el("cats"); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}) }
     else if(v==="top"){ go("home"); var t2=el("top"); if(t2)t2.scrollIntoView({behavior:"smooth",block:"start"}) } } });
-  document.querySelectorAll("[data-page]").forEach(function(n){ n.onclick=function(e){ if(e.target.closest("a"))return; e.preventDefault(); el("sheet").classList.remove("on"); goPage(n.getAttribute("data-page")) } });
+  document.querySelectorAll("[data-page]").forEach(function(n){ n.onclick=function(e){ if(e.target.closest('a[href]:not([href="#"])'))return; e.preventDefault(); el("sheet").classList.remove("on"); goPage(n.getAttribute("data-page")) } });
   document.querySelectorAll("[data-ad]").forEach(function(n){
     n.onclick=function(e){ if(e.target.closest("a"))return; var k=+n.getAttribute("data-ad"), A=adItems(), a=A[k];
       if(a&&(a.offer||a.vip||/عرض لفترة محدودة/.test((a.title||"")+(a.text||"")))){ e.preventDefault(); goPage("advertise") } };
