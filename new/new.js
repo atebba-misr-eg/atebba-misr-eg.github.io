@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 var SITE="https://atebba-misr-eg.github.io", API="https://miadak-review.rizkm781.workers.dev/p?id=", KEY="miadak";
-var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",limit:6,acc:{role:"",step:0,user:null,err:"",busy:false}};
+var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",limit:6,acc:{role:"",step:0,user:null,err:"",busy:false},specOpen:false};
 
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -90,6 +90,7 @@ function buildModel(){
     p.near=best; p.dist=best?bd:null; p.area=best?best.area:(p.branches[0]||{}).area||"";
     p.addr=best?best.addr:(p.branches[0]||{}).addr||"";
     p.map=(best&&best.row["رابط الموقع"])||p.row["رابط الموقع"]||"";
+    p.specs=String(p.spec||'').split('·').map(function(t){return t.trim()}).filter(Boolean);
     p.open=openState(p.row);
     p.wa=WA[p.id]===1?1:0;
     p.multi=p.branches.length>1;
@@ -122,6 +123,7 @@ var IC={
  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>',
  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg>'
 };
+var SPECS=["أورام","باطنة","تخسيس وتغذية","جراحة أطفال","جراحة أورام","جراحة أوعية دموية","جراحة تجميل","جراحة سمنة ومناظير","جراحة عامة","جراحة عمود فقري","جراحة قلب وصدر","جراحة مخ وأعصاب","جهاز هضمي ومناظير","حساسية ومناعة","حقن مجهري وأطفال أنابيب","ذكورة وعقم","روماتيزم","سكر وغدد صماء","سمعيات","صدر وجهاز تنفسي","طب الأسرة","طب المسنين","نطق وتخاطب","طب بيطري","طب تقويمي","علاج الآلام","علاج طبيعي وإصابات ملاعب","عيون","كبد","كلى","مراكز أشعة","مسالك بولية","معامل تحاليل","ممارسة عامة","جلدية","أسنان","نفسي","أطفال وحديثي الولادة","مخ وأعصاب","عظام","نساء وتوليد","أنف وأذن وحنجرة","قلب وأوعية دموية","الأشعة التداخلية","أمراض دم"];
 var CATS=[["أطباء","doc"],["صيدليات","pill"],["معامل","flask"],["أشعة","scan"],["مراكز طبية","med"],["مستشفيات","hosp"]];
 var CHIPS=["أطباء","صيدليات","معامل","أشعة","مستشفيات"];
 
@@ -132,9 +134,9 @@ function heroCard(p,label){
     '<div class="top"><div class="av">'+esc(initials(p.name))+'</div><div class="who">'+
       '<h3 class="nm"><a href="'+SITE+'/p/'+esc(p.id)+'/">'+esc(p.name)+'</a></h3>'+
       '<p class="sp2">'+esc(p.spec||p.cat)+'</p>'+
-      '<div class="badges">'+(p.verified?'<span class="b verified">✓ محقق</span>':'')+
-        (p.dist!=null?'<span class="b">'+fmtKm(p.dist)+'</span>':'')+badgeOpen(p)+'</div>'+
     '</div></div>'+
+    '<div class="badges">'+(p.verified?'<span class="b verified">✓ محقق</span>':'')+
+      (p.dist!=null?'<span class="b">'+fmtKm(p.dist)+'</span>':'')+badgeOpen(p)+'</div>'+
     '<div class="addr">'+IC.pin+'<span>'+esc([p.area,p.addr].filter(Boolean).join(" · "))+'</span></div>'+
     '<div class="acts">'+
       '<a class="btn primary" href="tel:1" data-call="'+esc(p.id)+'">'+IC.call+' اتصال</a>'+
@@ -171,10 +173,22 @@ function vipBlock(){
         '</div></div>';
     }).join("")+'</div>';
 }
+function specMatch(p,s){ if(!s)return false; for(var i=0;i<p.specs.length;i++){ if(p.specs[i]===s) return true } return false }
+function specCount(s){ return PROV.filter(function(p){return specMatch(p,s)}).length }
+function specList(){ return SPECS.map(function(s){return [s,specCount(s)]}).sort(function(a,b){return b[1]-a[1]}) }
 function homeView(){
-  var cat=STATE.cat, pool=PROV.filter(function(p){return p.cat===cat&&p.dist!=null}).sort(function(a,b){return a.dist-b.dist});
-  var hero=pool[0]||PROV.filter(function(p){return p.cat===cat})[0];
-  var heroTitle="أقرب "+nounOf(cat)+" ليك";
+  var cat=STATE.cat, spec=STATE.spec, pool, hero, heroTitle;
+  if(spec){
+    pool=PROV.filter(function(p){return specMatch(p,spec)&&p.dist!=null}).sort(function(a,b){return a.dist-b.dist});
+    hero=pool[0]||PROV.filter(function(p){return specMatch(p,spec)})[0];
+    heroTitle="أقرب "+(hero&&hero.cat==="أطباء"?"دكتور ":"")+spec+" ليك";
+  } else {
+    pool=PROV.filter(function(p){return p.cat===cat&&p.dist!=null}).sort(function(a,b){return a.dist-b.dist});
+    hero=pool[0]||PROV.filter(function(p){return p.cat===cat})[0];
+    heroTitle="أقرب "+nounOf(cat)+" ليك";
+  }
+  var specTotal=spec?PROV.filter(function(p){return specMatch(p,spec)}).length:0;
+  var topSpecs=specList().filter(function(x){return x[1]>0&&x[0]!==spec}).slice(0,9);
   var top=(POP.items||[]).slice(0,3).map(function(it,i){
     var p=PROV.filter(function(x){return x.id===it.id})[0]||PROV.filter(function(x){return x.name===it.name})[0];
     if(!p) return '<div class="trow"><span class="rank">'+(i+1)+'</span><span class="tx"><b>'+esc(it.name||"")+'</b><span>زيارات '+(it.n||0)+'</span></span></div>';
@@ -186,22 +200,36 @@ function homeView(){
   '<div class="hello"><h1>'+helloText()+'</h1><p>إحنا في الحسينية، الشرقية · '+nearCount("أطباء")+' دكتور قريب منك</p></div>'+
   '<div class="search"><label class="box">'+IC.search+'<input id="q" type="search" placeholder="دور على دكتور أو تخصص..." value="'+esc(STATE.q)+'" aria-label="بحث"></label>'+
     '<button class="go" id="go" aria-label="ابحث">'+IC.search+'</button></div>'+
-  '<div class="chips" id="chips">'+CHIPS.map(function(c){return '<button class="chip" data-cat="'+c+'" aria-pressed="'+(STATE.cat===c)+'">'+c+'</button>'}).join("")+'</div>'+
+  '<div class="chips" id="chips">'+CHIPS.map(function(c){return '<button class="chip" data-cat="'+c+'" aria-pressed="'+(STATE.cat===c&&!spec)+'">'+c+'</button>'}).join("")+'</div>'+
+  '<div class="specbar" id="specbar">'+
+    '<button class="chip allspec" id="allspecs">كل التخصصات</button>'+
+    (spec?'<button class="chip spec on" id="specx">'+esc(spec)+' <b>×</b></button>':'')+
+    topSpecs.map(function(x){return '<button class="chip spec" data-spec="'+esc(x[0])+'">'+esc(x[0])+'</button>'}).join("")+
+  '</div>'+
   vipBlock()+
   '<div class="shead"><h2>'+esc(heroTitle)+'</h2><a class="all" href="#results" data-open="results">الكل ‹</a></div>'+
   heroCard(hero,heroTitle)+
+  (spec?'<button class="more" id="specall">شوف كل '+esc(spec)+' ('+specTotal+')</button>':'')+
   '<div class="shead" id="cats"><h2>التصنيفات</h2><a class="all" href="#" data-open="results">الكل ‹</a></div>'+
-  '<div class="cats">'+CATS.map(function(c){return '<button class="cat" data-cat="'+c[0]+'">'+IC[c[1]]+'<span>'+c[0]+'</span></button>'}).join("")+'</div>'+
+  '<div class="cats">'+CATS.map(function(c){return '<button class="cat" data-cat="'+c[0]+'">'+IC[c[1]]+'<span>'+c[0]+'</span></button>'}).join('')+'</div>'+
   '<a class="reg" href="'+SITE+'/#/register"><span class="ic">'+IC.user+'</span><span><b>أنت دكتور؟</b><span>سجّل بياناتك في ميعادك مجانًا</span></span></a>'+
   '<div class="shead" id="top"><h2>الأكثر زيارة النهاردة</h2><span class="all">آخر ٧ أيام</span></div>'+
   '<div class="toplist">'+(top||'<div class="empty">مفيش بيانات كفاية لسه</div>')+'</div>'+
   '<div class="foot">نسخة تجريبية · البيانات من دليل ميعادك نفسه</div>';
 }
+function specPanel(){
+  var list=specList();
+  return '<div class="specsheet" id="specsheet"><div class="speccard">'+
+    '<div class="spechead"><h3>كل التخصصات <span>'+list.length+'</span></h3><button class="x" id="specclose">إغلاق</button></div>'+
+    '<div class="specgrid">'+list.map(function(x){return '<button class="spec'+(STATE.spec===x[0]?' on':'')+'" data-spec="'+esc(x[0])+'"><b>'+esc(x[0])+'</b><span>'+x[1]+'</span></button>'}).join("")+'</div>'+
+  '</div></div>';
+}
 function resultsPool(){
   var cat=STATE.cat,q=nrm(STATE.q);
   return PROV.filter(function(p){
     if(q){ var hay=(p.name+" "+p.spec+" "+p.area+" "+p.cat).toLowerCase(); if(hay.indexOf(q.toLowerCase())<0) return false; }
-    if(cat&&p.cat!==cat) return false;
+    if(STATE.spec&&!specMatch(p,STATE.spec)) return false;
+    if(cat&&p.cat!==cat&&!STATE.spec) return false;
     if(STATE.city && p.area!==STATE.city) return false;
     return true;
   }).sort(function(a,b){ return (a.dist==null?1e9:a.dist)-(b.dist==null?1e9:b.dist) });
@@ -209,7 +237,7 @@ function resultsPool(){
 function resultsView(){
   var pool=resultsPool(), title=(STATE.q?("نتايج «"+STATE.q+"»"):(STATE.spec?STATE.spec:(STATE.cat||"كل الأماكن")));
   var hero=pool[0];
-  var heroTitle="أقرب "+(STATE.spec?STATE.spec:nounOf(STATE.cat))+" ليك";
+  var heroTitle="أقرب "+(STATE.spec?((hero&&hero.cat==="أطباء"?"دكتور ":"")+STATE.spec):nounOf(STATE.cat))+" ليك";
   var cities={}; PROV.filter(function(p){return p.cat===STATE.cat}).forEach(function(p){ if(p.area) cities[p.area]=(cities[p.area]||0)+1 });
   var topCities=Object.keys(cities).sort(function(a,b){return cities[b]-cities[a]}).slice(0,5);
   if(topCities.indexOf("الحسينية")>0){ topCities=topCities.filter(function(c){return c!=="الحسينية"}); topCities.unshift("الحسينية"); }
@@ -273,7 +301,7 @@ function render(){
       '<a href="#" data-nav="top">الأكثر زيارة <span>‹</span></a>'+
       '<a href="#" data-nav="acc">سجّل عيادتك <span>‹</span></a>'+
       '<a href="'+SITE+'/">الموقع الحالي <span>‹</span></a>'+
-      '<button class="x" id="sheetx">إغلاق</button></div></div>';
+      '<button class="x" id="sheetx">إغلاق</button></div></div>'+(STATE.specOpen?specPanel():'');
   bind();
 }
 function go(v){ STATE.view=v; if(v==="results")STATE.limit=6; render(); window.scrollTo(0,0); }
@@ -286,6 +314,12 @@ function bind(){
   var g=el("go"); if(g)g.onclick=function(){ STATE.q=(el("q")||{}).value||""; STATE.spec=""; go("results") };
   var qi=el("q"); if(qi)qi.onkeydown=function(e){ if(e.key==="Enter"){ STATE.q=qi.value; STATE.spec=""; go("results") } };
   document.querySelectorAll("[data-cat]").forEach(function(n){ n.onclick=function(){ STATE.cat=n.getAttribute("data-cat"); STATE.spec=""; STATE.city=""; if(STATE.view!=="home"){render()}else{go("results")} } });
+  document.querySelectorAll("[data-spec]").forEach(function(n){ n.onclick=function(){ STATE.spec=n.getAttribute("data-spec"); STATE.specOpen=false; STATE.q=""; render(); window.scrollTo(0,0) } });
+  var as=el("allspecs"); if(as)as.onclick=function(){ STATE.specOpen=true; render() };
+  var sc=el("specclose"); if(sc)sc.onclick=function(){ STATE.specOpen=false; render() };
+  var sx=el("specx"); if(sx)sx.onclick=function(){ STATE.spec=""; render() };
+  var sa=el("specall"); if(sa)sa.onclick=function(){ go("results") };
+  var ss=el("specsheet"); if(ss)ss.onclick=function(e){ if(e.target===ss){ STATE.specOpen=false; render() } };
   document.querySelectorAll("[data-city]").forEach(function(n){ n.onclick=function(){ var c=n.getAttribute("data-city"); STATE.city=(STATE.city===c?"":c); render() } });
   document.querySelectorAll("[data-nav]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); var v=n.getAttribute("data-nav"); el("sheet").classList.remove("on");
     if(v==="acc"){ go("acc") } else if(v==="home"){ go("home") } else if(v==="cats"){ go("home"); var t=el("cats"); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}) }
@@ -324,6 +358,7 @@ function boot(){
     DATA=res[0]||[]; POP=res[1]||{items:[]}; WA=res[2]||{};
     var re=/href="\/p\/([a-z0-9]+)\/">([^<]+)</g,m2; while((m2=re.exec(res[3]||""))){ IDS[nrm(m2[2])]=m2[1] }
     findCenter(); buildModel(); if(/results/.test(location.hash))STATE.view="results";
+    var sm=/spec=([^&]+)/.exec(location.hash); if(sm){ try{ STATE.spec=decodeURIComponent(sm[1]) }catch(e){} }
     if(/acc/.test(location.hash)){STATE.view="acc"; if(/acc-doc/.test(location.hash)){STATE.acc.role="doctor";STATE.acc.step=1} else if(/acc-vis/.test(location.hash)){STATE.acc.role="visitor";STATE.acc.step=1}}
     render();
   });

@@ -176,9 +176,30 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* حسابي: حالة تسجيل الدخول */
 .hint.warn{background:#FEF3C7;color:#7C2D12;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;margin:8px 0 0;font-weight:700}
-.who{display:flex;gap:10px;align-items:center;padding:10px 0 4px;border-bottom:1px solid #E6EEEC;margin-bottom:10px}
-.who img{border-radius:50%;object-fit:cover}
-.who>div{display:flex;flex-direction:column;min-width:0}
-.who b{font-size:15px}
-.who span{font-size:12.5px;color:#5B6B68;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.accbox .who{display:flex;gap:10px;align-items:center;padding:10px 0 4px;border-bottom:1px solid #E6EEEC;margin-bottom:10px}
+.accbox .who img{border-radius:50%;object-fit:cover}
+.accbox .who>div{display:flex;flex-direction:column;min-width:0}
+.accbox .who b{font-size:15px}
+.accbox .who span{font-size:12.5px;color:#5B6B68;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gbtn[disabled]{opacity:.6}
+
+/* التخصصات */
+.specbar{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.specbar::-webkit-scrollbar{display:none}
+.chip.spec{background:rgba(127,215,191,.04);border-style:dashed;font-size:13px}
+.chip.spec.on{background:var(--mint);color:var(--mint-ink);border-style:solid;font-weight:800}
+.chip.spec.on b{font-weight:800;margin-inline-start:4px}
+.chip.allspec{border-style:solid;color:var(--mint);font-weight:800;background:rgba(127,215,191,.10)}
+.specsheet{position:fixed;inset:0;background:rgba(3,20,17,.72);z-index:60;display:flex;align-items:flex-end}
+.speccard{width:100%;max-height:86vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:14px 14px 22px}
+.spechead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card);padding:2px 0 10px}
+.spechead h3{margin:0;font-size:16px}
+.spechead h3 span{color:var(--muted);font-size:12.5px;font-weight:600;margin-inline-start:4px}
+.spechead .x{padding:8px 14px;border-radius:12px;background:rgba(127,215,191,.10);border:1px solid var(--line);font-weight:700;font-size:13px}
+.specgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.specgrid .spec{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 12px;border-radius:13px;
+  background:rgba(127,215,191,.05);border:1px solid var(--line);text-align:right}
+.specgrid .spec b{font-size:13.5px;font-weight:700}
+.specgrid .spec span{font-size:11.5px;color:var(--muted)}
+.specgrid .spec.on{background:var(--mint);color:var(--mint-ink);border-color:var(--mint)}
+.specgrid .spec.on span{color:var(--mint-ink);opacity:.7}
