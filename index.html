@@ -55,13 +55,50 @@
 <script src="/ads.js?v=d1889217"></script>
 <script src="/new/auth-config.js?v=1"></script>
 <script src="/new/auth.js?v=1"></script>
-<script src="/new/new.js?v=21"></script>
+<script src="/new/new.js?v=22"></script>
 <script defer src="/notify.js?v=6"></script>
 <script defer src="/appupd.js?v=1"></script>
 <script defer src="/ask.js?v=89e84959"></script>
 <script defer src="/fb.js?v=41e21e8b"></script>
 <script defer src="/install.js?v=bd020331"></script>
-<style>#ub,#ib{bottom:calc(78px + env(safe-area-inset-bottom)) !important}#askf{bottom:calc(148px + env(safe-area-inset-bottom)) !important;z-index:56}</style>
+<style>
+#ub,#ib{bottom:calc(78px + env(safe-area-inset-bottom)) !important}
+#askf{bottom:calc(148px + env(safe-area-inset-bottom)) !important;z-index:56}
+/* لوحة «اسأل ميعادك» بالواجهة الغامقة */
+html body #askp{background:#0B3A32 !important;border:1px solid rgba(127,215,191,.16) !important;box-shadow:0 -10px 40px rgba(0,0,0,.55) !important}
+html body #askh{background:linear-gradient(135deg,#16493F,#0B3A32) !important;color:#EAF6F2 !important;border-bottom:1px solid rgba(127,215,191,.16) !important}
+html body #askh button{background:rgba(127,215,191,.14) !important;color:#EAF6F2 !important}
+html body #askn{background:rgba(242,178,122,.12) !important;color:#F2B27A !important}
+html body #askm{background:#0B3A32 !important}
+html body #askc{background:#0B3A32 !important}
+html body #askc button{background:rgba(127,215,191,.10) !important;border-color:rgba(127,215,191,.35) !important;color:#EAF6F2 !important}
+html body #askr{background:#12423A !important;border-top:1px solid rgba(127,215,191,.16) !important}
+html body #askr input{background:#0B3A32 !important;border-color:rgba(127,215,191,.25) !important;color:#EAF6F2 !important}
+html body #askr input::placeholder{color:#7FA79C !important}
+html body #askr button{background:#7FD7BF !important;color:#0B3A32 !important}
+html body .am.b{background:#16493F !important;border-color:rgba(127,215,191,.16) !important;color:#EAF6F2 !important}
+html body .am.u{background:#7FD7BF !important;color:#0B3A32 !important}
+html body .am a{color:#7FD7BF !important}
+html body #askf{background:linear-gradient(135deg,#7FD7BF,#4FB39C) !important;color:#0B3A32 !important;box-shadow:0 8px 20px rgba(0,0,0,.35) !important}
+</style>
+<script>
+/* شريط واحد بس تحت: «نسخة جديدة» الأول، وبعد ما يتقفل يظهر «ثبّت ميعادك». عمرهم ما يظهروا مع بعض. */
+(function(){
+  var ibWanted=false;
+  function sync(){
+    var ub=document.getElementById('ub'), ib=document.getElementById('ib');
+    var ubOn = !!(ub && !ub.hidden);
+    if(!ib) return;
+    if(ubOn){ if(!ib.hidden){ ibWanted=true; ib.hidden=true } }
+    else if(ibWanted && ib.getAttribute('data-seen')!=='1'){ ibWanted=false; ib.setAttribute('data-seen','1'); ib.hidden=false }
+  }
+  setInterval(sync,350);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('#ib .ibl,#ib .ibg');
+    if(b){ var ib=document.getElementById('ib'); if(ib) ib.setAttribute('data-seen','1') }
+  },true);
+})();
+</script>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1d78032899604eb9865824d4e6432fb6"}'></script>
 
 <footer style="max-width:520px;margin:0 auto 96px;padding:0 14px;color:#9FC3BA;font:13px/1.9 Tahoma,Arial,sans-serif;text-align:center">
