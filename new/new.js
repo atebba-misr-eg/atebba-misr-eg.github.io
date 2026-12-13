@@ -3,7 +3,7 @@
 "use strict";
 var PREVIEW=location.pathname.indexOf("/new/")===0;
 var SITE="https://atebba-misr-eg.github.io", API="https://miadak-review.rizkm781.workers.dev/p?id=", KEY="miadak";
-var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",page:"",prev:"",sel:null,geo:null,limit:6,acc:{role:"",step:0,user:null,err:"",busy:false},specOpen:false};
+var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",page:"",prev:"",sel:null,geo:null,ndAll:false,limit:6,acc:{role:"",step:0,user:null,err:"",busy:false},specOpen:false};
 
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -238,17 +238,20 @@ function specPanel(){
 }
 function resultsPool(){
   var cat=STATE.cat,q=nrm(STATE.q);
-  return PROV.filter(function(p){
+  var out=PROV.filter(function(p){
     if(q){ var hay=(p.name+" "+p.spec+" "+p.area+" "+p.cat).toLowerCase(); if(hay.indexOf(q.toLowerCase())<0) return false; }
     if(STATE.spec&&!specMatch(p,STATE.spec)) return false;
     if(cat&&p.cat!==cat&&!STATE.spec) return false;
     if(STATE.city && p.area!==STATE.city) return false;
     return true;
-  }).sort(function(a,b){ return (a.dist==null?1e9:a.dist)-(b.dist==null?1e9:b.dist) });
+  });
+  var wd=out.filter(function(p){return p.dist!=null}).sort(function(a,b){return a.dist-b.dist});
+  var nd=out.filter(function(p){return p.dist==null}).sort(function(a,b){ return (a.area||"").localeCompare(b.area||"","ar")||(a.name||"").localeCompare(b.name||"","ar") });
+  return {all:wd.concat(nd), withD:wd, noD:nd};
 }
 function resultsView(){
-  var pool=resultsPool(), title=(STATE.q?("نتايج «"+STATE.q+"»"):(STATE.spec?STATE.spec:(STATE.cat||"كل الأماكن")));
-  var hero=pool[0];
+  var P=resultsPool(), pool=P.all, wd=P.withD, nd=P.noD, title=(STATE.q?("نتايج «"+STATE.q+"»"):(STATE.spec?STATE.spec:(STATE.cat||"كل الأماكن")));
+  var hero=wd[0]||nd[0];
   var heroTitle="أقرب "+(STATE.spec?((hero&&hero.cat==="أطباء"?"دكتور ":"")+STATE.spec):nounOf(STATE.cat))+" ليك";
   var cities={}; PROV.filter(function(p){return p.cat===STATE.cat}).forEach(function(p){ if(p.area) cities[p.area]=(cities[p.area]||0)+1 });
   var topCities=Object.keys(cities).sort(function(a,b){return cities[b]-cities[a]}).slice(0,5);
@@ -257,9 +260,13 @@ function resultsView(){
   return '<div class="rhead"><button class="back" id="back" aria-label="رجوع">'+IC.back+'</button><h1>'+esc(title)+'</h1><span style="width:42px"></span></div>'+
     '<div class="chips">'+topCities.map(function(c){return '<button class="chip" data-city="'+esc(c)+'" aria-pressed="'+(STATE.city===c)+'">'+esc(c)+'</button>'}).join("")+'</div>'+
     '<div class="shead"><h2>'+esc(heroTitle)+'</h2></div>'+heroCard(hero,heroTitle)+
-    '<div class="shead"><h2>'+pool.length+' '+esc(STATE.spec||nounOf(STATE.cat))+' قريب منك</h2><span class="all">الأقرب أولًا</span></div>'+
-    '<div class="rows">'+(shown.map(rowCard).join("")||'<div class="empty">مفيش نتايج مطابقة</div>')+'</div>'+
-    (pool.length>shown.length?'<button class="more" id="more">اعرض الـ'+pool.length+' نتيجة كلهم</button>':'');
+    '<div class="shead"><h2>'+wd.length+' '+esc(STATE.spec||nounOf(STATE.cat))+' بمسافة محسوبة منك</h2><span class="all">الأقرب أولًا</span></div>'+
+    '<div class="rows">'+(wd.slice(0,STATE.limit).map(rowCard).join("")||'<div class="empty">مفيش نتايج مطابقة</div>')+'</div>'+
+    (wd.length>STATE.limit?'<button class="more" id="more">اعرض الـ'+wd.length+' نتيجة كلهم</button>':'')+
+    (nd.length?'<div class="shead"><h2>'+nd.length+' '+esc(STATE.spec||nounOf(STATE.cat))+' من غير إحداثيات</h2><span class="all">بالمدينة</span></div>'+
+      '<div class="nodgeo">العنوان مكتوب بس النقطة على الخريطة مش متسجلة، فمش بنحسب لهم مسافة — دول مجمّعين بالمدينة.</div>'+
+      '<div class="rows">'+nd.slice(0,STATE.ndAll?999:20).map(rowCard).join("")+'</div>'+
+      (nd.length>20&&!STATE.ndAll?'<button class="more" id="more2">اعرض الباقي ('+(nd.length-20)+')</button>':''):'');
 }
 function nav(){
   return '<nav class="nav"><div class="in">'+
@@ -612,6 +619,7 @@ function bind(){
   var sh=el("sheet"); if(sh)sh.onclick=function(e){ if(e.target===sh)sh.classList.remove("on") };
   var bk=el("back"); if(bk)bk.onclick=function(){ go("home") };
   var mo=el("more"); if(mo)mo.onclick=function(){ STATE.limit=999; render() };
+  var m2=el("more2"); if(m2)m2.onclick=function(){ var n=document.querySelectorAll(".rows")[1]; if(n){ var extra=Array.prototype.slice.call(n.children).slice(20); } STATE.ndAll=true; render() };
   var geo=el("geo"); if(geo)geo.onclick=function(){
     geo.disabled=true; geo.textContent="بنجيب موقعك…";
     if(!navigator.geolocation){ geo.textContent="المتصفح مش بيدعم الموقع"; return }

@@ -322,3 +322,5 @@ a.more{display:block;text-align:center}
   color:var(--text);font:inherit;font-size:15px;padding:12px;margin:8px 0 4px;resize:vertical}
 .editbox .fld{margin:6px 0}
 .editbox .fld textarea{min-height:70px}
+.nodgeo{background:rgba(127,215,191,.06);border:1px dashed var(--line);border-radius:14px;padding:10px 12px;
+  color:var(--muted);font-size:12.5px;line-height:1.7;margin:0 0 8px}
