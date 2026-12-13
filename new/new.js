@@ -358,6 +358,7 @@ function boot(){
     DATA=res[0]||[]; POP=res[1]||{items:[]}; WA=res[2]||{};
     var re=/href="\/p\/([a-z0-9]+)\/">([^<]+)</g,m2; while((m2=re.exec(res[3]||""))){ IDS[nrm(m2[2])]=m2[1] }
     findCenter(); buildModel(); if(/results/.test(location.hash))STATE.view="results";
+    if(/^#specs/.test(location.hash)) STATE.specOpen=true;
     var sm=/spec=([^&]+)/.exec(location.hash); if(sm){ try{ STATE.spec=decodeURIComponent(sm[1]) }catch(e){} }
     if(/acc/.test(location.hash)){STATE.view="acc"; if(/acc-doc/.test(location.hash)){STATE.acc.role="doctor";STATE.acc.step=1} else if(/acc-vis/.test(location.hash)){STATE.acc.role="visitor";STATE.acc.step=1}}
     render();
