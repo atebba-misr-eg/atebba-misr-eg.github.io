@@ -614,7 +614,8 @@ function bind(){
     n.onclick=function(e){ if(e.target.closest("a"))return; var k=+n.getAttribute("data-ad"), A=adItems(), a=A[k];
       if(a&&(a.offer||a.vip||/عرض لفترة محدودة/.test((a.title||"")+(a.text||"")))){ e.preventDefault(); goPage("advertise") } };
   });
-  document.querySelectorAll("[data-detail]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); var q=selOf(n.getAttribute("data-detail")); if(!q)return; STATE.prev=STATE.view; STATE.sel=q; STATE.view="detail"; pushView(); render(); window.scrollTo(0,0) } });
+  document.querySelectorAll("[data-detail]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); var q=selOf(n.getAttribute("data-detail")); if(!q)return; STATE.prev=STATE.view; STATE.sel=q; STATE.view="detail"; pushView(); render();
+      ev("view-listing",{name:q.name,spec:q.spec||q.type||q.cat,pid:q.id}); window.scrollTo(0,0) } });
   var db=el("detback"); if(db)db.onclick=function(){ STATE.view=STATE.prev||"home"; render(); window.scrollTo(0,0) };
   var ds=el("detshare"); if(ds)ds.onclick=function(){ var p=STATE.sel; if(!p)return; var u=SITE+"/p/"+p.id+"/";
     if(navigator.share){ navigator.share({title:p.name,url:u}).catch(function(){}) } else if(navigator.clipboard){ navigator.clipboard.writeText(u); ds.setAttribute("aria-label","اتنسخ") } };
