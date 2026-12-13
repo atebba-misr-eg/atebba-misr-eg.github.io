@@ -246,3 +246,33 @@ ul.feat{margin:0 0 4px;padding-inline-start:16px;display:grid;gap:5px;font-size:
 .okcard span{display:block;font-weight:600;font-size:13px;color:var(--muted)}
 .okcard b{display:block;margin-top:10px;font-size:14px}
 .okcard .pbtn{margin-top:10px}
+
+/* ---------- صفحة كارت المكان ---------- */
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.dtop{display:flex;gap:12px;align-items:flex-start}
+.dwho{flex:1;min-width:0}
+.dwho h2{margin:0;font-size:19px;font-weight:800}
+.dwho>span{display:block;color:var(--muted);font-size:13.5px;margin-top:3px}
+.dwho .metas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dph{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0 0}
+.dph img{width:100%;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
+.dacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dacts .btn{flex:1 1 auto}
+.dacts .btn.icon{flex:0 0 46px;width:46px;justify-content:center;padding:0}
+.sect{margin-top:14px}
+.sect h3{margin:0 0 6px;font-size:14.5px;font-weight:800;color:var(--text)}
+.sect p{margin:0;color:var(--muted);font-size:14px;line-height:1.85}
+.svcs{display:flex;flex-wrap:wrap;gap:6px}
+.svc{background:rgba(127,215,191,.08);border:1px solid var(--line);border-radius:11px;padding:6px 11px;font-size:13px;color:var(--text)}
+.brow{display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:13.5px;padding:6px 0;border-bottom:1px solid var(--line)}
+.brow:last-child{border-bottom:0}
+.brow svg{width:15px;height:15px;color:var(--mint);flex:0 0 auto;margin-top:2px}
+.dacts .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 14px;border-radius:14px;
+  background:rgba(127,215,191,.08);border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--text)}
+.dacts .btn.primary{background:var(--mint);color:var(--mint-ink);border-color:var(--mint)}
+.dacts .btn svg{width:17px;height:17px;flex:0 0 auto}
+.dacts .btn.icon{flex:0 0 46px;width:46px;padding:0}
+.dph img{height:150px}
+a.more{display:block;text-align:center}
+.dwho .dkind{display:block;color:var(--text);font-size:16px;font-weight:800;margin-top:0}
+.dwho .dkind+.metas{margin-top:8px}
