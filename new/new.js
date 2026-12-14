@@ -73,7 +73,7 @@ function catOf(r){
   if(t==="مستشفى")return "مستشفيات";
   return "أخرى";
 }
-function isVip(r){ var v=nrm(r["مميز"]).toLowerCase(); if(v==="نعم"||v==="ذهبي"||v==="أحمر"||v==="احمر")return 1; return nrm(r["الباقة"]).toLowerCase()==="vip"?1:0 }
+function isVip(r){ var v=nrm(r["مميز"]).toLowerCase(); var ok=(v==="نعم"||v==="ذهبي"||v==="أحمر"||v==="احمر")||nrm(r["الباقة"]).toLowerCase()==="vip"; if(!ok)return 0; var e=nrm(r["اشتراك_الى"]||r["اشتراك_إلى"]).slice(0,10); if(e&&e<todayISO())return 0; return 1 }
 function buildModel(){
   var by={},i,r,lid,c;
   for(i=0;i<DATA.length;i++){

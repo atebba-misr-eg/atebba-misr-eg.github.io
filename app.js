@@ -96,7 +96,7 @@ function nearTap(){const b=$("near");nearMsg("");if(userPos){userPos=null;b.text
 function todayISO(){var t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}
 function vipTier(d){var v=String(d["مميز"]||"").trim().toLowerCase();if(v=="أحمر"||v=="احمر"||v=="red")return "red";if(v=="نعم"||v=="ذهبي"||v=="gold")return "gold";if(String(d["الباقة"]||"").trim().toLowerCase()!="vip")return "";var e=String(d["اشتراك_الى"]||d["اشتراك_إلى"]||"").trim().slice(0,10);return e?(e>=todayISO()?"gold":""):"gold"}
 function vipRank(t){return t=="gold"?0:t=="red"?1:2}
-function vipFeatured(d){var v=String(d["مميز"]||"").trim().toLowerCase();return v=="نعم"||v=="ذهبي"||v=="أحمر"||v=="احمر"||v=="gold"||v=="red"}
+function vipFeatured(d){if(vipTier(d))return true;var v=String(d["مميز"]||"").trim().toLowerCase();if(!(v=="نعم"||v=="ذهبي"||v=="أحمر"||v=="احمر"||v=="gold"||v=="red"))return false;var e=String(d["اشتراك_الى"]||d["اشتراك_إلى"]||"").trim().slice(0,10);return e?e>=todayISO():true}
 function isVip(d){return vipTier(d)!==""}
 function photoOf(d){return String(d["صور"]||"").split(/[;،,\n]/).map(function(x){return x.trim()}).filter(Boolean)}
 function photoHtml(d){var p=photoOf(d),n=String(d["الاسم"]||"").replace(/^\s*(أ\.\s*د\.?|د\.|دكتور|دكتورة)\s*/,"").trim();if(p.length)return '<img class="vp" src="'+esc(p[0])+'" alt="'+esc(d["الاسم"])+'" loading="lazy">';return '<i class="av vav">'+esc(n?n.charAt(0):"⭐")+'</i>'}
