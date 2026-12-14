@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+# ملفات البيانات الداخلية وأدوات البناء: مش للفهرسة
+Disallow: /data.csv
+Disallow: /pending.csv
+Disallow: /stats/
+Disallow: /tools/
+Disallow: /new/
+Disallow: /t/
+Disallow: /test/
+Disallow: /push-test/
+
+Sitemap: https://atebba-misr-eg.github.io/sitemap.xml

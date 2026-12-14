@@ -1,0 +1,158 @@
+{
+ "style": "fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round",
+ "icons": {
+  "heart": "<image href='i/heart.webp' width='24' height='24'/>",
+  "lungs": "<image href='i/lungs.webp' width='24' height='24'/>",
+  "stomach": "<image href='i/stomach.webp' width='24' height='24'/>",
+  "liver": "<image href='i/liver.webp' width='24' height='24'/>",
+  "tooth": "<image href='i/tooth.webp' width='24' height='24'/>",
+  "eye": "<image href='i/eye.webp' width='24' height='24'/>",
+  "ear": "<image href='i/ear.webp' width='24' height='24'/>",
+  "child": "<image href='i/child.webp' width='24' height='24'/>",
+  "mother": "<image href='i/mother.webp' width='24' height='24'/>",
+  "brain": "<image href='i/brain.webp' width='24' height='24'/>",
+  "kidney": "<image href='i/kidney.webp' width='24' height='24'/>",
+  "aesthetic": "<image href='i/aesthetic.webp' width='24' height='24'/>",
+  "surgery": "<image href='i/surgery.webp' width='24' height='24'/>",
+  "derma": "<image href='i/derma.webp' width='24' height='24'/>",
+  "nutrition": "<image href='i/nutrition.webp' width='24' height='24'/>",
+  "lab": "<image href='i/lab.webp' width='24' height='24'/>",
+  "radiology": "<image href='i/radiology.webp' width='24' height='24'/>",
+  "pharmacy": "<image href='i/pharmacy.webp' width='24' height='24'/>",
+  "hospital": "<image href='i/hospital.webp' width='24' height='24'/>",
+  "clinic": "<image href='i/clinic.webp' width='24' height='24'/>",
+  "bone": "<image href='i/bone.webp' width='24' height='24'/>",
+  "oncology": "<image href='i/oncology.webp' width='24' height='24'/>",
+  "diabetes": "<image href='i/diabetes.webp' width='24' height='24'/>",
+  "allergy": "<image href='i/allergy.webp' width='24' height='24'/>",
+  "emergency": "<image href='i/emergency.webp' width='24' height='24'/>",
+  "internal": "<image href='i/internal.webp' width='24' height='24'/>",
+  "speech": "<image href='i/speech.webp' width='24' height='24'/>",
+  "physio": "<image href='i/physio.webp' width='24' height='24'/>",
+  "echo": "<image href='i/echo.webp' width='24' height='24'/>",
+  "spine": "<image href='i/spine.webp' width='24' height='24'/>",
+  "stethoscope": "<image href='i/internal.webp' width='24' height='24'/>"
+ },
+ "rules": [
+  [
+   "echo",
+   "إيكو|ايكو"
+  ],
+  [
+   "heart",
+   "قلب"
+  ],
+  [
+   "lungs",
+   "صدر"
+  ],
+  [
+   "internal",
+   "باطنة|ممارسة"
+  ],
+  [
+   "stomach",
+   "جهاز هضمي|هضمي|معدة|قولون|بطن|مناظير"
+  ],
+  [
+   "liver",
+   "كبد"
+  ],
+  [
+   "tooth",
+   "أسنان|اسنان"
+  ],
+  [
+   "eye",
+   "عيون|رمد|بصر"
+  ],
+  [
+   "ear",
+   "أنف|انف|أذن|اذن|سمع|توازن"
+  ],
+  [
+   "child",
+   "أطفال|اطفال|حديثي"
+  ],
+  [
+   "mother",
+   "نساء|توليد|إنجاب|انجاب|ذكورة|ذكور"
+  ],
+  [
+   "brain",
+   "مخ|أعصاب|اعصاب|نفسي|نفسية"
+  ],
+  [
+   "kidney",
+   "مسالك|بولية|كلى|كلي"
+  ],
+  [
+   "aesthetic",
+   "تجميل|حروق|يد"
+  ],
+  [
+   "surgery",
+   "جراحة"
+  ],
+  [
+   "speech",
+   "تخاطب"
+  ],
+  [
+   "physio",
+   "علاج طبيعي"
+  ],
+  [
+   "derma",
+   "جلد|شعر"
+  ],
+  [
+   "nutrition",
+   "تغذية"
+  ],
+  [
+   "lab",
+   "معمل|تحاليل"
+  ],
+  [
+   "radiology",
+   "أشعة|اشعة"
+  ],
+  [
+   "pharmacy",
+   "صيدل"
+  ],
+  [
+   "hospital",
+   "مستشفى|مستشفيات"
+  ],
+  [
+   "clinic",
+   "المراكز الطبية|مركز طبي|مراكز طبية|عيادة|عيادات|مركز متخصص|مراكز متخصصة"
+  ],
+  [
+   "spine",
+   "عمود فقري"
+  ],
+  [
+   "bone",
+   "عظام|مفاصل"
+  ],
+  [
+   "oncology",
+   "أورام|اورام"
+  ],
+  [
+   "diabetes",
+   "سكر|غدد|هرمون"
+  ],
+  [
+   "allergy",
+   "حساسية|مناعة"
+  ],
+  [
+   "emergency",
+   "طوارئ|عام|أسرة|اسرة"
+  ]
+ ]
+}
