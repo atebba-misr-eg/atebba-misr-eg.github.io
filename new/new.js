@@ -311,7 +311,7 @@ function accUserView(a){
     '</div>';
 }
 /* ---------- الصفحات الثابتة (منقولة من الموقع الحالي) ---------- */
-var WA_NUM="201147515077", APK="https://miadak-review.rizkm781.workers.dev/dl?f=miadak-2.7.apk", SUBMIT="https://miadak-review.rizkm781.workers.dev/submit";
+var WA_NUM="201147515077", APK="https://miadak-review.rizkm781.workers.dev/dl?f=miadak-2.8.apk", SUBMIT="https://miadak-review.rizkm781.workers.dev/submit";
 function waHref(t){ return "https://wa.me/"+WA_NUM+"?text="+encodeURIComponent(t) }
 function pbtn(txt,msg,alt){ return '<a class="pbtn'+(alt?' alt':'')+'" target="_blank" rel="noopener" href="'+waHref(msg)+'">'+txt+'</a>' }
 var TYPES=["دكتور","صيدلية","معمل تحاليل","مركز طبي","مركز أشعة","مستشفى","أخرى"];
@@ -352,7 +352,7 @@ register:{t:"سجل نفسك",h:function(){return ''+
 app:{t:"نزّل التطبيق",h:function(){return ''+
  '<p class="lead">تطبيق ميعادك على أندرويد — نفس الدليل اللي في الموقع، بيفتح أسرع وبيشتغل من غير ما تفتح المتصفح كل مرة.</p>'+
  '<a class="pbtn" href="'+APK+'">📲 نزّل التطبيق (APK)</a>'+
- '<div class="qrbox"><img src="/qr-app.png?v=2" alt="كود تحميل التطبيق" width="132" height="132"><span>أو امسح الكود بكاميرا الموبايل وهيفتحلك نفس رابط التنزيل.</span></div>'+
+ '<div class="qrbox"><img src="/qr-app.png?v=3" alt="كود تحميل التطبيق" width="132" height="132"><span>أو امسح الكود بكاميرا الموبايل وهيفتحلك نفس رابط التنزيل.</span></div>'+
  '<h3>خطوات التنزيل</h3><ul>'+
    '<li>دوس على زر التنزيل فوق.</li>'+
    '<li>لو المتصفح سألك «السماح بتثبيت التطبيقات من هذا المصدر»، اختار السماح.</li>'+
