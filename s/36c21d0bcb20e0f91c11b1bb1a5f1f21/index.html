@@ -41,7 +41,7 @@ button{flex:1;border:0;background:#14b8a6;color:#04231f;border-radius:12px;paddi
 <p class="f" id="f">بيحمّل...</p>
 <script>
 (function(){
-  var STATS="/stats.json", REG="/stats/reg-today.json";
+  var STATS="stats.json", REG="/stats/reg-today.json";
   function n(v){ return (v===null||v===undefined||v===""||isNaN(Number(v)))?null:Number(v); }
   function f(v){ var x=n(v); return x===null?null:x.toLocaleString("en-US"); }
   function cell(k,v,wide){ return '<div class="c'+(wide?' wide':'')+'"><div class="k">'+k+'</div><div class="v'+(v===null?' na':'')+'">'+(v===null?'غير متاح':v)+'</div></div>'; }

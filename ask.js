@@ -47,20 +47,12 @@ var KID=/ابني|ابنى|بنتي|بنتى|طفل|طفله|اطفال|رضيع
 function specSym(q){for(var i=0;i<SYM.length;i++){if(SYM[i][1].test(q)){for(var j=0;j<SPECS.length;j++){if(SPECS[j][0]==SYM[i][0])return SPECS[j]}}}return null}
 function childQ(q){return KID.test(q)}
 function rowText(d){return N((d["التخصص"]||"")+" "+(d["النوع"]||"")+" "+(d["الاسم"]||""))}
-function specOf(q){var s=specSym(q);if(s)return s;for(var i=0;i<SPECS.length;i++){if(SPECS[i][1].test(q))return SPECS[i]}return null}
-function rowMatch(d,sp){var t=N((d["التخصص"]||"")+" "+(d["النوع"]||"")),n=N(d["النوع"]);
- if(sp[0]=="صيدلية")return n.indexOf("صيدل")>-1;
- if(sp[0]=="تحاليل")return n.indexOf("معمل")>-1||t.indexOf("تحاليل")>-1;
- if(sp[0]=="أشعة")return n.indexOf("اشعه")>-1||t.indexOf("اشعه")>-1;
- if(sp[0]=="مستشفى")return n.indexOf("مستشف")>-1||n.indexOf("مركز طبي")>-1;
- if(sp[0]=="جراحة"){return t.indexOf("جراح")>-1}
- if(sp[0]=="نفسي")return t.indexOf("نفس")>-1;
- if(sp[0]=="جلدية")return /جلديه|جلد|بشره|ليزر|تجميل/.test(t)&&t.indexOf("جراحه")<0;
- return sp[1].test(t)}
+function specOf(q){var s=specSym(q);if(s)return s;var hits=[];for(var i=0;i<SPECS.length;i++){if(SPECS[i][1].test(q))hits.push(SPECS[i])}if(!hits.length)return null;if(hits.length>1){var non=hits.filter(function(x){return x[0]!="أطفال"});if(non.length)return non[0]}return hits[0]}
+function canonSpec(d){var tt=N(d["التخصص"]||""),n=N(d["النوع"]||"");if(n.indexOf("صيدل")>-1)return "صيدلية";if(n.indexOf("مستشف")>-1)return "مستشفى";if(n.indexOf("معمل")>-1||tt.indexOf("تحاليل")>-1)return "تحاليل";if(n.indexOf("اشعه")>-1||tt.indexOf("اشعه")>-1)return "أشعة";if(tt.indexOf("اسنان")>-1)return "أسنان";if(tt.indexOf("اطفال")>-1)return "أطفال";if(tt.indexOf("نساء")>-1||tt.indexOf("توليد")>-1)return "نساء وتوليد";if(tt.indexOf("مخ")>-1||tt.indexOf("اعصاب")>-1)return "مخ وأعصاب";if(tt.indexOf("قلب")>-1)return "قلب";if(tt.indexOf("عظام")>-1)return "عظام";if(tt.indexOf("عيون")>-1||tt.indexOf("رمد")>-1)return "عيون";if(tt.indexOf("جلد")>-1)return "جلدية";if(tt.indexOf("انف")>-1||tt.indexOf("اذن")>-1||tt.indexOf("حنجره")>-1)return "أنف وأذن وحنجرة";if(tt.indexOf("باطنه")>-1)return "باطنة";if(tt.indexOf("مسالك")>-1)return "مسالك بولية";if(tt.indexOf("تغذيه")>-1||tt.indexOf("تخسيس")>-1)return "تغذية";if(tt.indexOf("صدر")>-1)return "صدر";if(tt.indexOf("اورام")>-1)return "أورام";if(tt.indexOf("تخاطب")>-1||tt.indexOf("نطق")>-1)return "تخاطب";if(tt.indexOf("جراح")>-1)return "جراحة";if(tt.indexOf("نفس")>-1)return "نفسي";if(tt.indexOf("علاج طبيعي")>-1)return "علاج طبيعي";return ""}function rowMatch(d,sp){return canonSpec(d)===sp[0]}
 function areas(){var m={};(typeof data!="undefined"?data:[]).forEach(function(d){var a=d["المنطقة"];if(a)m[N(a)]=a;var g=d["المحافظة"];if(g)m[N(g)]=g});m[N("الشرقية")]="الشرقية";return m}
 function areaOf(q){var m=areas(),k=Object.keys(m).sort(function(a,b){return b.length-a.length});
  for(var i=0;i<k.length;i++){var n=k[i],s=n.replace(/^ال/,"");if(n.length>3&&q.indexOf(n)>-1)return m[n];if(s.length>3&&(" "+q).replace(/ (ب|في|ف|ل)(?=[^ ])/g," ").indexOf(" "+s)>-1)return m[n]}return ""}
-function inArea(d,a){var na=N(a);return N(d["المنطقة"])==na||N(d["المحافظة"])==na||(na=="الشرقيه"&&!d["المحافظة"])||N(d["العنوان"]).indexOf(na)>-1}
+function inArea(d,a){var na=N(a);if(!na)return false;return N(d["المنطقة"])==na||N(d["المحافظة"])==na||(na=="الشرقيه"&&!d["المحافظة"])}
 function route(q){
  var D=(typeof data!="undefined"?data:[]),sp=specOf(q),ar=areaOf(q),kid=childQ(q),alt=null,i;
  if(!sp&&kid&&/حراره|سخونيه|برد/.test(q)){for(i=0;i<SPECS.length;i++){if(SPECS[i][0]=="أطفال"){sp=SPECS[i];break}}}
@@ -77,6 +69,7 @@ function route(q){
 }
 function waBtn(t){return '<a href="https://wa.me/201147515077?text='+encodeURIComponent(t||"")+'" target="_blank" rel="noopener">💬 كلمنا على واتساب</a>'}
 var R={
+price:{k:/سعر|اسعار|أسعار|بكام|كشف بكام|الكشف كام|تمن الكشف|رسوم/,a:'ميعادك مش بيحدد أسعار الكشف — السعر بيتحدد من العيادة نفسها. تقدر تتصل بالعيادة من صفحة الدكتور، أو تسألني عن دكتور في تخصص ومدينة وأنا أوريك المتاح.'},
 reg:{k:/سجل|تسجيل|اضيف نفسي|ضيف نفسي|اضيف عيادتي|ضيف عيادتي|عيادتي|اسجل|عايز اتسجل|انضم/,a:'تقدر تسجل نفسك مجانًا من صفحة <a href="#/register" data-go>سجل نفسك</a>. املا بياناتك وهنراجعها وننشرها.'},
 ad:{k:/اعلان|اعلن|اعلانات|دعايه|اروج|ترويج|اسعار الاعلان/,a:'للإعلان على ميعادك ادخل <a href="#/advertise" data-go>أعلن معنا</a> وكلمنا على واتساب من هناك.'},
 rep:{k:/غلط|خطا|ابلاغ|بلغنا|تعديل|عدل|رقم غلط|احذف|حذف|مش صح|قديم/,a:'لو في معلومة غلط أو عايز تعدل أو تحذف بيانات، افتح صفحة الدكتور واضغط «عدّل بيانات عيادتك» أو كلمنا من <a href="#/contact" data-go>تواصل معنا</a>.'},
@@ -117,8 +110,10 @@ window.addEventListener("hashchange",vis);setTimeout(vis,300);
 p.addEventListener("click",function(e){var a=e.target.closest("a[data-go]");if(a)close_()});
 var last={sp:null,area:""};
 function ask(t){t=(t||"").trim();if(!t)return;msg(t,"u");I.value="";var q=N(t);setTimeout(function(){answer(q,t)},150)}
+function spLabel(sp){var s=sp?sp[0]:"";var nonDoc={"صيدلية":1,"تحاليل":1,"أشعة":1,"مستشفى":1};if(!s)return "";if(nonDoc[s])return s;return "دكتور "+s}
+function pl(n){return (n>=3&&n<=10)?"مدن":"مدينة"}
 function showList(rs,sp,ar){
- msg("لقيت "+rs.length+" "+E(sp[0])+" في "+E(ar)+(rs.length>5?" (بعرض أول 5)":"")+":","b");
+ msg("لقيت "+rs.length+" "+E(spLabel(sp))+" في "+E(ar)+(rs.length>5?" (بعرض أول 5)":"")+":","b");
  rs.slice(0,5).forEach(function(d){msg(card(d),"b")});
  if(rs.length>5){var b=msg('<a href="#" id="askall">اعرض كل النتائج في القائمة</a>',"b");b.querySelector("a").onclick=function(e){e.preventDefault();var qi=document.getElementById("q");if(qi){qi.value=sp[0]+" "+ar;qi.dispatchEvent(new Event("input",{bubbles:true}))}close_();location.hash="";window.scrollTo(0,0)}}
  chips([]);
@@ -134,6 +129,9 @@ function localAnswer(q,raw){
  if(!sp&&!ar){
   var ex=D.filter(function(d){var n=N(d["الاسم"]).replace(/^(د |دكتور |دكتوره )/,"");return n.length>3&&q.indexOf(n)>-1}).slice(0,3);
   if(ex.length){msg("لقيت:","b");ex.forEach(function(d){msg(card(d),"b")});return}
+  if(/دكتور|دكتوره|دكتورة|طبيب|عياده|عيادة|مركز|معمل|صيدليه|صيدلية|مستشفي|مستشفى/.test(q)){
+   msg("تمام — محتاج إيه بالظبط؟ اكتب التخصص (مثال: عظام، أسنان، أطفال، جلدية، باطنة) ولو تحب المدينة كمان، وأنا أوريك المتاح عندنا.","b");
+   chips(["دكتور عظام","دكتور أسنان","دكتور أطفال","دكتور جلدية","دكتور باطنة","صيدلية","معمل تحاليل"]);return}
   msg('مش لاقي حاجة مطابقة لسؤالك ده في الدليل. جرب تكتب التخصص والمدينة (مثال: «دكتور عيون في الزقازيق»)، أو '+waBtn(raw)+' وهنساعدك نلاقي اللي محتاجه.',"b");
   chips(["دكتور عظام في الزقازيق","ازاي أسجل نفسي؟","ازاي أعلن؟"]);return;
  }
@@ -142,16 +140,18 @@ function localAnswer(q,raw){
   var ma={};all.forEach(function(d){if(d["المنطقة"])ma[d["المنطقة"]]=1});var ks=Object.keys(ma);
   var cs=ks.slice(0,6).map(function(a){return sp[0]+" في "+a});
   if(r.alt)cs.push("دكتور أطفال");
-  msg("عندنا "+all.length+" نتيجة في "+sp[0]+(r.kid?"، ولو الطفل صغير عندنا دكتور أطفال كمان":"")+". في أنهي مدينة؟","b");
-  chips(cs);return;
+  var mc={};all.forEach(function(d){var a=d["المنطقة"];if(a)mc[a]=(mc[a]||0)+1});
+  var top=Object.keys(mc).sort(function(x,y){return mc[y]-mc[x]}).slice(0,6);
+  msg("عندنا "+all.length+" "+E(spLabel(sp))+" في "+Object.keys(mc).length+" "+pl(Object.keys(mc).length)+". أشهرها: "+top.slice(0,3).map(function(a){return E(a)+" ("+mc[a]+")"}).join("، ")+". اختار مدينة:","b");
+  chips(top.map(function(a){return sp[0]+" في "+a}));return;
  }
  if(!sp&&ar){last={sp:null,area:ar};msg("تمام، محتاج إيه في "+E(ar)+"؟ دكتور (أي تخصص)، صيدلية، معمل ولا مركز أشعة؟","b");chips(["صيدلية في "+ar,"معمل في "+ar,"دكتور عظام في "+ar,"دكتور أطفال في "+ar]);return}
  last={sp:sp,area:ar};
  if(r.kind=="rows"){showList(r.rows,sp,ar);return}
- if(r.kind=="altRows"){msg("مفيش "+E(sp[0])+" متسجل في "+E(ar)+" لسه، بس عندنا دكتور أطفال في "+E(ar)+":","b");r.altRows.slice(0,5).forEach(function(d){msg(card(d),"b")});chips(["دكتور "+sp[0]+" في مدينة تانية"]);return}
+ if(r.kind=="altRows"){msg("مفيش "+E(spLabel(sp))+" متسجل في "+E(ar)+" لسه، بس عندنا دكتور أطفال في "+E(ar)+":","b");r.altRows.slice(0,5).forEach(function(d){msg(card(d),"b")});chips(["دكتور "+sp[0]+" في مدينة تانية"]);return}
  if(r.kind=="noCity"){
   var any=D.filter(function(d){return rowMatch(d,sp)}),mm={};any.forEach(function(d){if(d["المنطقة"])mm[d["المنطقة"]]=1});
-  msg("مفيش "+E(sp[0])+" متسجل في "+E(ar)+" لسه. عندنا "+any.length+" في مدن تانية، قولي أيها تحب. أو "+waBtn(raw)+".","b");
+  msg("مفيش "+E(spLabel(sp))+" متسجل في "+E(ar)+" لسه. عندنا "+any.length+" "+E(spLabel(sp))+" في "+Object.keys(mm).length+" "+pl(Object.keys(mm).length)+" تانية، قولي أيها تحب. أو "+waBtn(raw)+".","b");
   chips(Object.keys(mm).slice(0,8).map(function(a){return sp[0]+" في "+a}));return;
  }
  msg("مفيش "+E(sp[0])+" متسجل عندنا لسه. تقدر تقترح علينا من القائمة، أو "+waBtn(raw)+" ونحاول نساعدك.","b");chips(["دكتور عظام","صيدلية","معمل"]);
@@ -191,7 +191,7 @@ function answer(q,raw){
  if(r.kind!="rows"&&r.kind!="altRows"){localAnswer(q,raw);return}
  var rs=(r.kind=="rows")?r.rows:r.altRows;
  var spUsed=(r.kind=="altRows"&&r.alt)?r.alt:r.sp;
- var intro="لقيت "+rs.length+" "+E(spUsed?spUsed[0]:"")+(r.area?" في "+E(r.area):"")+(rs.length>5?" (بعرض أول 5)":"")+":";
+ var intro="لقيت "+rs.length+" "+E(spUsed?spLabel(spUsed):"")+(r.area?" في "+E(r.area):"")+(rs.length>5?" (بعرض أول 5)":"")+":";
  var wait=msg("ثواني بدور...","b");
  worker(raw,rs).then(function(a){
   var show=(a&&namesIn(a,rs)<=Math.min(5,rs.length))?safeText(a):"";
