@@ -204,7 +204,7 @@ function homeView(){
       '<span class="d">'+(p.dist!=null?fmtKm(p.dist):"")+'</span></a>';
   }).join("");
   return '<div class="hdr"><div class="logo">'+'<span class="pin">'+IC.pin+'</span>ميعادك</div><div class="sp"></div>'+
-    '<button class="rf" id="rf" type="button" aria-label="تحديث الصفحة">🔄</button><span class="citychip">'+IC.pin+' الحسينية</span><button class="burger" id="burg" aria-label="القائمة"><i></i></button></div>'+
+    '<button class="rf" id="rf" type="button" aria-label="تحديث الصفحة"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V9h-5.5"/></svg></button><span class="citychip">'+IC.pin+' الحسينية</span><button class="burger" id="burg" aria-label="القائمة"><i></i></button></div>'+
   '<div class="hello"><h1>'+helloText()+'</h1><p>إحنا في الحسينية، الشرقية · '+nearCount("أطباء")+' دكتور قريب منك</p></div>'+
   '<div class="search"><label class="box">'+IC.search+'<input id="q" type="search" placeholder="دور على دكتور أو تخصص..." value="'+esc(STATE.q)+'" aria-label="بحث"></label>'+
     '<button class="go" id="go" aria-label="ابحث">'+IC.search+'</button></div>'+
@@ -609,6 +609,7 @@ function render(){
       '<a href="#" data-page="terms">الشروط والأحكام <span>‹</span></a>'+
       '<a href="#" data-nav="acc">حسابي <span>‹</span></a>'+
       (PREVIEW?'<a href="'+SITE+'/">الموقع الحالي <span>‹</span></a>':'<a href="/old/">النسخة القديمة <span>‹</span></a>')+
+      '<a href="#" id="sheetrf" data-refresh="1">تحديث الصفحة <span>🔄</span></a>'+
       '<button class="x" id="sheetx">إغلاق</button></div></div>'+(STATE.specOpen?specPanel():'');
   bind(); adsStart();
 }
