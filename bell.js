@@ -103,9 +103,12 @@
   }, true);
 
   function boot(){
-    if(!document.getElementById('nb')) return;
-    load().then(badge).catch(function(){});
-    document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') load().then(badge).catch(function(){}); });
+    var tries = 0;
+    (function tick(){
+      if(!document.getElementById("nb")){ if(++tries < 40) setTimeout(tick, 400); return; }
+      load().then(badge).catch(function(){});
+      document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible") load().then(badge).catch(function(){}); });
+    })();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.__miadakBellLoad = load;
