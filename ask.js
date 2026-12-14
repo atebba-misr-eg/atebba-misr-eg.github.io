@@ -111,9 +111,18 @@ p.addEventListener("click",function(e){var a=e.target.closest("a[data-go]");if(a
 var last={sp:null,area:""};
 function ask(t){t=(t||"").trim();if(!t)return;msg(t,"u");I.value="";var q=N(t);setTimeout(function(){answer(q,t)},150)}
 function spLabel(sp){var s=sp?sp[0]:"";var nonDoc={"صيدلية":1,"تحاليل":1,"أشعة":1,"مستشفى":1};if(!s)return "";if(nonDoc[s])return s;return "دكتور "+s}
-function pl(n){return (n>=3&&n<=10)?"مدن":"مدينة"}
+var NOUN={"صيدلية":{one:"صيدلية واحدة",two:"صيدليتين",few:"صيدليات",many:"صيدلية"},
+ "تحاليل":{one:"معمل واحد",two:"معملين",few:"معامل",many:"معمل"},
+ "أشعة":{one:"مركز أشعة واحد",two:"مركزين أشعة",few:"مراكز أشعة",many:"مركز أشعة"},
+ "مستشفى":{one:"مستشفى واحد",two:"مستشفيين",few:"مستشفيات",many:"مستشفى"}};
+var DOCTOR={one:"دكتور واحد",two:"دكتورين",few:"دكاترة",many:"دكتور"};
+function countPhrase(sp,n){var s=sp?sp[0]:"";var f=NOUN[s]||DOCTOR;
+ if(n===1)return f.one;if(n===2)return f.two;if(n>=3&&n<=10)return n+" "+f.few;return n+" "+f.many}
+function withSpec(sp,phrase,n){var s=sp?sp[0]:"";if(!s)return phrase;if(NOUN[s])return phrase;
+ return (n<=2)?(phrase+" تخصص "+s):(phrase+" "+s)}
+function cityPhrase(n){if(n===1)return "في مدينة واحدة";if(n===2)return "في مدينتين";if(n>=3&&n<=10)return "في "+n+" مدن";return "في "+n+" مدينة"}
 function showList(rs,sp,ar){
- msg("لقيت "+rs.length+" "+E(spLabel(sp))+" في "+E(ar)+(rs.length>5?" (بعرض أول 5)":"")+":","b");
+ msg("لقيت "+E(withSpec(sp,countPhrase(sp,rs.length),rs.length))+" في "+E(ar)+(rs.length>5?" (بعرض أول 5)":"")+":","b");
  rs.slice(0,5).forEach(function(d){msg(card(d),"b")});
  if(rs.length>5){var b=msg('<a href="#" id="askall">اعرض كل النتائج في القائمة</a>',"b");b.querySelector("a").onclick=function(e){e.preventDefault();var qi=document.getElementById("q");if(qi){qi.value=sp[0]+" "+ar;qi.dispatchEvent(new Event("input",{bubbles:true}))}close_();location.hash="";window.scrollTo(0,0)}}
  chips([]);
@@ -142,16 +151,16 @@ function localAnswer(q,raw){
   if(r.alt)cs.push("دكتور أطفال");
   var mc={};all.forEach(function(d){var a=d["المنطقة"];if(a)mc[a]=(mc[a]||0)+1});
   var top=Object.keys(mc).sort(function(x,y){return mc[y]-mc[x]}).slice(0,6);
-  msg("عندنا "+all.length+" "+E(spLabel(sp))+" في "+Object.keys(mc).length+" "+pl(Object.keys(mc).length)+". أشهرها: "+top.slice(0,3).map(function(a){return E(a)+" ("+mc[a]+")"}).join("، ")+". اختار مدينة:","b");
+  msg("عندنا "+E(withSpec(sp,countPhrase(sp,all.length),all.length))+" "+cityPhrase(Object.keys(mc).length)+". أشهرها: "+top.slice(0,3).map(function(a){return E(a)+" ("+mc[a]+")"}).join("، ")+". اختار مدينة:","b");
   chips(top.map(function(a){return sp[0]+" في "+a}));return;
  }
  if(!sp&&ar){last={sp:null,area:ar};msg("تمام، محتاج إيه في "+E(ar)+"؟ دكتور (أي تخصص)، صيدلية، معمل ولا مركز أشعة؟","b");chips(["صيدلية في "+ar,"معمل في "+ar,"دكتور عظام في "+ar,"دكتور أطفال في "+ar]);return}
  last={sp:sp,area:ar};
  if(r.kind=="rows"){showList(r.rows,sp,ar);return}
- if(r.kind=="altRows"){msg("مفيش "+E(spLabel(sp))+" متسجل في "+E(ar)+" لسه، بس عندنا دكتور أطفال في "+E(ar)+":","b");r.altRows.slice(0,5).forEach(function(d){msg(card(d),"b")});chips(["دكتور "+sp[0]+" في مدينة تانية"]);return}
+ if(r.kind=="altRows"){msg("مفيش "+E(spLabel(sp))+" متسجل في "+E(ar)+" لسه، بس عندنا "+E(withSpec(r.alt,countPhrase(r.alt,r.altRows.length),r.altRows.length))+" في "+E(ar)+":","b");r.altRows.slice(0,5).forEach(function(d){msg(card(d),"b")});chips(["دكتور "+sp[0]+" في مدينة تانية"]);return}
  if(r.kind=="noCity"){
   var any=D.filter(function(d){return rowMatch(d,sp)}),mm={};any.forEach(function(d){if(d["المنطقة"])mm[d["المنطقة"]]=1});
-  msg("مفيش "+E(spLabel(sp))+" متسجل في "+E(ar)+" لسه. عندنا "+any.length+" "+E(spLabel(sp))+" في "+Object.keys(mm).length+" "+pl(Object.keys(mm).length)+" تانية، قولي أيها تحب. أو "+waBtn(raw)+".","b");
+  msg("مفيش "+E(spLabel(sp))+" متسجل في "+E(ar)+" لسه. عندنا "+E(withSpec(sp,countPhrase(sp,any.length),any.length))+" في "+E(String(Object.keys(mm).length))+" مدن تانية، قولي أيها تحب. أو "+waBtn(raw)+".","b");
   chips(Object.keys(mm).slice(0,8).map(function(a){return sp[0]+" في "+a}));return;
  }
  msg("مفيش "+E(sp[0])+" متسجل عندنا لسه. تقدر تقترح علينا من القائمة، أو "+waBtn(raw)+" ونحاول نساعدك.","b");chips(["دكتور عظام","صيدلية","معمل"]);
@@ -164,6 +173,7 @@ function relevant(q){var D=(typeof data!="undefined"?data:[]),sp=specOf(q),ar=ar
 function line(d){return [d["الاسم"],d["التخصص"]||d["النوع"],d["المنطقة"]].filter(Boolean).join(" - ")}
 function clean(t){return (t||"").toString().replace(/<[^>]*>/g," ").replace(/https?:\/\/\S+/g,"").replace(/[0-9\u0660-\u0669+][0-9\u0660-\u0669\s\-]{5,}[0-9\u0660-\u0669]/g,"").replace(/\s+/g," ").trim().slice(0,600)}
 function numClaim(a){return /[0-9\u0660-\u0669]|اتنين|اثنين|دكتورين|دكتورتين|تلات|ثلاث|اربعه|أربعه|خمسه|سته|سبعه|تمانيه|تمنيه|تسعه|عشره|نتيجتين|كذا/.test(a||"")}
+var BADPH=/دكتورةين|دكتورتين|دكاترتين|دكتورهين|(?:^|[^\u0621-\u064A0-9٠-٩])(?:[1-9]|10|١|٢|٣|٤|٥|٦|٧|٨|٩|١٠)\s+(دكتور|دكتورة|صيدلية|معمل|مستشفى|مركز)(?![ء-ي])/;
 function safeText(a){var parts=String(a||"").split(/(?<=[.!؟])\s+|(?<=،)\s+/);var keep=parts.filter(function(p){return p&&!numClaim(p)});return keep.join(" ").replace(/\s+/g," ").trim()}
 function namesIn(a,rs){var A=N(a||"");return rs.filter(function(d){var n=N(d["الاسم"]).replace(/^(ا\.د |ا د |د |دكتور |دكتوره )/,"");return n.length>3&&A.indexOf(n)>-1}).length}
 var STOP=N("و في موجود موجوده متخصص متخصصه هو هي ده دي اللي عنده عندها ممكن تقدر تقدري تكلم اتصل او لو علي على من الي بس كمان برضو يقدر يوجد متاح متاحه ليه ليها اللى له لها عيادة عياده بتاع بتاعه في فى").split(" ");
@@ -191,10 +201,10 @@ function answer(q,raw){
  if(r.kind!="rows"&&r.kind!="altRows"){localAnswer(q,raw);return}
  var rs=(r.kind=="rows")?r.rows:r.altRows;
  var spUsed=(r.kind=="altRows"&&r.alt)?r.alt:r.sp;
- var intro="لقيت "+rs.length+" "+E(spUsed?spLabel(spUsed):"")+(r.area?" في "+E(r.area):"")+(rs.length>5?" (بعرض أول 5)":"")+":";
+ var intro="لقيت "+E(withSpec(spUsed,countPhrase(spUsed,rs.length),rs.length))+(r.area?" في "+E(r.area):"")+(rs.length>5?" (بعرض أول 5)":"")+":";
  var wait=msg("ثواني بدور...","b");
  worker(raw,rs).then(function(a){
-  var show=(a&&namesIn(a,rs)<=Math.min(5,rs.length))?safeText(a):"";
+  var show=(a&&!BADPH.test(a)&&namesIn(a,rs)<=Math.min(5,rs.length))?safeText(a):"";
   wait.innerHTML=E(intro)+(show?'<div style="margin-top:2px;color:#33534f">'+E(show)+'</div>':"");
   rs.slice(0,5).forEach(function(d){msg(card(d),"b")});M.scrollTop=M.scrollHeight}).catch(function(){if(wait.parentNode)wait.parentNode.removeChild(wait);localAnswer(q,raw)})
 }
