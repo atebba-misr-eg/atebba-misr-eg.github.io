@@ -27,6 +27,42 @@ function csvRows(t) {
   return n - 1;
 }
 
+function csvFields(line) {
+  const out = []; let f = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) { if (c === '"') { if (line[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { out.push(f); f = ''; }
+    else f += c;
+  }
+  out.push(f); return out;
+}
+// عدد الكروت المميزة المتوقع من data.csv — الفحص بيقارن بيه بدل ما يفترض إن فيه مميز دايمًا
+function expectedVip(t) {
+  t = t.replace(/^\uFEFF/, '');
+  const lines = []; let cur = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c === '"') { q = !q; cur += c; continue; }
+    if (!q && (c === '\n' || c === '\r')) { if (c === '\r' && t[i+1] === '\n') i++; lines.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  if (cur) lines.push(cur);
+  if (!lines.length) return 0;
+  const hdr = csvFields(lines[0]).map(s => s.trim());
+  const iVip = hdr.indexOf('مميز'), iPkg = hdr.indexOf('الباقة');
+  let n = 0;
+  for (const l of lines.slice(1)) {
+    if (!l.trim()) continue;
+    const f = csvFields(l);
+    const v = (f[iVip] || '').trim().toLowerCase();
+    const p = (f[iPkg] || '').trim().toLowerCase();
+    if (['نعم','ذهبي','أحمر','احمر'].includes(v) || p === 'vip') n++;
+  }
+  return n;
+}
+
 async function loadLocal() {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   return {html, get: async u => {
@@ -99,7 +135,8 @@ if (LIVE) {
   const r = await countCards(cardHtml, get, rows);
   console.log(JSON.stringify({site: BASE, rows, ...r}));
   if (r.cards === 0) fail('الصفحة الحية مفيش فيها كروت');
-  if (r.vip === 0) fail('الصفحة الحية مفيش فيها كارت مميز');
+  const ev = expectedVip(csv);
+  if (r.vip !== ev) fail('الكروت المميزة على الموقع الحي (' + r.vip + ') مش مطابقة لـ data.csv (' + ev + ')');
   if (r.ads === 0) fail('الصفحة الحية مفيش فيها إعلانات');
   if (r.badtier && r.badtier.length) fail('قيمة تمييز مش معروفة: ' + r.badtier.join(', '));
   ok('الموقع الحي سليم: ' + r.cards + ' كارت، ' + r.vip + ' مميز، ' + r.ads + ' إعلان');
@@ -135,7 +172,8 @@ const r = await countCards(cardHtml, get, rows);
 console.log(JSON.stringify(r));
 if (r.errors.length) fail('أخطاء في التشغيل: ' + r.errors.join(' | '));
 if (r.cards === 0) fail('مفيش كروت في الصفحة محليًا');
-if (r.vip === 0) fail('مفيش كارت مميز محليًا');
+const evLocal = expectedVip(csv);
+if (r.vip !== evLocal) fail('الكروت المميزة محليًا (' + r.vip + ') مش مطابقة لـ data.csv (' + evLocal + ')');
 if (r.ads === 0) fail('مفيش إعلانات محليًا');
 if (r.badtier && r.badtier.length) fail('قيمة تمييز مش معروفة في data.csv: ' + r.badtier.join(', '));
 if (!r.calloffs) fail('مفيش أى زرار اتصال رمادى للكروت اللى من غير رقم');
