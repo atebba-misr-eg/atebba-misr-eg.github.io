@@ -204,7 +204,7 @@ function homeView(){
       '<span class="d">'+(p.dist!=null?fmtKm(p.dist):"")+'</span></a>';
   }).join("");
   return '<div class="hdr"><div class="logo">'+'<span class="pin">'+IC.pin+'</span>ميعادك</div><div class="sp"></div>'+
-    '<span class="citychip">'+IC.pin+' الحسينية</span><button class="burger" id="burg" aria-label="القائمة"><i></i></button></div>'+
+    '<button class="rf" id="rf" type="button" aria-label="تحديث الصفحة">🔄</button><span class="citychip">'+IC.pin+' الحسينية</span><button class="burger" id="burg" aria-label="القائمة"><i></i></button></div>'+
   '<div class="hello"><h1>'+helloText()+'</h1><p>إحنا في الحسينية، الشرقية · '+nearCount("أطباء")+' دكتور قريب منك</p></div>'+
   '<div class="search"><label class="box">'+IC.search+'<input id="q" type="search" placeholder="دور على دكتور أو تخصص..." value="'+esc(STATE.q)+'" aria-label="بحث"></label>'+
     '<button class="go" id="go" aria-label="ابحث">'+IC.search+'</button></div>'+
