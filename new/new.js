@@ -311,7 +311,7 @@ function accUserView(a){
     '</div>';
 }
 /* ---------- الصفحات الثابتة (منقولة من الموقع الحالي) ---------- */
-var WA_NUM="201147515077", APK="https://miadak-review.rizkm781.workers.dev/dl?f=miadak-2.6.apk", SUBMIT="https://miadak-review.rizkm781.workers.dev/submit";
+var WA_NUM="201147515077", APK="https://miadak-review.rizkm781.workers.dev/dl?f=miadak-2.7.apk", SUBMIT="https://miadak-review.rizkm781.workers.dev/submit";
 function waHref(t){ return "https://wa.me/"+WA_NUM+"?text="+encodeURIComponent(t) }
 function pbtn(txt,msg,alt){ return '<a class="pbtn'+(alt?' alt':'')+'" target="_blank" rel="noopener" href="'+waHref(msg)+'">'+txt+'</a>' }
 var TYPES=["دكتور","صيدلية","معمل تحاليل","مركز طبي","مركز أشعة","مستشفى","أخرى"];
