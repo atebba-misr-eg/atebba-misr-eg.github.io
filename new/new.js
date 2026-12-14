@@ -622,6 +622,7 @@ window.addEventListener("popstate",function(e){
   } else { STATE.view="home"; STATE.sel=null; STATE.page=""; render(); window.scrollTo(0,0) }
 });
 function go(v){ STATE.view=v; if(v==="results")STATE.limit=6; pushView(); render(); window.scrollTo(0,0); }
+window.__miadakOpenSpec=function(spec,city){ try{ STATE.spec=spec||""; STATE.city=city||""; STATE.q=""; if(STATE.spec)STATE.cat=""; go("results"); return true }catch(e){ return false } };
 function bind(){
   var b=el("burg"); if(b)b.onclick=function(){ el("sheet").classList.add("on") };
   var sx=el("sheetx"); if(sx)sx.onclick=function(){ el("sheet").classList.remove("on") };
