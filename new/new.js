@@ -691,10 +691,12 @@ function bind(){
   document.querySelectorAll("[data-wa]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); if(n.getAttribute("aria-disabled")==="true")return; dial(n.getAttribute("data-wa"),"wa",n) } });
   document.querySelectorAll("[data-call]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); dial(n.getAttribute("data-call"),"tel",n) } });
 }
+function bphNum(id){ var m=(window.__BPH||{})[id]; if(!m) return ""; var k=Object.keys(m); if(k.length!==1) return ""; return dec(m[k[0]]).replace(/[^0-9]/g,"") }
 function dial(id,mode,node){
   fetch(API+encodeURIComponent(id),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
     var list=String((j&&j.p)||"").split("/").filter(Boolean).map(function(v){return dec(v).replace(/[^0-9]/g,"")});
     var mob=list.filter(function(n){return /^01[0125][0-9]{8}$/.test(n)})[0]||list[0];
+    if(!mob) mob=bphNum(id);
     if(!mob){ node.setAttribute("aria-disabled","true"); return }
     if(mode==="wa"){ var w=mob.replace(/^0/,"20"); window.open("https://wa.me/"+w,"_blank") }
     else { location.href="tel:"+mob }
@@ -713,9 +715,10 @@ function boot(){
     fetch("/data.csv?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(parseCSV).catch(function(){return[]}),
     fetch("/popular.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return{items:[]}}),
     fetch("/wa.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return{}}),
-    fetch("/all/?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).catch(function(){return""})
+    fetch("/all/?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).catch(function(){return""}),
+    fetch("/branch-phones.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return{}})
   ]).then(function(res){
-    DATA=res[0]||[]; POP=res[1]||{items:[]}; WA=res[2]||{};
+    DATA=res[0]||[]; POP=res[1]||{items:[]}; WA=res[2]||{}; window.__BPH=res[4]||{};
     var re=/href="\/p\/([a-z0-9]+)\/">([^<]+)</g,m2; while((m2=re.exec(res[3]||""))){ IDS[nrm(m2[2])]=m2[1] }
     findCenter(); buildModel(); if(/results/.test(location.hash))STATE.view="results";
     if(/^#specs/.test(location.hash)) STATE.specOpen=true;
