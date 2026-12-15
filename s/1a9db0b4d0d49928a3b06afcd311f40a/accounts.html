@@ -22,6 +22,22 @@ table{border-collapse:collapse;width:100%;margin:0 0 22px;border:1px solid #1d6a
 thead th{background:#12544a;color:#9fe6d2;text-align:right;padding:12px 10px;font-weight:800;font-size:16px}
 tbody td{padding:12px 10px;border-top:1px solid #17453d;color:#e2f0ec;vertical-align:top;word-break:break-word}
 tbody tr:nth-child(even){background:#0e453d}
+tr.added td{background:#0f5a4d}
+tr.added td:first-child{color:#7fe0c8;font-weight:800}
+.del{background:#5c1f1f;color:#ffd9d9;border:1px solid #8a3b3b;border-radius:9px;font-size:14px;padding:4px 10px;margin-inline-start:8px;font-family:inherit}
+.addbox{background:#0d4b41;border:1px solid #1d6a5e;border-radius:16px;padding:14px 14px 10px;margin:0 0 26px}
+.addh{margin:0 0 6px;border:0;font-size:21px;color:#7fe0c8}
+.addp{margin:0 0 12px;font-size:16px;color:#bfe0d7}
+.lbl{display:block;font-size:16px;font-weight:700;color:#9fe6d2;margin:10px 0 6px}
+#af input,#af select{width:100%;font-size:17px;font-family:inherit;padding:13px 12px;border-radius:12px;border:1px solid #2a7a6c;background:#0a3831;color:#fff;-webkit-appearance:none;appearance:none}
+#af input::placeholder{color:#6fa79b}
+#f-add{width:100%;margin:16px 0 6px;padding:15px;font-size:19px;font-weight:800;font-family:inherit;border:0;border-radius:13px;background:#12c08f;color:#06231d}
+#f-add:active{background:#0ea87c}
+.msg{min-height:24px;font-size:16px;font-weight:700;color:#7fe0c8}
+.msg.err{color:#ff9d9d}
+.keep{font-size:14.5px;color:#8fbdb2;margin:6px 0 10px;line-height:1.7}
+#expo summary{font-size:15px;color:#9fe6d2;cursor:pointer}
+#expotxt{width:100%;margin-top:8px;font-size:14px;font-family:inherit;background:#0a3831;color:#e2f0ec;border:1px solid #2a7a6c;border-radius:10px;padding:8px;direction:ltr;text-align:left}
 @media (max-width:640px){
   table,tbody,tr,td{display:block;width:100%}
   table{border:0;border-radius:0;overflow:visible}
@@ -31,6 +47,7 @@ tbody tr:nth-child(even){background:#0e453d}
   tbody td{border:0;padding:7px 0;display:flex;gap:10px;align-items:flex-start;font-size:17px}
   tbody td::before{content:attr(data-label);color:#9fe6d2;font-weight:800;font-size:15px;flex:0 0 92px;padding-top:1px}
   tbody td[data-label="#"]::before{content:"#"}
+  tbody td:empty{display:none}
 }
 </style><!--miadak-seo:start-->
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -46,16 +63,130 @@ tbody tr:nth-child(even){background:#0e453d}
 <!--miadak-seo:end-->
 </head>
 <body><div class="wrap">
+
+<section class="addbox" id="addbox">
+  <h2 class="addh">➕ إضافة حساب</h2>
+  <p class="addp">اكتب اسم الحساب والإيميل، واضغط «إضافة». بيظهر في القائمة على طول وبيتحفظ لوحده.</p>
+  <form id="af" autocomplete="off">
+    <label class="lbl" for="f-sec">القسم</label>
+    <select id="f-sec">
+      <option value="ميعادك">ميعادك</option>
+      <option value="M&amp;Y Group">M&amp;Y Group</option>
+      <option value="شخصي">شخصي</option>
+    </select>
+
+    <label class="lbl" for="f-name">اسم الحساب / الخدمة</label>
+    <input id="f-name" type="text" inputmode="text" placeholder="مثال: Figma" required>
+
+    <label class="lbl" for="f-mail">الإيميل / اليوزر</label>
+    <input id="f-mail" type="text" inputmode="email" dir="ltr" placeholder="name@example.com" required>
+
+    <label class="lbl" for="f-note">ملاحظة (اختياري)</label>
+    <input id="f-note" type="text" inputmode="text" placeholder="مثال: للحساب الشخصي">
+
+    <button type="submit" id="f-add">إضافة</button>
+    <div id="f-msg" class="msg" role="status" aria-live="polite"></div>
+  </form>
+  <p class="keep">الحسابات اللي بتضيفها بتتحفظ على الجهاز والمتصفح ده بس (مش بتتبعت لحد)، وبتظهر فوق في القسم اللي تختاره.</p>
+  <details id="expo">
+    <summary>نسخة احتياطية من اللي أضفته</summary>
+    <textarea id="expotxt" readonly rows="4"></textarea>
+  </details>
+</section>
+
 <h1>حسابات محمد — كل الحسابات</h1>
 <p><b>تاريخ التصدير:</b> ١٥ ديسمبر ٢٠٢٦ · <b>المصدر:</b> تاب «حسابات» فى داشبورد Activity Command Center</p>
 <p><b>عدد الحسابات:</b> 26 حساب (٢٧ صف فى التاب: صف «الداشبورد» اندمج مع «كلاودفلير» لأنه نفس الحساب، وحساب فيسبوك الشخصي ظاهر فى القسمين لأنه هو نفسه اللى بيدير الصفحة)</p>
 <p>مفيش فى الملف أى باسورد أو مفتاح أو توكن أو كود استرجاع. أسماء الحسابات والإيميلات بس، ومن غير أى بيانات دكاترة أو أرقام من الدليل.</p>
 <h2>١) ميعادك (17)</h2>
-<table><thead><tr><th>#</th><th>الخدمة</th><th>الإيميل / اليوزر</th><th>الحالة</th><th>مين بيديره</th><th>ملاحظات</th></tr></thead><tbody><tr><td data-label="#">1</td><td data-label="الخدمة">GitHub — كود الموقع</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">المستودع atebba-misr-eg · الموقع نفسه شغال من GitHub Pages</td></tr><tr><td data-label="#">2</td><td data-label="الخدمة">Cloudflare — استضافة الموقع والداشبورد</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">الخدمة والتحليلات + الداشبورد (activity-center) على نفس الحساب</td></tr><tr><td data-label="#">3</td><td data-label="الخدمة">Umami Cloud — إحصائيات الزوار</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">بتعد الزوار مش الزيارات</td></tr><tr><td data-label="#">4</td><td data-label="الخدمة">UptimeRobot — مراقبة الموقع</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">فحص كل ٥ دقايق + تنبيه إيميل</td></tr><tr><td data-label="#">5</td><td data-label="الخدمة">واتساب بيزنس ميعادك</td><td data-label="الإيميل / اليوزر">رقم واتساب ميعادك (آخره ٠٧٧)</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">مشترك</td><td data-label="ملاحظات">الوكلاء بيردوا منه — ومحمد لازم يوافق على أى رد من ١٤ ديسمبر</td></tr><tr><td data-label="#">6</td><td data-label="الخدمة">فيسبوك — صفحة ميعادك</td><td data-label="الإيميل / اليوزر">صفحة ميعادك · بإدارة حساب محمد الشخصي</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">مشترك</td><td data-label="ملاحظات">مدموج مع «حساب إدارة الصفحة» (نفس حساب محمد). النشر بهوية الصفحة بيفشل ومحتاج دوسة من محمد</td></tr><tr><td data-label="#">7</td><td data-label="الخدمة">فيسبوك — بروفايل «دعم ميعادك»</td><td data-label="الإيميل / اليوزر">رقم دعم ميعادك (آخره ٩٥٩) — مفيش إيميل</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">النشر والتعليقات منه شغال</td></tr><tr><td data-label="#">8</td><td data-label="الخدمة">إنستجرام ميعادك</td><td data-label="الإيميل / اليوزر">@miadakeg · مربوطة بصفحة فيسبوك</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">الدخول من صفحة فيسبوك</td></tr><tr><td data-label="#">9</td><td data-label="الخدمة">TikTok</td><td data-label="الإيميل / اليوزر">@miadakeg · الدخول من بروفايل «دعم ميعادك»</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">شورتس ميعادك</td></tr><tr><td data-label="#">10</td><td data-label="الخدمة">يوتيوب — قناة ميعادك</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com (Google)</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">٧ مشتركين و١٢ فيديو (١٤ ديسمبر). النشر واقف لحد ما القناة تتحقق — محتاج دقيقة من محمد</td></tr><tr><td data-label="#">11</td><td data-label="الخدمة">Google Search Console</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">كلمات البحث + خريطة الموقع</td></tr><tr><td data-label="#">12</td><td data-label="الخدمة">Web3Forms — فورم التقييمات</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">الرسايل بتوصل على إيميل محمد</td></tr><tr><td data-label="#">13</td><td data-label="الخدمة">Canva — تصميم البوسترات</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات"></td></tr><tr><td data-label="#">14</td><td data-label="الخدمة">Metricool — جدولة بوستات فيسبوك</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات"></td></tr><tr><td data-label="#">15</td><td data-label="الخدمة">Brevo — إيميلات الدكاترة</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات"></td></tr><tr><td data-label="#">16</td><td data-label="الخدمة">قناة واتساب «ميعادك»</td><td data-label="الإيميل / اليوزر">من واتساب ميعادك نفسه</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">مشترك</td><td data-label="ملاحظات">محمد بينشر — إحنا بنجهّز البوستات</td></tr><tr><td data-label="#">17</td><td data-label="الخدمة">Notion — نسخة شغل الداشبورد</td><td data-label="الإيميل / اليوزر">مساحة «نسخة الشغل» — محتاج تأكيد الإيميل</td><td data-label="الحالة">فيه مشكلة</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">الإيميل المسجل مش متأكد منه</td></tr></tbody></table>
+<table data-section="ميعادك (17)"><thead><tr><th>#</th><th>الخدمة</th><th>الإيميل / اليوزر</th><th>الحالة</th><th>مين بيديره</th><th>ملاحظات</th></tr></thead><tbody><tr><td data-label="#">1</td><td data-label="الخدمة">GitHub — كود الموقع</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">المستودع atebba-misr-eg · الموقع نفسه شغال من GitHub Pages</td></tr><tr><td data-label="#">2</td><td data-label="الخدمة">Cloudflare — استضافة الموقع والداشبورد</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">الخدمة والتحليلات + الداشبورد (activity-center) على نفس الحساب</td></tr><tr><td data-label="#">3</td><td data-label="الخدمة">Umami Cloud — إحصائيات الزوار</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">بتعد الزوار مش الزيارات</td></tr><tr><td data-label="#">4</td><td data-label="الخدمة">UptimeRobot — مراقبة الموقع</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">فحص كل ٥ دقايق + تنبيه إيميل</td></tr><tr><td data-label="#">5</td><td data-label="الخدمة">واتساب بيزنس ميعادك</td><td data-label="الإيميل / اليوزر">رقم واتساب ميعادك (آخره ٠٧٧)</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">مشترك</td><td data-label="ملاحظات">الوكلاء بيردوا منه — ومحمد لازم يوافق على أى رد من ١٤ ديسمبر</td></tr><tr><td data-label="#">6</td><td data-label="الخدمة">فيسبوك — صفحة ميعادك</td><td data-label="الإيميل / اليوزر">صفحة ميعادك · بإدارة حساب محمد الشخصي</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">مشترك</td><td data-label="ملاحظات">مدموج مع «حساب إدارة الصفحة» (نفس حساب محمد). النشر بهوية الصفحة بيفشل ومحتاج دوسة من محمد</td></tr><tr><td data-label="#">7</td><td data-label="الخدمة">فيسبوك — بروفايل «دعم ميعادك»</td><td data-label="الإيميل / اليوزر">رقم دعم ميعادك (آخره ٩٥٩) — مفيش إيميل</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">النشر والتعليقات منه شغال</td></tr><tr><td data-label="#">8</td><td data-label="الخدمة">إنستجرام ميعادك</td><td data-label="الإيميل / اليوزر">@miadakeg · مربوطة بصفحة فيسبوك</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">الدخول من صفحة فيسبوك</td></tr><tr><td data-label="#">9</td><td data-label="الخدمة">TikTok</td><td data-label="الإيميل / اليوزر">@miadakeg · الدخول من بروفايل «دعم ميعادك»</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">شورتس ميعادك</td></tr><tr><td data-label="#">10</td><td data-label="الخدمة">يوتيوب — قناة ميعادك</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com (Google)</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">٧ مشتركين و١٢ فيديو (١٤ ديسمبر). النشر واقف لحد ما القناة تتحقق — محتاج دقيقة من محمد</td></tr><tr><td data-label="#">11</td><td data-label="الخدمة">Google Search Console</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">كلمات البحث + خريطة الموقع</td></tr><tr><td data-label="#">12</td><td data-label="الخدمة">Web3Forms — فورم التقييمات</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">الرسايل بتوصل على إيميل محمد</td></tr><tr><td data-label="#">13</td><td data-label="الخدمة">Canva — تصميم البوسترات</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات"></td></tr><tr><td data-label="#">14</td><td data-label="الخدمة">Metricool — جدولة بوستات فيسبوك</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات"></td></tr><tr><td data-label="#">15</td><td data-label="الخدمة">Brevo — إيميلات الدكاترة</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات"></td></tr><tr><td data-label="#">16</td><td data-label="الخدمة">قناة واتساب «ميعادك»</td><td data-label="الإيميل / اليوزر">من واتساب ميعادك نفسه</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">مشترك</td><td data-label="ملاحظات">محمد بينشر — إحنا بنجهّز البوستات</td></tr><tr><td data-label="#">17</td><td data-label="الخدمة">Notion — نسخة شغل الداشبورد</td><td data-label="الإيميل / اليوزر">مساحة «نسخة الشغل» — محتاج تأكيد الإيميل</td><td data-label="الحالة">فيه مشكلة</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">الإيميل المسجل مش متأكد منه</td></tr></tbody></table>
 <h2>٢) M&amp;Y Group (3)</h2>
-<table><thead><tr><th>#</th><th>الخدمة</th><th>الإيميل / اليوزر</th><th>الحالة</th><th>مين بيديره</th><th>ملاحظات</th></tr></thead><tbody><tr><td data-label="#">1</td><td data-label="الخدمة">Gmail شغل M&amp;Y Group</td><td data-label="الإيميل / اليوزر">mygroup889@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">محمد</td><td data-label="ملاحظات">ميل العمل الجديد — الشغل بيتحول عليه</td></tr><tr><td data-label="#">2</td><td data-label="الخدمة">GitHub — حكاية كل يوم</td><td data-label="الإيميل / اليوزر">hekayakolyom · محتاج تأكيد الإيميل</td><td data-label="الحالة">فيه مشكلة</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">كود وبيانات موقع حكاية كل يوم</td></tr><tr><td data-label="#">3</td><td data-label="الخدمة">Google Drive — النسخ الاحتياطي</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">نسخة أسبوعية لشغل ميعادك فى فولدر M&amp;Y. ربط الحساب بالنسخ التلقائي لسه محتاج موافقة محمد</td></tr></tbody></table>
+<table data-section="M&amp;Y Group (3)"><thead><tr><th>#</th><th>الخدمة</th><th>الإيميل / اليوزر</th><th>الحالة</th><th>مين بيديره</th><th>ملاحظات</th></tr></thead><tbody><tr><td data-label="#">1</td><td data-label="الخدمة">Gmail شغل M&amp;Y Group</td><td data-label="الإيميل / اليوزر">mygroup889@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">محمد</td><td data-label="ملاحظات">ميل العمل الجديد — الشغل بيتحول عليه</td></tr><tr><td data-label="#">2</td><td data-label="الخدمة">GitHub — حكاية كل يوم</td><td data-label="الإيميل / اليوزر">hekayakolyom · محتاج تأكيد الإيميل</td><td data-label="الحالة">فيه مشكلة</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">كود وبيانات موقع حكاية كل يوم</td></tr><tr><td data-label="#">3</td><td data-label="الخدمة">Google Drive — النسخ الاحتياطي</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">Instinct</td><td data-label="ملاحظات">نسخة أسبوعية لشغل ميعادك فى فولدر M&amp;Y. ربط الحساب بالنسخ التلقائي لسه محتاج موافقة محمد</td></tr></tbody></table>
 <h2>٣) شخصي (6)</h2>
-<table><thead><tr><th>#</th><th>الخدمة</th><th>الإيميل / اليوزر</th><th>الحالة</th><th>مين بيديره</th><th>ملاحظات</th></tr></thead><tbody><tr><td data-label="#">1</td><td data-label="الخدمة">جيميل شخصي</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">محمد</td><td data-label="ملاحظات">الإيميل الأساسي — كل الاسترجاع بيروح عليه</td></tr><tr><td data-label="#">2</td><td data-label="الخدمة">فيسبوك — حساب محمد الشخصي</td><td data-label="الإيميل / اليوزر">حساب محمد الشخصي</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">محمد</td><td data-label="ملاحظات">بيدير صفحة ميعادك</td></tr><tr><td data-label="#">3</td><td data-label="الخدمة">Google Flow — توليد فيديو</td><td data-label="الإيميل / اليوزر">حساب جوجل — نفس إيميل جوجل</td><td data-label="الحالة">مش متوصل</td><td data-label="مين بيديره">محمد</td><td data-label="ملاحظات">٥٠ كريدت يوميًا · متعطل</td></tr><tr><td data-label="#">4</td><td data-label="الخدمة">Muse — أداة فيديو</td><td data-label="الإيميل / اليوزر">لسه محتاج تأكيد الحساب</td><td data-label="الحالة">مش متوصل (مستني)</td><td data-label="مين بيديره">محمد</td><td data-label="ملاحظات"></td></tr><tr><td data-label="#">5</td><td data-label="الخدمة">Kimitly — فيديو وصور وصوت</td><td data-label="الإيميل / اليوزر">حساب جوجل</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">محمد</td><td data-label="ملاحظات"></td></tr><tr><td data-label="#">6</td><td data-label="الخدمة">Kimi — مساعد كتابة وتنضيف بيانات</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">محمد</td><td data-label="ملاحظات">قوى فى تنضيف البيانات، ضعيف فى الدقة الطبية</td></tr></tbody></table>
+<table data-section="شخصي (6)"><thead><tr><th>#</th><th>الخدمة</th><th>الإيميل / اليوزر</th><th>الحالة</th><th>مين بيديره</th><th>ملاحظات</th></tr></thead><tbody><tr><td data-label="#">1</td><td data-label="الخدمة">جيميل شخصي</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">محمد</td><td data-label="ملاحظات">الإيميل الأساسي — كل الاسترجاع بيروح عليه</td></tr><tr><td data-label="#">2</td><td data-label="الخدمة">فيسبوك — حساب محمد الشخصي</td><td data-label="الإيميل / اليوزر">حساب محمد الشخصي</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">محمد</td><td data-label="ملاحظات">بيدير صفحة ميعادك</td></tr><tr><td data-label="#">3</td><td data-label="الخدمة">Google Flow — توليد فيديو</td><td data-label="الإيميل / اليوزر">حساب جوجل — نفس إيميل جوجل</td><td data-label="الحالة">مش متوصل</td><td data-label="مين بيديره">محمد</td><td data-label="ملاحظات">٥٠ كريدت يوميًا · متعطل</td></tr><tr><td data-label="#">4</td><td data-label="الخدمة">Muse — أداة فيديو</td><td data-label="الإيميل / اليوزر">لسه محتاج تأكيد الحساب</td><td data-label="الحالة">مش متوصل (مستني)</td><td data-label="مين بيديره">محمد</td><td data-label="ملاحظات"></td></tr><tr><td data-label="#">5</td><td data-label="الخدمة">Kimitly — فيديو وصور وصوت</td><td data-label="الإيميل / اليوزر">حساب جوجل</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">محمد</td><td data-label="ملاحظات"></td></tr><tr><td data-label="#">6</td><td data-label="الخدمة">Kimi — مساعد كتابة وتنضيف بيانات</td><td data-label="الإيميل / اليوزر">rizkm781@gmail.com</td><td data-label="الحالة">متوصل</td><td data-label="مين بيديره">محمد</td><td data-label="ملاحظات">قوى فى تنضيف البيانات، ضعيف فى الدقة الطبية</td></tr></tbody></table>
 <h2>ملاحظات</h2>
 <ul><li><b>المدموج:</b> صف «الداشبورد» اندمج مع «Cloudflare» (نفس الحساب). صفحة فيسبوك ميعادك وحساب محمد الشخصي هما حساب واحد بيلعب دورين — كل واحد مكتوب فى قسمه.</li><li><b>مش متوصل / محتاج تصرف:</b> Google Flow (متعطل) · Muse (مستني تأكيد) · Notion وGitHub حكاية كل يوم (الإيميل المسجل مش متأكد منه).</li><li><b>محتاج دوسة من محمد:</b> تحقق قناة يوتيوب (النشر واقف بسببه) · النشر بهوية صفحة فيسبوك · ربط جوجل درايف للنسخ التلقائي.</li><li><b>حساس:</b> واتساب ميعادك — أى رد على أى رسالة لازم بموافقة محمد الأول (تعليمة ١٤ ديسمبر).</li></ul>
-</div></body></html>
+</div>
+<script>
+(function(){
+  var KEY='miadak_accounts_v1';
+  function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+  function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function tables(){return Array.prototype.slice.call(document.querySelectorAll('table[data-section]'))}
+  function tableFor(sec){
+    var t=tables(),i;
+    for(i=0;i<t.length;i++){ if(t[i].getAttribute('data-section')===sec) return t[i]; }
+    for(i=0;i<t.length;i++){ if(t[i].getAttribute('data-section').indexOf(sec)===0) return t[i]; }
+    return t[0]||null;
+  }
+  function row(it){
+    var tr=document.createElement('tr');
+    tr.className='added';
+    tr.setAttribute('data-id',it.id);
+    var note=esc(it.note||'');
+    tr.innerHTML='<td data-label="#">+</td>'+
+      '<td data-label="الخدمة">'+esc(it.name)+'</td>'+
+      '<td data-label="الإيميل / اليوزر">'+esc(it.mail)+'</td>'+
+      '<td data-label="الحالة">مضاف</td>'+
+      '<td data-label="مين بيديره">محمد</td>'+
+      '<td data-label="ملاحظات">'+note+'<button class="del" type="button" data-del="'+esc(it.id)+'">حذف</button></td>';
+    return tr;
+  }
+  function paint(){
+    Array.prototype.slice.call(document.querySelectorAll('tr.added')).forEach(function(n){n.parentNode.removeChild(n)});
+    var items=load();
+    items.forEach(function(it){
+      var tb=tableFor(it.sec); if(!tb) return;
+      var b=tb.querySelector('tbody')||tb.appendChild(document.createElement('tbody'));
+      b.appendChild(row(it));
+    });
+    var ta=document.getElementById('expotxt');
+    if(ta){
+      ta.value=items.length?items.map(function(it){return it.sec+' | '+it.name+' | '+it.mail+(it.note?' | '+it.note:'')}).join('\n'):'مفيش حاجة مضافة لسه.';
+    }
+  }
+  function flash(txt,err){
+    var m=document.getElementById('f-msg');
+    if(!m) return;
+    m.textContent=txt;
+    m.className='msg'+(err?' err':'');
+    if(!err) setTimeout(function(){ if(m.textContent===txt) m.textContent=''; },4000);
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    paint();
+    var f=document.getElementById('af');
+    if(!f) return;
+    f.addEventListener('submit',function(ev){
+      ev.preventDefault();
+      var name=document.getElementById('f-name').value.trim();
+      var mail=document.getElementById('f-mail').value.trim();
+      var note=document.getElementById('f-note').value.trim();
+      var sec=document.getElementById('f-sec').value;
+      if(!name||!mail){ flash('اكتب اسم الحساب والإيميل الأول.',1); return; }
+      if(/\s/.test(mail)&&mail.indexOf('@')<0){ flash('الإيميل شكله مش مظبوط.',1); return; }
+      var items=load();
+      var dup=items.some(function(it){return it.name===name&&it.mail===mail});
+      if(dup){ flash('الحساب ده مضاف خلاص.',1); return; }
+      var it={id:'a'+Date.now()+Math.floor(Math.random()*1000),sec:sec,name:name,mail:mail,note:note,ts:new Date().toISOString()};
+      items.push(it);
+      if(!save(items)){ flash('المتصفح مش بيسمح بالحفظ هنا. افتح الصفحة في سفاري.',1); return; }
+      paint();
+      f.reset();
+      document.getElementById('f-sec').value=sec;
+      flash('تم الحفظ ✓ ظهر في قسم «'+sec+'»');
+      var tb=tableFor(sec);
+      if(tb&&tb.scrollIntoView) tb.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+    document.addEventListener('click',function(ev){
+      var b=ev.target.closest?ev.target.closest('[data-del]'):null;
+      if(!b) return;
+      var id=b.getAttribute('data-del');
+      if(!confirm('تحذف الحساب ده؟')) return;
+      var items=load().filter(function(it){return it.id!==id});
+      save(items); paint(); flash('اتحذف.');
+    });
+  });
+})();
+</script>
+</body></html>
