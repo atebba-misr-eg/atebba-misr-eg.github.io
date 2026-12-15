@@ -45,6 +45,7 @@ let changed = 0, skipped = 0;
 const perDir = {};
 for (const f of files) {
   const rel = path.relative(ROOT, f).split(path.sep).join("/");
+  if (rel.startsWith("s/") || rel.startsWith("t/")) continue; // مسارات مخفية: من غير بلوك ولا تحليلات
   const html = fs.readFileSync(f, "utf8");
   if (isStub(html)) { skipped++; continue; }
   const withIcons = !(rel === KIDS || rel.startsWith(KIDS + "/"));
