@@ -18,7 +18,7 @@ document.addEventListener("click",function(e){
  var a=e.target.closest&&e.target.closest("a[data-ph],a[data-pid]");if(!a)return;
  e.preventDefault();
  var enc=a.getAttribute("data-ph");
- if(enc){var n0=dec(enc);if(n0){dial(n0);return}}
+ if(enc){var n0=dec(enc);if(n0){var L=n0.split("/").map(function(x){return x.replace(/[^0-9]/g,"")}).filter(Boolean);if(L.length>1){menu(a,L);return}if(L.length===1){dial(L[0]);return}}}
  var id=a.getAttribute("data-pid");if(!id)return;
  if(a.getAttribute("data-busy"))return;
  a.setAttribute("data-busy","1");

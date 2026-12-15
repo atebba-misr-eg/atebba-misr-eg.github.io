@@ -10,7 +10,7 @@ const root = process.cwd();
 const LIVE = process.argv.includes('--live');
 const BASE = process.env.SITE || 'https://atebba-misr-eg.github.io/';
 // أى وكيل يضيف صفوف للدليل يحدّث الرقم ده فى نفس الكوميت (قاعدة من 2026-12-08)
-const EXPECTED_ROWS = Number(process.env.EXPECTED_ROWS || 658);
+const EXPECTED_ROWS = Number(process.env.EXPECTED_ROWS || 659);
 const COLS = ['الاسم','النوع','المنطقة','العنوان','فيه رقم'];
 const fail = m => { console.error('FAIL: ' + m); process.exit(1); };
 const ok = m => console.log('ok: ' + m);
@@ -311,7 +311,7 @@ if (fs.existsSync(BPHF)) {
     for (const addr of Object.keys(B[id])) {
       const enc = B[id][addr];
       const n = dec(enc);
-      if (!/^[0-9]{7,15}$/.test(n)) { bad.push(id + ' / ' + addr + ' (قيمة مش مشفّرة صح)'); continue; }
+      if (!/^[0-9]{7,15}(\/[0-9]{7,15})*$/.test(n)) { bad.push(id + ' / ' + addr + ' (قيمة مش مشفّرة صح)'); continue; }
       if (!rs.some(d => String(d['العنوان'] || '').trim() === addr)) { bad.push(id + ' / ' + addr + ' (العنوان مش في الداتا)'); continue; }
       if (h && !h.includes('data-ph="' + enc + '"')) { bad.push(id + ' / ' + addr + ' (الصفحة مش بتعرضه)'); continue; }
       bphOk++;

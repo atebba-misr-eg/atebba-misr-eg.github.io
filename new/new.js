@@ -691,7 +691,7 @@ function bind(){
   document.querySelectorAll("[data-wa]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); if(n.getAttribute("aria-disabled")==="true")return; dial(n.getAttribute("data-wa"),"wa",n) } });
   document.querySelectorAll("[data-call]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); dial(n.getAttribute("data-call"),"tel",n) } });
 }
-function bphNum(id){ var m=(window.__BPH||{})[id]; if(!m) return ""; var k=Object.keys(m); if(k.length!==1) return ""; return dec(m[k[0]]).replace(/[^0-9]/g,"") }
+function bphNum(id){ var m=(window.__BPH||{})[id]; if(!m) return ""; var k=Object.keys(m); if(k.length!==1) return ""; var L=dec(m[k[0]]).split("/").map(function(v){return v.replace(/[^0-9]/g,"")}).filter(Boolean); return L.filter(function(n){return /^01[0125][0-9]{8}$/.test(n)})[0]||L[0]||"" }
 function dial(id,mode,node){
   fetch(API+encodeURIComponent(id),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
     var list=String((j&&j.p)||"").split("/").filter(Boolean).map(function(v){return dec(v).replace(/[^0-9]/g,"")});
