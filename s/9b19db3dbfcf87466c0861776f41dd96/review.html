@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0B3A32">
+<title>مراجعة الفيديو</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b3a32;color:#eaf5f2;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:17px;line-height:1.7;padding:16px 12px 40px}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:20px;margin:4px 0 14px;font-weight:800;color:#7fe0c8}
+video{width:100%;height:auto;display:block;border-radius:14px;background:#000;border:1px solid #1d6a5e}
+.cap{margin:14px 0 0;font-size:17px;font-weight:700;color:#eaf5f2}
+.meta{margin:6px 0 0;font-size:14.5px;color:#8fbdb2}
+</style>
+</head>
+<body><div class="wrap">
+<h1>فيديو ميعادك — نسخة المراجعة</h1>
+<video id="v" controls playsinline preload="metadata" controlslist="nodownload" src="review720.mp4"></video>
+<p class="cap">نسخة للمراجعة قبل النشر</p>
+<p class="meta" id="m"></p>
+</div>
+<script>
+var v=document.getElementById('v'),m=document.getElementById('m');
+v.addEventListener('loadedmetadata',function(){
+  var s=Math.round(v.duration),mm=Math.floor(s/60),ss=('0'+(s%60)).slice(-2);
+  m.textContent='المدة '+mm+':'+ss+' · '+v.videoWidth+'×'+v.videoHeight;
+});
+v.addEventListener('error',function(){ m.textContent='الفيديو مش بيفتح على المتصفح ده.'; });
+</script>
+</body></html>
