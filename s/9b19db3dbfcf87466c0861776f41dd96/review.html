@@ -32,13 +32,20 @@ video{width:100%;height:auto;display:block;border-radius:14px;background:#000;bo
 <video id="v" controls playsinline preload="metadata" controlslist="nodownload" src="review720.mp4"></video>
 <p class="cap">نسخة للمراجعة قبل النشر</p>
 <p class="meta" id="m"></p>
+<hr style="border:0;border-top:1px solid #1d6a5e;margin:22px 0">
+<video id="v2" controls playsinline preload="metadata" controlslist="nodownload" src="review720-short.mp4"></video>
+<p class="cap">الشورت — ٥٨ ثانية</p>
+<p class="meta" id="m2"></p>
 </div>
 <script>
-var v=document.getElementById('v'),m=document.getElementById('m');
-v.addEventListener('loadedmetadata',function(){
-  var s=Math.round(v.duration),mm=Math.floor(s/60),ss=('0'+(s%60)).slice(-2);
-  m.innerHTML='المدة '+mm+':'+ss+' · <span dir="ltr" style="unicode-bidi:isolate">'+v.videoWidth+'×'+v.videoHeight+'</span>';
-});
-v.addEventListener('error',function(){ m.textContent='الفيديو مش بيفتح على المتصفح ده.'; });
+function info(v,el){
+  v.addEventListener('loadedmetadata',function(){
+    var s=Math.round(v.duration),mm=Math.floor(s/60),ss=('0'+(s%60)).slice(-2);
+    el.innerHTML='المدة '+mm+':'+ss+' · <span dir="ltr" style="unicode-bidi:isolate">'+v.videoWidth+'×'+v.videoHeight+'</span>';
+  });
+  v.addEventListener('error',function(){ el.textContent='الفيديو مش بيفتح على المتصفح ده.'; });
+}
+info(document.getElementById('v'),document.getElementById('m'));
+info(document.getElementById('v2'),document.getElementById('m2'));
 </script>
 </body></html>
