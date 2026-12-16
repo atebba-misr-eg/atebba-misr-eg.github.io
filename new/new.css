@@ -2,7 +2,7 @@
   /* نهار ميعادك (الافتراضي) */
   --bg:#f2f6f5; --card:#ffffff; --card2:#f6faf9; --line:#e1ebe9;
   --text:#12302d; --muted:#5f7471; --mint:#0f766e; --mint-ink:#ffffff; --warn:#b45309;
-  --mint-rgb:15,118,110; --nav-bg:rgba(255,255,255,.96); --scrim:rgba(15,47,44,.45);
+  --mint-rgb:15,118,110; --amber:#f59e0b; --nav-bg:rgba(255,255,255,.96); --scrim:rgba(15,47,44,.45);
   --ok-tx:#0b5f58; --warn-tx:#8a4b12;
   --r:18px; --shadow:0 10px 26px -14px rgba(15,47,44,.45);
 }
@@ -10,7 +10,7 @@ html[data-theme="night"]{
   /* ليل ميعادك */
   --bg:#0B3A32; --card:#12423A; --card2:#16493F; --line:rgba(var(--mint-rgb),.16);
   --text:#EAF6F2; --muted:#9FC3BA; --mint:#7FD7BF; --mint-ink:#0B3A32; --warn:#F2B27A;
-  --mint-rgb:127,215,191; --nav-bg:rgba(11,58,50,.96); --scrim:rgba(3,20,17,.6);
+  --mint-rgb:127,215,191; --amber:#fbbf24; --nav-bg:rgba(11,58,50,.96); --scrim:rgba(3,20,17,.6);
   --ok-tx:#CFF3E6; --warn-tx:#F7D6B4;
   --shadow:0 8px 24px rgba(0,0,0,.22);
 }
@@ -28,7 +28,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* header */
 .hdr{display:flex;align-items:center;gap:10px;padding:14px 2px 6px}
-.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:22px;letter-spacing:.2px}
+.logo{font-size:24px;font-weight:900;letter-spacing:-.5px;line-height:1.1;color:var(--mint)}
+.logo b{color:var(--amber);font-weight:900}
 .logo .pin{width:20px;height:20px;color:var(--mint)}
 .hdr .sp{flex:1}
 .citychip{display:inline-flex;align-items:center;gap:6px;background:rgba(var(--mint-rgb),.10);border:1px solid var(--line);color:var(--text);
