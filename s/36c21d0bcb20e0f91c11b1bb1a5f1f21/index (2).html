@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0B3A32">
+<title>أرقام ميعادك</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b3a32;color:#e9f5f2;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:16px 14px 28px}
+h1{font-size:18px;margin:6px 0 4px}
+.sub{font-size:12.5px;color:#9fc4bc;margin:0 0 14px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.c{background:#12544a;border:1px solid #1d6a5e;border-radius:14px;padding:12px}
+.c.wide{grid-column:1/-1}
+.c .k{font-size:11.5px;color:#a8ccc4;font-weight:700;margin:0 0 4px}
+.c .v{font-size:24px;font-weight:900;color:#7fe0c8;line-height:1.05}
+.c .v.na{font-size:13px;color:#88a7a0;font-weight:800}
+.bar{display:flex;gap:8px;align-items:center;margin:14px 0 0}
+button{flex:1;border:0;background:#14b8a6;color:#04231f;border-radius:12px;padding:12px;font:800 14px inherit;font-family:inherit}
+.f{font-size:11.5px;color:#8fb3ac;margin:12px 0 0;line-height:1.6}
+</style><!--miadak-seo:start-->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta property="og:site_name" content="ميعادك">
+<meta property="og:image" content="https://atebba-misr-eg.github.io/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ميعادك — دليل أطباء مصر">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ميعادك","alternateName":"دليل أطباء مصر","url":"https://atebba-misr-eg.github.io/"}</script>
+<!--miadak-seo:end-->
+</head>
+<body>
+<h1>أرقام ميعادك</h1>
+<p class="sub">صفحة خاصة — أرقام مجمّعة بس، مفيش أى بيانات شخصية.</p>
+<div class="g" id="g"></div>
+<div class="bar"><button type="button" id="r">تحديث الأرقام</button></div>
+<p class="f" id="f">بيحمّل...</p>
+<script>
+(function(){
+  var STATS="stats.json", REG="/stats/reg-today.json", STALE_MIN=180;
+  function n(v){ return (v===null||v===undefined||v===""||isNaN(Number(v)))?null:Number(v); }
+  function f(v){ var x=n(v); return x===null?null:x.toLocaleString("en-US"); }
+  function cell(k,v,wide){ return '<div class="c'+(wide?' wide':'')+'"><div class="k">'+k+'</div><div class="v'+(v===null?' na':'')+'">'+(v===null?'غير متاح':v)+'</div></div>'; }
+  function get(u){ return fetch(u+"?t="+Date.now(),{cache:"no-store"}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).catch(function(){ return null; }); }
+  function cairoDay(d){ try{ return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d); }catch(e){ return d.toISOString().slice(0,10); } }
+  function when(iso){ if(!iso) return "مش معروف"; return String(iso).replace("T"," ").slice(0,16); }
+  function load(){
+    document.getElementById("f").textContent="بيحمّل...";
+    Promise.all([get(STATS),get(REG)]).then(function(a){
+      var s=a[0]||{}, g=a[1]||{}, v=s.visits||{}, d=s.downloads||{};
+      var gen=s.generated_at?new Date(s.generated_at):null;
+      var bad=!gen||isNaN(gen.getTime());
+      var stale=bad||((Date.now()-gen.getTime())>STALE_MIN*60000);
+      var html="";
+      html+=cell("زيارات النهاردة", stale?null:f(v.today));
+      html+=cell("زيارات إمبارح", stale?null:f(v.yesterday));
+      html+=cell("زيارات آخر ٧ أيام", stale?null:f(v.last7), true);
+      html+=cell("تحميلات التطبيق النهاردة", stale?null:f(d.today));
+      html+=cell("إجمالى تحميلات التطبيق", stale?null:f(d.total));
+      var today=cairoDay(new Date());
+      var regOk=!!(g && g.date===today);
+      html+=cell("تسجيلات النهاردة", regOk?f(g.count):null, true);
+      document.getElementById("g").innerHTML=html;
+      var bits=[];
+      if(stale){ bits.push("الأرقام مش معروضة عن قصد: آخر تحديث ناجح للزيارات والتحميلات "+when(s.generated_at)+" — التحديث التلقائى متأخر أكتر من "+STALE_MIN+" دقيقة."); }
+      else{ bits.push("أرقام الزيارات والتحميلات: "+when(s.generated_at)); }
+      if(regOk) bits.push("عدّاد التسجيلات ليوم "+g.date);
+      else bits.push("عدّاد التسجيلات مش محدّث النهاردة"+(g&&g.date?" (آخر يوم: "+g.date+")":""));
+      document.getElementById("f").textContent=bits.join(" · ");
+    });
+  }
+  document.getElementById("r").onclick=load;
+  load();
+})();
+</script>
+</body>
+</html>
