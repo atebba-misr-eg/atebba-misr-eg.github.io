@@ -173,7 +173,7 @@ function build(area) {
     "@context": "https://schema.org", "@type": "CollectionPage",
     name: h1, url: `${SITE}/d/${a.slug}.html`,
     about: { "@type": "Place", name: area, address: { "@type": "PostalAddress", addressLocality: area, addressRegion: gov, addressCountry: "EG" } },
-    isPartOf: { "@type": "WebSite", name: "ميعادك", alternateName: "دليل أطباء مصر", url: SITE + "/" },
+    isPartOf: { "@type": "WebSite", name: "ميعادك", url: SITE + "/" },
     numberOfItems: n,
   };
   const crumb = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
@@ -201,7 +201,7 @@ function build(area) {
 <nav class="crumb" aria-label="مسار التصفح"><a href="${SITE}/">ميعادك</a> › <a href="${SITE}/specialties.html">التخصصات والمناطق</a> › <span>${esc(area)}</span></nav>
 <div class="intro">دليل أطباء <b>${esc(area)}</b> على ميعادك بيجمع ${esc(typePhrase(list))} في ${nf} تخصص، مقسّمين تحت. دوس على اسم أى دكتور أو مركز تشوف صفحته بالعنوان والمواعيد وطريقة الاتصال.</div>
 ${groups}
-<footer><b style="color:#fff">ميعادك</b> | دليل أطباء مصر<br>البيانات بتتحدث من أصحابها وممكن تكون قديمة، اتأكد قبل ما تروح.<br><a href="${SITE}/">الرئيسية</a><a href="${SITE}/specialties.html">كل التخصصات والمناطق</a></footer>
+<footer><b style="color:#fff">ميعادك</b><br>البيانات بتتحدث من أصحابها وممكن تكون قديمة، اتأكد قبل ما تروح.<br><a href="${SITE}/">الرئيسية</a><a href="${SITE}/specialties.html">كل التخصصات والمناطق</a></footer>
 </div></body></html>
 `;
   return { area, slug: a.slug, n, nf, title, desc, h1, html, rel: `d/${a.slug}.html` };

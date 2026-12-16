@@ -354,7 +354,8 @@ for (const f of walkHtml(root)) {
   if (!kids && !/rel="icon" href="\/favicon\.ico"/.test(h)) need.push('favicon');
   if (!/og:site_name" content="ميعادك"/.test(h)) need.push('og:site_name');
   if (!/og:image" content="https:\/\/atebba-misr-eg\.github\.io\/og\.jpg"/.test(h)) need.push('og:image');
-  if (!/"@type":"WebSite"/.test(h) || !/alternateName":"دليل أطباء مصر/.test(h)) need.push('WebSite JSON-LD');
+  if (!/"@type":"WebSite"/.test(h)) need.push('WebSite JSON-LD');
+  if (/دليل أطباء مصر/.test(h)) need.push('الاسم القديم في الهيد');
   if (need.length) headBad.push(rel + ' (' + need.join('+') + ')');
 }
 if (headBad.length) fail('صفحات ناقصة في الهيد (' + headBad.length + '): ' + headBad.slice(0, 5).join(' | ') + ' — شغّل node tools/head-seo.mjs --write');

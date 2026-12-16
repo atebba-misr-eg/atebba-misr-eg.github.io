@@ -9,7 +9,6 @@ export const WEBSITE_LD = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "ميعادك",
-  alternateName: "دليل أطباء مصر",
   url: SITE + "/",
 };
 
@@ -33,7 +32,7 @@ export function seoHead(withIcons = true) {
 ${icons}<meta property="og:site_name" content="ميعادك">
 <meta property="og:image" content="${SITE}/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ميعادك — دليل أطباء مصر">
+<meta property="og:image:alt" content="ميعادك">
 <script type="application/ld+json">${JSON.stringify(WEBSITE_LD).replace(/</g, "\\u003c")}</script>
 ${UMAMI}
 ${SEO_END}`;
