@@ -509,6 +509,22 @@ function todayISO(){ var d=new Date(new Date().toLocaleString("en-US",{timeZone:
 var ADITEMS=[], _evq=[], _adSeen={};
 function ev(n,d){var p=d||{};if(window.umami&&typeof umami.track==="function"){try{umami.track(n,p);return}catch(e){}}_evq.push([n,p]);
   if(_evq.length===1){var t=setInterval(function(){if(window.umami&&typeof umami.track==="function"){try{while(_evq.length){var e=_evq.shift();umami.track(e[0],e[1])}}catch(x){}clearInterval(t)}else if(_evq.length>40){clearInterval(t)}},1200)}}
+
+/* ---------- عداد تشغيل التطبيق: من أيقونة الشاشة الرئيسية أو من تطبيق أندرويد (MiadakApp/) ---------- */
+(function(){
+  function sa(){try{return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||(window.matchMedia&&matchMedia("(display-mode: fullscreen)").matches)||navigator.standalone===true}catch(e){return false}}
+  function os(){var u=navigator.userAgent||"";return /iPhone|iPad|iPod/.test(u)?"ios":/Android/.test(u)?"android":"other"}
+  function av(){try{var m=(navigator.userAgent||"").match(/MiadakApp\/([0-9][0-9.]*)/);return m?m[1]:""}catch(e){return ""}}
+  try{
+    var v=av();
+    if(sa()||v){
+      var d={os:os(),mode:v?"app":"standalone"}; if(v)d.ver=v;
+      if(!sessionStorage.getItem("mdk_sa")){sessionStorage.setItem("mdk_sa","1");ev("standalone-launch",d)}
+      if(!localStorage.getItem("mdk_sa_dev")){localStorage.setItem("mdk_sa_dev","1");ev("standalone-device",d)}
+    }
+  }catch(e){}
+  window.addEventListener("appinstalled",function(){ev("app-installed",{os:os()})});
+})();
 function adId(a,i){ if(!a)return ""; return a.pname?String(a.pname):(a.offer?"offer":a.vip?"vip":(a.title?String(a.title).slice(0,40):("img-"+i))) }
 function adType(a){ if(!a)return ""; return a.pname?"مجدول":a.offer?"عرض":a.vip?"VIP":(a.type==="image"?"صورة":"كارت") }
 function adItems(){
