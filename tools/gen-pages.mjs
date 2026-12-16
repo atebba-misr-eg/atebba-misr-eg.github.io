@@ -58,7 +58,7 @@ if (!baseStyle || !footer || !logoHdr) throw new Error('مش لاقي ستايل
 const extraCSS = `<style>
 .crumb{font-size:13px;color:#5f7471;margin:0 0 10px;padding:8px 12px;line-height:1.9;background:#fff;border:1px solid #e1ebe9;border-radius:14px}
 .crumb a{color:#0b5f58;text-decoration:none;font-weight:700}
-.dl{margin:10px 0 0}.dl dt{font-size:12.5px;color:#8a9a98;margin:12px 0 2px}.dl dd{margin:0;font-size:15.5px;color:#12302d}.svc{margin:2px 0 0;padding-inline-start:20px}.svc li{margin:2px 0}.bnote{font-size:12px;line-height:1.55;color:#5c7370;margin:8px 4px 0}
+.nub{margin:12px 0 0;padding:13px 15px;background:#fff;border:1px solid #e1ebe9;border-radius:16px}.nub .nt{font-size:12.5px;font-weight:900;color:#0f766e;margin-bottom:6px}.nub p{margin:0;font-size:13.5px;line-height:1.95;color:#2c4a46}.dl{margin:10px 0 0}.dl dt{font-size:12.5px;color:#8a9a98;margin:12px 0 2px}.dl dd{margin:0;font-size:15.5px;color:#12302d}.svc{margin:2px 0 0;padding-inline-start:20px}.svc li{margin:2px 0}.bnote{font-size:12px;line-height:1.55;color:#5c7370;margin:8px 4px 0}
 .dl ul{margin:4px 0;padding-inline-start:20px}
 .branch{border-top:1px solid #e6eeec;margin-top:14px;padding-top:6px}
 .btn.off{background:#eef2f1;color:#8aa09d;pointer-events:none}
@@ -160,7 +160,7 @@ for (const g of groups) {
     const n = parseNotes(b['ملاحظات']);
     const hours = nrm(b['مواعيد العمل']) || n.sch;
     const services = nrm(b['الخدمات']) ? nrm(b['الخدمات']).split(/[،,]\s*/).map(nrm).filter(Boolean) : n.serv;
-    return {area: nrm(b['المنطقة']), gov: nrm((g.govs || [])[bi]) || nrm(g.gov), addr: nrm(b['العنوان']), map: /^https?:\/\//i.test(nrm(b['رابط الموقع'])) ? nrm(b['رابط الموقع']) : '', desc: safe(n.desc), hours: safe(hours), services: services.map(safe).filter(Boolean), hasEm: n.em, hasPhone: b['فيه رقم'] === 'نعم', pid: (g.pids || [])[bi] || id, confirm: nrm(b['تاريخ التأكيد']), ph: phOf(id, nrm(b['العنوان'])), phOwn: phIsOwn(id, nrm(b['العنوان']))};
+    return {area: nrm(b['المنطقة']), gov: nrm((g.govs || [])[bi]) || nrm(g.gov), addr: nrm(b['العنوان']), map: /^https?:\/\//i.test(nrm(b['رابط الموقع'])) ? nrm(b['رابط الموقع']) : '', desc: safe(n.desc), nubsa: safe(nrm(b['نبذة'])), hours: safe(hours), services: services.map(safe).filter(Boolean), hasEm: n.em, hasPhone: b['فيه رقم'] === 'نعم', pid: (g.pids || [])[bi] || id, confirm: nrm(b['تاريخ التأكيد']), ph: phOf(id, nrm(b['العنوان'])), phOwn: phIsOwn(id, nrm(b['العنوان']))};
   });
   const multi = branches.length > 1;
   const title = `${name}${label && label !== name ? ' - ' + label : ''}${area ? ' في ' + area : ''} | ميعادك`;
@@ -192,6 +192,8 @@ for (const g of groups) {
       ? '<div class="bnote">☑️ «اتصال الفرع» بيوصّل لرقم الفرع ده — متحقق من منشور العيادة. «واتساب عام» لسه على رقم العيادة، مش رقم الفرع.</div>'
       : '<div class="bnote">☐ «اتصال» بيفتح أرقام العيادة — الفرع مش محدد في المصدر، ومفيش رقم منسوب له.</div>';
   };
+  const nubTxt = branches.map(x => x.nubsa).find(Boolean) || '';
+  const nub = nubTxt ? `<div class="nub"><div class="nt">نبذة</div><p>${esc(nubTxt)}</p></div>` : '';
   const body = multi ? branches.map((b, i) => `<div class="branch"><h3>${esc(b.area || ('فرع ' + (i + 1)))}</h3>${dl(b)}${acts(b)}${bnote(b)}</div>`).join('') : dl(branches[0]) + acts(branches[0]) + bnote(branches[0]);
   // كل فرع بيستخدم معرّفه هو، والرقم بيتجاب من الستور بنفس المعرّف
   const robots = PREVIEW ? 'noindex,nofollow' : 'index,follow';
@@ -213,6 +215,7 @@ ${baseStyle}${extraCSS}${seoHead()}</head><body>
 <main>
 <nav class="crumb" aria-label="مسار التصفح"><a href="${SITE}/">ميعادك</a> › <span>${esc(g.cat)}</span> › <span>${esc(name)}</span></nav>
 <div class="card"><i class="av big">${iconSvg(spec || type)}</i><h2>${esc(name)}</h2><span class="chip">${esc(type)}</span>${spec ? ` <span class="chip">${esc(spec)}</span>` : ''}${multi ? ` <span class="chip">${branches.length} فروع</span>` : ''}
+${nub}
 ${body}
 <a class="more2" href="${SITE}/?spa=1#p=${esc(id)}">افتح الكارت كامل على ميعادك ‹</a><div class="qwrap"><div class="qrw"><div class="qrimg">${qrSvgFor(url,180)}</div><div class="qrt"><h3>كارت للمشاركة والطباعة</h3><p>ده كارت ${esc(name)} على ميعادك، فيه العنوان والمواعيد والرقم:</p></div></div><div class="qlink" dir="ltr">${esc(url)}</div><a class="qprint" href="${SITE}/print.html?p=${esc(id)}">نسخة نضيفة للطباعة ‹</a></div></div>
 ${rel}
