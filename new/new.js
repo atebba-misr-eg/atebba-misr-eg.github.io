@@ -3,7 +3,17 @@
 "use strict";
 var PREVIEW=location.pathname.indexOf("/new/")===0;
 var SITE="https://atebba-misr-eg.github.io", API="https://miadak-review.rizkm781.workers.dev/p?id=", KEY="miadak";
-var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",page:"",prev:"",sel:null,geo:null,ndAll:false,limit:6,acc:{role:"",step:0,user:null,err:"",busy:false},specOpen:false};
+var THEME_KEY="miadak_theme";
+function themeNow(){ try{ var t=localStorage.getItem(THEME_KEY); return t==="night"?"night":"day" }catch(e){ return "day" } }
+function setTheme(t){ t=(t==="night")?"night":"day";
+  document.documentElement.setAttribute("data-theme",t);
+  var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute("content",t==="night"?"#0B3A32":"#f2f6f5");
+  var sw=document.getElementById("thm"); if(sw)sw.setAttribute("aria-checked",t==="night"?"true":"false");
+  var lb=document.getElementById("thml"); if(lb)lb.textContent=(t==="night"?"ليل ميعادك مفعّل":"ليل ميعادك");
+  try{ localStorage.setItem(THEME_KEY,t) }catch(e){}
+}
+try{ document.documentElement.setAttribute("data-theme",themeNow()) }catch(e){}
+var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",page:"",prev:"",sel:null,geo:null,ndAll:false,limit:6,acc:{role:"",step:0,user:null,err:"",busy:false},specOpen:false,dspec:"",darea:"",dall:false};
 
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -138,7 +148,8 @@ var CHIPS=["أطباء","صيدليات","معامل","أشعة","مستشفيا
 function badgeOpen(p){ if(p.open==="open")return '<span class="b open">مفتوح الآن</span>'; if(p.open==="closed")return '<span class="b closed">مقفول</span>'; return ""; }
 function heroCard(p,label){
   if(!p) return '<div class="empty">مفيش نتايج في القسم ده</div>';
-  return '<div class="hero">'+
+  return '<div class="hero heroBig">'+
+    (label?'<div class="hbadge">'+IC.pin+esc(label)+(p.area?' · '+esc(p.area):'')+'</div>':'')+
     '<div class="top"><div class="av">'+esc(initials(p.name))+'</div><div class="who">'+
       '<h3 class="nm"><a href="#" data-detail="'+esc(p.name)+'">'+esc(p.name)+'</a></h3>'+
       '<p class="sp2">'+esc(p.spec||p.cat)+'</p>'+
@@ -213,6 +224,9 @@ function homeView(){
   (function(){ var n=newTodayCount(); return n>0?'<button class="newb" id="newb" type="button"><span class="nbi">'+IC.star+'</span><span class="nbt"><b>جديد على ميعادك</b><i>'+n+' دكتور ومركز اتضافوا النهاردة</i></span><span class="nbc">‹</span></button>':''; })()+
   '<div class="search"><label class="box">'+IC.search+'<input id="q" type="search" placeholder="دور على دكتور أو تخصص..." value="'+esc(STATE.q)+'" aria-label="بحث"></label>'+
     '<button class="go" id="go" aria-label="ابحث">'+IC.search+'</button></div>'+
+  '<div class="shead"><h2>'+esc(heroTitle)+'</h2><a class="all" href="#results" data-open="results">الكل ‹</a></div>'+
+  heroCard(hero,heroTitle)+
+  (spec?'<button class="more" id="specall">شوف كل '+esc(spec)+' ('+specTotal+')</button>':'')+
   '<div class="hello"><h1>'+helloText()+'</h1><p>إحنا في الحسينية، الشرقية · '+nearCount("أطباء")+' دكتور قريب منك</p></div>'+
   '<button class="geo" id="geo">'+IC.pin+(STATE.geo?"بترتيب الأقرب لموقعك — اضغط للتحديث":"أقرب دكتور ليك بموقعك")+'</button>'+
   '<div class="chips" id="chips">'+CHIPS.map(function(c){return '<button class="chip" data-cat="'+c+'" aria-pressed="'+(STATE.cat===c&&!spec)+'">'+c+'</button>'}).join("")+'</div>'+
@@ -223,9 +237,6 @@ function homeView(){
   '</div>'+
   adsBlock()+
   vipBlock()+
-  '<div class="shead"><h2>'+esc(heroTitle)+'</h2><a class="all" href="#results" data-open="results">الكل ‹</a></div>'+
-  heroCard(hero,heroTitle)+
-  (spec?'<button class="more" id="specall">شوف كل '+esc(spec)+' ('+specTotal+')</button>':'')+
   '<div class="shead" id="cats"><h2>التصنيفات</h2><a class="all" href="#" data-open="results">الكل ‹</a></div>'+
   '<div class="cats">'+CATS.map(function(c){return '<button class="cat" data-cat="'+c[0]+'">'+IC[c[1]]+'<span>'+c[0]+'</span></button>'}).join('')+'</div>'+
   sadBlock()+
@@ -233,7 +244,35 @@ function homeView(){
   '<a class="reg" href="#" data-page="register"><span class="ic">'+IC.user+'</span><span><b>أنت دكتور؟</b><span>سجّل بياناتك في ميعادك مجانًا</span></span></a>'+
   '<div class="shead" id="top"><h2>الأكثر زيارة النهاردة</h2><span class="all">آخر ٧ أيام</span></div>'+
   '<div class="toplist">'+(top||'<div class="empty">مفيش بيانات كفاية لسه</div>')+'</div>'+
-  '<div class="foot">'+(PREVIEW?"نسخة تجريبية · البيانات من دليل ميعادك نفسه":"ميعادك · دليل أطباء مصر")+'</div>';
+  '<div class="foot">'+(PREVIEW?"نسخة تجريبية · البيانات من دليل ميعادك نفسه":"ميعادك · دليل مجاني للأطباء والمراكز في مصر")+'</div>';
+}
+function catIcon(k){ var s=String(k||"");
+  if(/صيدلي/.test(s))return IC.pill; if(/معمل|تحاليل/.test(s))return IC.flask;
+  if(/أشعة/.test(s))return IC.scan; if(/مستشفى/.test(s))return IC.hosp;
+  if(/مراكز طبية|مركز طبي/.test(s))return IC.med; return IC.doc }
+function catsView(){
+  var counts={},areas={};
+  PROV.forEach(function(p){ var k=p.spec||p.cat; counts[k]=(counts[k]||0)+1; if(p.area)areas[p.area]=(areas[p.area]||0)+1 });
+  var tops=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]}).slice(0,9);
+  var tiles=tops.map(function(k){return '<button class="tile'+(STATE.dspec===k?' on':'')+'" data-dspec="'+esc(k)+'"><span class="ti">'+catIcon(k)+'</span><span class="tn">'+esc(k)+'</span><span class="tc">'+counts[k]+'</span></button>'}).join("");
+  var chips=Object.keys(areas).sort(function(a,b){return areas[b]-areas[a]}).slice(0,8).map(function(a){return '<button class="chip" data-darea="'+esc(a)+'" aria-pressed="'+(STATE.darea===a?"true":"false")+'">'+esc(a)+'</button>'}).join("");
+  var list=PROV.filter(function(p){ if(STATE.dspec&&(p.spec||p.cat)!==STATE.dspec)return false; if(STATE.darea&&p.area!==STATE.darea)return false; return true })
+    .sort(function(a,b){ return String(a.area||"").localeCompare(String(b.area||""),"ar")||String(a.name||"").localeCompare(String(b.name||""),"ar") });
+  var show=STATE.dall?list:list.slice(0,25), lastArea="\u0000", rows="";
+  show.forEach(function(p){
+    if(!STATE.darea && p.area!==lastArea){ lastArea=p.area;
+      rows+='<div class="dhead">'+IC.pin+esc(p.area||"بدون منطقة")+'<span>'+(areas[p.area]||0)+'</span></div>' }
+    rows+=rowCard(p);
+  });
+  return '<div class="rhead"><button class="back" id="dback" aria-label="رجوع">'+IC.back+'</button><h1>دليل مرتب</h1><span style="width:42px"></span></div>'+
+    '<div class="shead"><h2>الأقسام</h2>'+((STATE.dspec||STATE.darea)?'<a class="all" href="#" id="dclear">مسح الفلتر ›</a>':'<span class="all">'+specList().length+' تخصص</span>')+'</div>'+
+    '<div class="tiles">'+tiles+'</div>'+
+    '<div class="shead"><h2>المناطق</h2><span class="all">اضغط على منطقة</span></div>'+
+    '<div class="chips">'+chips+'</div>'+
+    '<div class="shead"><h2>'+(STATE.dspec?esc(STATE.dspec):"كل الأماكن")+(STATE.darea?' · '+esc(STATE.darea):'')+' ('+list.length+')</h2><span class="all">مرتب بالمنطقة والاسم</span></div>'+
+    '<div class="dirlist">'+(rows||'<div class="empty">مفيش نتايج في القسم ده</div>')+'</div>'+
+    (list.length>show.length?'<button class="more" id="dmore">اعرض الـ'+list.length+' كلهم</button>':'')+
+    '<div class="foot">ميعادك · دليل مجاني للأطباء والمراكز في مصر</div>';
 }
 function specPanel(){
   var list=specList();
@@ -279,7 +318,7 @@ function resultsView(){
 function nav(){
   return '<nav class="nav"><div class="in">'+
     '<a href="#" data-nav="home" aria-current="'+(STATE.view==="home"?"page":"false")+'">'+IC.home+'الرئيسية</a>'+
-    '<a href="#" data-nav="cats">'+IC.grid+'التصنيفات</a>'+
+    '<a href="#" data-nav="cats" aria-current="'+(STATE.view==="cats"?"page":"false")+'">'+IC.grid+'التصنيفات</a>'+
     '<a href="#" data-nav="top">'+IC.star+'الأكثر زيارة</a>'+
     '<a href="#" data-nav="acc" aria-current="'+(STATE.view==="acc"?"page":"false")+'">'+IC.user+'حسابي</a>'+
   '</div></nav>';
@@ -615,9 +654,10 @@ function sadBlock(){
 }
 function render(){
   var app=el("app");
-  var body=STATE.view==="home"?homeView():(STATE.view==="acc"?accView():(STATE.view==="page"?pageView():(STATE.view==="detail"?detailView():resultsView())));
+  var body=STATE.view==="home"?homeView():(STATE.view==="cats"?catsView():(STATE.view==="acc"?accView():(STATE.view==="page"?pageView():(STATE.view==="detail"?detailView():resultsView()))));
   app.innerHTML='<div class="wrap">'+body+'</div>'+nav()+
     '<div class="sheet" id="sheet"><div class="card2"><h3>ميعادك</h3>'+
+      '<button class="swrow" id="thm" type="button" role="switch" aria-checked="false"><span class="swt"><b id="thml">ليل ميعادك</b><em>وضع ليلي مريح للعين، بيتحفظ ليك</em></span><span class="sw"><i></i></span></button>'+
       '<a href="#" data-nav="home">الرئيسية <span>‹</span></a>'+
       '<a href="#" data-nav="cats">التصنيفات <span>‹</span></a>'+
       '<a href="#" data-nav="top">الأكثر زيارة <span>‹</span></a>'+
@@ -650,6 +690,13 @@ window.__miadakOpenSpec=function(spec,city){ try{ STATE.spec=spec||""; STATE.cit
 function bind(){
   var b=el("burg"); if(b)b.onclick=function(){ el("sheet").classList.add("on") };
   var sx=el("sheetx"); if(sx)sx.onclick=function(){ el("sheet").classList.remove("on") };
+  setTheme(themeNow());
+  var th=el("thm"); if(th)th.onclick=function(){ setTheme(document.documentElement.getAttribute("data-theme")==="night"?"day":"night") };
+  var dbk=el("dback"); if(dbk)dbk.onclick=function(){ go("home") };
+  var dcl=el("dclear"); if(dcl)dcl.onclick=function(e){ e.preventDefault(); STATE.dspec=""; STATE.darea=""; STATE.dall=false; render(); window.scrollTo(0,0) };
+  var dmo=el("dmore"); if(dmo)dmo.onclick=function(){ STATE.dall=true; render() };
+  document.querySelectorAll("[data-dspec]").forEach(function(n){ n.onclick=function(){ var k=n.getAttribute("data-dspec"); STATE.dspec=(STATE.dspec===k?"":k); STATE.dall=false; render(); window.scrollTo(0,0) } });
+  document.querySelectorAll("[data-darea]").forEach(function(n){ n.onclick=function(){ var k=n.getAttribute("data-darea"); STATE.darea=(STATE.darea===k?"":k); STATE.dall=false; render() } });
   var sh=el("sheet"); if(sh)sh.onclick=function(e){ if(e.target===sh)sh.classList.remove("on") };
   var bk=el("back"); if(bk)bk.onclick=function(){ go("home") };
   var mo=el("more"); if(mo)mo.onclick=function(){ STATE.limit=999; render() };
@@ -675,7 +722,7 @@ var geo=el("geo"); if(geo)geo.onclick=function(){
   var ss=el("specsheet"); if(ss)ss.onclick=function(e){ if(e.target===ss){ STATE.specOpen=false; render() } };
   document.querySelectorAll("[data-city]").forEach(function(n){ n.onclick=function(){ var c=n.getAttribute("data-city"); STATE.city=(STATE.city===c?"":c); render() } });
   document.querySelectorAll("[data-nav]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); var v=n.getAttribute("data-nav"); el("sheet").classList.remove("on");
-    if(v==="acc"){ go("acc") } else if(v==="home"){ go("home") } else if(v==="cats"){ go("home"); var t=el("cats"); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}) }
+    if(v==="acc"){ go("acc") } else if(v==="home"){ go("home") } else if(v==="cats"){ go("cats") }
     else if(v==="top"){ go("home"); var t2=el("top"); if(t2)t2.scrollIntoView({behavior:"smooth",block:"start"}) } } });
   document.querySelectorAll("[data-page]").forEach(function(n){ n.onclick=function(e){ if(e.target.closest('a[href]:not([href="#"])'))return; e.preventDefault(); el("sheet").classList.remove("on"); goPage(n.getAttribute("data-page")) } });
   document.querySelectorAll("[data-ad]").forEach(function(n){
@@ -765,7 +812,8 @@ function routeHash(){
   var pm=/^#\/?(register|app|advertise|about|privacy|terms|support|contact)$/.exec(h);
   if(pm){ STATE.view="page"; STATE.page=pm[1]; render(); window.scrollTo(0,0); return }
   if(/results/.test(h)){ STATE.view="results"; render(); window.scrollTo(0,0); return }
-  if(h==="#cats"||h==="#top"){ var t=document.getElementById(h.slice(1)); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}); return }
+  if(h==="#cats"){ STATE.view="cats"; render(); window.scrollTo(0,0); return }
+  if(h==="#top"){ var t=document.getElementById(h.slice(1)); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}); return }
 }
 window.addEventListener("hashchange",routeHash);
 boot();
