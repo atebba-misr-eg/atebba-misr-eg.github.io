@@ -30,7 +30,8 @@ export function seoHead(withIcons = true) {
     : "";
   return `${SEO_START}
 ${icons}<meta property="og:site_name" content="ميعادك">
-<meta property="og:image" content="${SITE}/og.jpg">
+<meta property="og:image" content="${SITE}/og.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ميعادك">
 <script type="application/ld+json">${JSON.stringify(WEBSITE_LD).replace(/</g, "\\u003c")}</script>
