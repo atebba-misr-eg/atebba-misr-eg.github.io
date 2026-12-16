@@ -45,7 +45,7 @@ function typeTag(d){var sp=String(d["التخصص"]||"").trim();var combo=sp.ind
  if(!sp)return '<span class="tag tsp">'+spIc(d["النوع"])+esc(d["النوع"])+'</span>';
  if(combo)return '<span class="tag tsp">'+spIc(d["النوع"])+esc(d["النوع"])+'</span> <span class="tag">'+esc(sp)+'</span>';
  return '<span class="tag">'+esc(d["النوع"])+'</span> <span class="tag tsp">'+spIc(sp)+esc(sp)+'</span>'}
-const SPAL={"أطفال":"أطفال وحديثي الولادة"};
+const SPAL={"أطفال":"أطفال وحديثي الولادة","جراحة عامة ومناظير":"جراحة عامة"};
 function catOf(d){const t=d["النوع"],sp=SPAL[(d["التخصص"]||"").trim()]||(d["التخصص"]||"").trim();
  if(t=="صيدلية")return "الصيدليات";if(t=="مستشفى")return "المستشفيات";if(t=="معمل تحاليل")return "معامل تحاليل";if(t=="مركز أشعة")return "مراكز أشعة";
  if(t=="مركز طبي"){if(sp.split("·").filter(x=>x.trim()).length>=3)return "المراكز الطبية";return VZ.indexOf(sp)>=0?sp:"المراكز الطبية"}
