@@ -264,7 +264,7 @@ function catsView(){
       rows+='<div class="dhead">'+IC.pin+esc(p.area||"بدون منطقة")+'<span>'+(areas[p.area]||0)+'</span></div>' }
     rows+=rowCard(p);
   });
-  return '<div class="rhead"><button class="back" id="dback" aria-label="رجوع">'+IC.back+'</button><h1>دليل مرتب</h1><span style="width:42px"></span></div>'+
+  return '<div class="rhead"><button class="back" id="dback" aria-label="رجوع">'+IC.back+'</button><h1>دليل مرتب</h1><button class="burger" id="burg" aria-label="القائمة"><i></i></button></div>'+
     '<div class="shead"><h2>الأقسام</h2>'+((STATE.dspec||STATE.darea)?'<a class="all" href="#" id="dclear">مسح الفلتر ›</a>':'<span class="all">'+specList().length+' تخصص</span>')+'</div>'+
     '<div class="tiles">'+tiles+'</div>'+
     '<div class="shead"><h2>المناطق</h2><span class="all">اضغط على منطقة</span></div>'+
