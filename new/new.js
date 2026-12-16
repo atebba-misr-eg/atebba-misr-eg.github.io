@@ -164,6 +164,11 @@ function rowCard(p){
     '</div></div>';
 }
 function nounOf(c){ return c==="أطباء"?"دكتور":c==="صيدليات"?"صيدلية":c==="معامل"?"معمل":c==="أشعة"?"مركز أشعة":c==="مستشفيات"?"مستشفى":c==="مراكز طبية"?"مركز طبي":"مكان" }
+function cairoToday(){ try{ return new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"}); }catch(e){ return ""; } }
+function isNewToday(r){ return String(r["تاريخ التأكيد"]||"").slice(0,10)===cairoToday(); }
+function newTodaySet(){ var s={}; DATA.forEach(function(r){ if(isNewToday(r)) s[IDS[nrm(r["الاسم"])]||nrm(r["معرف"])]=1; }); return s; }
+function newTodayCount(){ return Object.keys(newTodaySet()).length; }
+function newKey(){ return STATE.cat+"|"+STATE.q+"|"+STATE.spec+"|"+STATE.city; }
 function helloText(){ var h=+new Date().toLocaleString("en-US",{timeZone:"Africa/Cairo",hour:"2-digit",hour12:false}); return h<12?"صباح الخير":"مساء الخير"; }
 function vipBlock(){
   var vips=PROV.filter(function(p){return p.vip}).sort(function(a,b){return (a.dist==null?1e9:a.dist)-(b.dist==null?1e9:b.dist)});
@@ -205,9 +210,10 @@ function homeView(){
   }).join("");
   return '<div class="hdr"><div class="logo">'+'<span class="pin">'+IC.pin+'</span>ميعادك</div><div class="sp"></div>'+
     '<button class="nb" id="nb" type="button" aria-label="الإشعارات"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="dot"></span></button><button class="rf" id="rf" type="button" aria-label="تحديث الصفحة"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V9h-5.5"/></svg></button><span class="citychip">'+IC.pin+' الحسينية</span><button class="burger" id="burg" aria-label="القائمة"><i></i></button></div>'+
-  '<div class="hello"><h1>'+helloText()+'</h1><p>إحنا في الحسينية، الشرقية · '+nearCount("أطباء")+' دكتور قريب منك</p></div>'+
+  (function(){ var n=newTodayCount(); return n>0?'<button class="newb" id="newb" type="button"><span class="nbi">'+IC.star+'</span><span class="nbt"><b>جديد على ميعادك</b><i>'+n+' دكتور ومركز اتضافوا النهاردة</i></span><span class="nbc">‹</span></button>':''; })()+
   '<div class="search"><label class="box">'+IC.search+'<input id="q" type="search" placeholder="دور على دكتور أو تخصص..." value="'+esc(STATE.q)+'" aria-label="بحث"></label>'+
     '<button class="go" id="go" aria-label="ابحث">'+IC.search+'</button></div>'+
+  '<div class="hello"><h1>'+helloText()+'</h1><p>إحنا في الحسينية، الشرقية · '+nearCount("أطباء")+' دكتور قريب منك</p></div>'+
   '<button class="geo" id="geo">'+IC.pin+(STATE.geo?"بترتيب الأقرب لموقعك — اضغط للتحديث":"أقرب دكتور ليك بموقعك")+'</button>'+
   '<div class="chips" id="chips">'+CHIPS.map(function(c){return '<button class="chip" data-cat="'+c+'" aria-pressed="'+(STATE.cat===c&&!spec)+'">'+c+'</button>'}).join("")+'</div>'+
   '<div class="specbar" id="specbar">'+
@@ -238,11 +244,13 @@ function specPanel(){
 }
 function resultsPool(){
   var cat=STATE.cat,q=nrm(STATE.q);
+  var NQ=(STATE.newOnly&&STATE.newOnlyKey===newKey())?newTodaySet():null;
   var out=PROV.filter(function(p){
     if(q){ var hay=(p.name+" "+p.spec+" "+p.area+" "+p.cat).toLowerCase(); if(hay.indexOf(q.toLowerCase())<0) return false; }
     if(STATE.spec&&!specMatch(p,STATE.spec)) return false;
     if(cat&&p.cat!==cat&&!STATE.spec) return false;
     if(STATE.city && p.area!==STATE.city) return false;
+    if(NQ && !NQ[p.id]) return false;
     return true;
   });
   var wd=out.filter(function(p){return p.dist!=null}).sort(function(a,b){return a.dist-b.dist});
@@ -250,7 +258,7 @@ function resultsPool(){
   return {all:wd.concat(nd), withD:wd, noD:nd};
 }
 function resultsView(){
-  var P=resultsPool(), pool=P.all, wd=P.withD, nd=P.noD, title=(STATE.q?("نتايج «"+STATE.q+"»"):(STATE.spec?STATE.spec:(STATE.cat||"كل الأماكن")));
+  var P=resultsPool(), pool=P.all, wd=P.withD, nd=P.noD, title=(STATE.newOnly&&STATE.newOnlyKey===newKey()?"جديد على ميعادك":(STATE.q?("نتايج «"+STATE.q+"»"):(STATE.spec?STATE.spec:(STATE.cat||"كل الأماكن"))));
   var hero=wd[0]||nd[0];
   var heroTitle="أقرب "+(STATE.spec?((hero&&hero.cat==="أطباء"?"دكتور ":"")+STATE.spec):nounOf(STATE.cat))+" ليك";
   var cities={}; PROV.filter(function(p){return p.cat===STATE.cat}).forEach(function(p){ if(p.area) cities[p.area]=(cities[p.area]||0)+1 });
@@ -646,7 +654,8 @@ function bind(){
   var bk=el("back"); if(bk)bk.onclick=function(){ go("home") };
   var mo=el("more"); if(mo)mo.onclick=function(){ STATE.limit=999; render() };
   var m2=el("more2"); if(m2)m2.onclick=function(){ var n=document.querySelectorAll(".rows")[1]; if(n){ var extra=Array.prototype.slice.call(n.children).slice(20); } STATE.ndAll=true; render() };
-  var geo=el("geo"); if(geo)geo.onclick=function(){
+  var nb2=el("newb"); if(nb2)nb2.onclick=function(){ STATE.newOnly=true; STATE.newOnlyKey=newKey(); STATE.spec=""; go("results") };
+var geo=el("geo"); if(geo)geo.onclick=function(){
     geo.disabled=true; geo.textContent="بنجيب موقعك…";
     if(!navigator.geolocation){ geo.textContent="المتصفح مش بيدعم الموقع"; return }
     navigator.geolocation.getCurrentPosition(function(pos){
