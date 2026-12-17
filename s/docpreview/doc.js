@@ -1,7 +1,7 @@
 /* ميعادك — معاينة: تسجيل الدكتور وربط الكارت + الملف الشخصي (نسخة تجريبية مخفية، مش على الحي) */
 (function () {
   var SITE = 'https://atebba-misr-eg.github.io';
-  var BUILD = 'v9';
+  var BUILD = 'v10';
   var WA = '201147515077';
   var S = { user: null, step: 'home', role: '', q: '', results: [], card: null, code: '', claim: null, err: '', busy: false, prof: {}, cards: [], req: null, photo: '' };
   var DATA = [];
@@ -269,8 +269,18 @@
       .catch(function (e) { clearTimeout(t); S.busy = false; S.err = MA.message(e); render() });
   }
 
+  function watchPhoneVerified() {
+    var DB = dbApi(); if (!DB || !S.user || DEMO) return;
+    try {
+      DB.watch('users/' + S.user.uid + '/profile/phoneVerified', function (v) {
+        if (v === true && !(S.prof || {}).phoneVerified) { S.prof = Object.assign({}, S.prof, { phoneVerified: true }); render() }
+      });
+    } catch (e) {}
+  }
+
   function loadProfile() {
     var DB = dbApi(); if (!DB || !S.user) return Promise.resolve();
+    watchPhoneVerified();
     return DB.get('users/' + S.user.uid + '/profile').then(function (v) { if (v && typeof v === 'object' && Object.keys(v).length) { S.prof = v; if (S.prof.photo) S.photo = S.prof.photo } }).catch(function () {});
   }
 
@@ -376,7 +386,11 @@
   function finishLink() {
     clearClaimTimers();
     if (S.claimFrom === 'profile') {
-      S.prof = Object.assign({}, S.prof, { phoneVerified: true });
+      var patch = { phoneVerified: true, updatedAt: Date.now() };
+      if (S.verifyPhone) patch.phone = encPhone(S.verifyPhone);
+      S.prof = Object.assign({}, S.prof, patch);
+      var DB = dbApi();
+      if (DB && DB.update && S.user) DB.update('users/' + S.user.uid + '/profile', patch).catch(function () {});
       S.step = 'profile'; S.err = '';
     } else if (S.claimFrom === 'phone') {
       S.linkedCard = '';
