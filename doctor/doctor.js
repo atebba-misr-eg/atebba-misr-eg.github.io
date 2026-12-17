@@ -121,14 +121,14 @@
       '<button class="btn' + (profComplete() ? '' : ' off') + '" id="toAdd">أضف كارت جديد' + (profComplete() ? '' : ' 🔒') + '</button>' +
       '<button class="btn" id="toProfile">ملفي الشخصي</button>' +
       (profComplete()
-        ? '<p class="hint">للتجربة: فيه كارت تجريبي باسم «د. محمد رزق» — من «أنا عندي كارت في الدليل» اكتب «محمد رزق».</p>'
+        ? '<p class="hint">ملفك كامل ✓ — تقدر تدوّر على كارتك أو تضيف كارت جديد.</p>'
         : '<p class="hint">«ده كارتّي» و«أضف كارت جديد» مقفولين لحد ما ملفك يبقى كامل — اضغط «ملفي الشخصي» وكمّله.</p>') +
       '</div>';
   }
 
   function viewSearch() {
     var rows = S.results.map(function (c) {
-      return '<div class="row"><div class="ri"><b>' + esc(c.name) +  + '</b><span>' + esc(c.spec) + (c.branches > 1 ? ' · ' + c.branches + ' فروع' : '') + '</span>' +
+      return '<div class="row"><div class="ri"><b>' + esc(c.name) + '</b><span>' + esc(c.spec) + (c.branches > 1 ? ' · ' + c.branches + ' فروع' : '') + '</span>' +
         '<span class="ar">' + esc(c.area) + (c.addr ? ' · ' + esc(c.addr) : '') + '</span></div>' +
         '<button class="btn s" data-claim="' + esc(c.name) + '">ده كارتّي</button></div>';
     }).join('');
@@ -431,46 +431,50 @@
     }, 10 * 60 * 1000);
   }
 
-  function fallbackCopy(t) {
-    try {
-      var ta = document.createElement('textarea');
-      ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-    } catch (e) {}
+  function bind() {
+    var on = function (id, fn) { var e = $(id); if (e) e.onclick = fn };
+    on('gbtn', signIn);
+    on('signPhoneGo', signInPhone);
+    on('toSearch', function () { if (!profComplete()) { S.step = 'profile'; S.err = 'كمّل ملفك الأول — «ده كارتّي» بيفتح بعد ما الملف يبقى كامل.'; render(); return } S.step = 'search'; S.err = ''; render() });
+    on('toAdd', function () { if (!profComplete()) { S.step = 'profile'; S.err = 'كمّل ملفك الأول — «أضف كارت جديد» بيفتح بعد ما الملف يبقى كامل.'; render(); return } S.step = 'add'; S.err = ''; render() });
+    on('vphone', startPhoneVerify);
+    on('backProf', function () { S.step = 'profile'; S.err = ''; render() });
+    on('toProfile', function () { loadProfile().then(function () { S.step = 'profile'; render() }) });
+    on('go', function () { S.q = ($('q') || {}).value || ''; doSearch() });
+    on('goPhone', claimPhone);
+    on('back', function () { S.step = 'home'; S.err = ''; render() });
+    on('home', function () { S.step = 'home'; S.err = ''; render() });
+    on('reclaim', function () { if (S.card) claimCard(S.card.name) });
+    on('copyCode', function () {
+      var t = String(S.code || '');
+      var done = function () { S.err = 'اتنسخ ✓'; render() };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done).catch(function () { fallbackCopy(t); done() }) }
+        else { fallbackCopy(t); done() }
+      } catch (e) { fallbackCopy(t); done() }
+    });
+    on('sendAdd', sendAdd);
+    on('saveProf', saveProfile);
+    document.querySelectorAll('[data-claim]').forEach(function (b) { b.onclick = function () { claimCard(b.getAttribute('data-claim')) } });
+    var ph = $('p_photo');
+    if (ph) ph.onchange = function () {
+      var file = ph.files && ph.files[0]; if (!file) return;
+      var img = new Image(), fr = new FileReader();
+      fr.onload = function () {
+        img.onload = function () {
+          var c = document.createElement('canvas'), n = 96; c.width = n; c.height = n;
+          var ctx = c.getContext('2d'), s = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, n, n);
+          S.photo = c.toDataURL('image/jpeg', 0.72); render();
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    };
   }
 
-  function finishLink() {
-    clearClaimTimers();
-    if (S.claimFrom === 'profile' || S.claimFrom === 'signup') {
-      var patch = { phoneVerified: true, updatedAt: Date.now() };
-      if (S.verifyPhone) patch.phone = encPhone(S.verifyPhone);
-      S.prof = Object.assign({}, S.prof, patch);
-      var DB = dbApi();
-      if (DB && DB.update && S.user) DB.update('users/' + S.user.uid + '/profile', patch).catch(function () {});
-      S.step = 'profile'; S.err = '';
-    } else if (S.claimFrom === 'phone') {
-      S.linkedCard = '';
-      S.step = 'done'; S.err = '';
-      S.msg = 'تم تأكيد رقمك ✓';
-    } else {
-      S.linkedCard = (S.card && S.card.name) || '';
-      S.step = 'done'; S.err = '';
-      S.msg = 'تم ربط الكارت بحسابك ✓ أي تعديل على بيانات الكارت بيتحول للمراجعة الأول.';
-    }
-    render();
-  }
-
-  function clearClaimTimers() {
-    if (S._expT) { clearTimeout(S._expT); S._expT = null }
-    if (S._simT) { clearTimeout(S._simT); S._simT = null }
-  }
-
-  function startClaimTimers() {
-    clearClaimTimers();
-    S.expired = false;
-    S._expT = setTimeout(function () {
-      if ((S.step === 'claim' || S.step === 'verifyphone' || S.step === 'wait') && !(S.claim && S.claim.status === 'verified')) { S.expired = true; render() }
-    }, 10 * 60 * 1000);
+  /* ===== تشغيل ===== */
+  function boot() {
     var MA = auth();
     var ready = (MA && MA.ready) ? MA.ready() : Promise.resolve();
     ready.then(function (u) { S.user = u || (MA && MA.user()); return loadCards() }).then(function () {
