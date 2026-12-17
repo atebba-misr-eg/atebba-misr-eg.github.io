@@ -631,12 +631,25 @@ function ev(n,d){var p=d||{};if(window.umami&&typeof umami.track==="function"){t
   function sa(){try{return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||(window.matchMedia&&matchMedia("(display-mode: fullscreen)").matches)||navigator.standalone===true}catch(e){return false}}
   function os(){var u=navigator.userAgent||"";return /iPhone|iPad|iPod/.test(u)?"ios":/Android/.test(u)?"android":"other"}
   function av(){try{var m=(navigator.userAgent||"").match(/MiadakApp\/([0-9][0-9.]*)/);return m?m[1]:""}catch(e){return ""}}
+  function devId(){
+    try{
+      var k="mdk_dev", v=localStorage.getItem(k);
+      if(v) return v;
+      v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("d-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+      localStorage.setItem(k,v); return v;
+    }catch(e){ return "" }
+  }
   try{
     var v=av();
     if(sa()||v){
       var d={os:os(),mode:v?"app":"standalone"}; if(v)d.ver=v;
+      var id=devId(); if(id) d.dev=id;
       if(!sessionStorage.getItem("mdk_sa")){sessionStorage.setItem("mdk_sa","1");ev("standalone-launch",d)}
-      if(!localStorage.getItem("mdk_sa_dev")){localStorage.setItem("mdk_sa_dev","1");ev("standalone-device",d)}
+      if(!localStorage.getItem("mdk_sa_dev")){
+        localStorage.setItem("mdk_sa_dev","1");
+        ev("standalone-device",d);
+        ev("app_first_open",d);
+      }
     }
   }catch(e){}
   window.addEventListener("appinstalled",function(){ev("app-installed",{os:os()})});
