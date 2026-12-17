@@ -65,7 +65,7 @@
         else { pb.disabled = false; pb.textContent = pushState() === 'denied' ? 'الإشعارات مرفوضة من إعدادات المتصفح' : 'فعّل الإشعارات'; }
       }).catch(function () { pb.disabled = false; pb.textContent = 'فعّل الإشعارات'; });
     };
-    document.getElementById('obdoc').onclick = function () { close(); goAcc('doctor') };
+    document.getElementById('obdoc').onclick = function () { close(); location.href='/doctor/' };
     document.getElementById('obvis').onclick = function () { close(); goAcc('visitor') };
     document.getElementById('obskip').onclick = close;
   }

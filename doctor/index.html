@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سجل كطبيب — ميعادك</title>
+<meta name="description" content="سجّل كطبيب في دليل ميعادك: أكّد رقمك على واتساب، كمّل ملفك، واربط كارت عيادتك عشان تقدر تحدّث بياناته.">
+<meta property="og:title" content="سجل كطبيب — ميعادك">
+<meta property="og:description" content="أكّد رقمك على واتساب واربط كارت عيادتك في دليل ميعادك.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://atebba-misr-eg.github.io/doctor/">
+<link rel="stylesheet" href="/new/new.css">
+<style>
+body{margin:0;background:var(--bg,#f6faf9);color:var(--text,#0f3f3a);font-family:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.top{background:#0B3A32;color:#cfe6df;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:12.5px;display:flex;gap:8px;align-items:center}
+.top b{background:#7FDFBF;color:#062A24;border-radius:8px;padding:3px 8px;font-size:11.5px}
+.card{background:var(--card,#fff);border:1px solid var(--line,#e2ece9);border-radius:18px;padding:16px}
+h1{margin:0 0 8px;font-size:19px}
+.lead{margin:0 0 14px;font-size:13.5px;line-height:1.7;color:#5b7a75}
+.btn{display:block;width:100%;border:0;border-radius:14px;font:inherit;font-weight:800;cursor:pointer;min-height:50px;margin:0 0 9px;background:var(--card,#f3f7f6);border:1px solid var(--line,#e2ece9);color:#0f3f3a;font-size:15px}
+.btn.p{background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;border-color:transparent}
+.btn.s{background:transparent;color:#7d9490;font-size:13.5px;min-height:42px}
+.btn.off{opacity:.55;background:#f3f7f6;color:#7d9490;border:1px dashed #cfdcd8}
+.in{width:100%;box-sizing:border-box;border:1px solid var(--line,#e2ece9);border-radius:13px;padding:13px;font:inherit;font-size:15px;margin:0 0 9px;background:#fff;color:#0f3f3a}
+.lb{display:block;font-size:12.5px;font-weight:800;color:#5b7a75;margin:6px 2px 4px}
+.hint{font-size:12.5px;color:#7d9490;line-height:1.6;margin:8px 0 0}
+.err{background:#fdeceb;border:1px solid #f5c2be;color:#a3261b;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin:10px 0}
+.ok{color:#0f766e;font-weight:800;font-size:13px;margin:6px 0}
+.or{display:flex;align-items:center;gap:8px;color:#8a9a98;font-size:12px;font-weight:800;margin:12px 0}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line,#e2ece9)}
+.list{margin:14px 0 0}
+.row{display:flex;align-items:center;gap:10px;border:1px solid var(--line,#e2ece9);border-radius:14px;padding:10px 12px;margin:0 0 9px}
+.row .ri{flex:1;min-width:0}
+.row b{display:block;font-size:14px;color:#0f3f3a}
+.row span{display:block;font-size:12.5px;color:#5b7a75;margin-top:2px}
+.row .ar{color:#8a9a98}
+.row .btn{margin:0;width:auto;min-height:40px;padding:0 14px;font-size:13px;white-space:nowrap}
+.code{direction:ltr;text-align:center;font:800 34px/1.2 ui-monospace,monospace;letter-spacing:6px;background:#0B3A32;color:#7FDFBF;border-radius:16px;padding:18px 10px;margin:6px 0 12px}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid #cfe6df;border-top-color:#14b8a6;margin:14px auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.wait{text-align:center;margin:6px 0 4px}
+.wait .spin{margin:6px auto}
+.avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;margin:8px auto}
+.foot{text-align:center;color:#9db3af;font-size:12px;padding:18px 0 0}
+.foot a{color:#0f766e}
+</style><!--miadak-seo:start-->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta property="og:site_name" content="ميعادك">
+<meta property="og:image" content="https://atebba-misr-eg.github.io/og.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ميعادك">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ميعادك","url":"https://atebba-misr-eg.github.io/"}</script>
+<script>
+(function(){try{var ua=navigator.userAgent||"";var bot=/bingbot|BingPreview|Googlebot|HeadlessChrome|PhantomJS|Puppeteer|Playwright|crawler|spider|slurp|facebookexternalhit|AhrefsBot|SemrushBot|PetalBot|Bytespider|YandexBot|applebot/i.test(ua)||navigator.webdriver===true;if(bot)return;var s=document.createElement("script");s.defer=true;s.src="https://cloud.umami.is/script.js";s.setAttribute("data-website-id","37e0c2f7-07ae-4382-b650-4fd3b61615a5");document.head.appendChild(s);}catch(e){}})();
+</script>
+<!--miadak-seo:end-->
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<script src="/new/auth-config.js"></script>
+<script src="/new/auth.js"></script>
+<script src="/doctor/doctor.js?v=1"></script>
+</body>
+</html>
