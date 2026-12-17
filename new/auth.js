@@ -167,6 +167,7 @@
   window.MiadakAuth = {
     configured: configured,
     isWebView: isWebView,
+    ready: load,
     /* يُستدعى من التطبيق لو رجّع توكن جوجل (ID token) من المتصفح. */
     acceptIdToken: function (idToken) {
       if (!idToken) return Promise.reject({ code: 'miadak/no-token' });

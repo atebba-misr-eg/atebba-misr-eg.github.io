@@ -208,7 +208,9 @@
     (function tick(){
       if(!document.getElementById("nb")){ if(++tries < 40) setTimeout(tick, 400); return; }
       load().then(badge).catch(function(){});
-      loadPersonal();
+      var m0 = MA();
+      if(m0 && m0.configured && m0.configured() && m0.ready){ m0.ready().then(function(){ loadPersonal() }).catch(function(){}) }
+      else { loadPersonal() }
       var m = MA();
       if(m && m.onChange){ m.onChange(function(){ setTimeout(function(){ loadPersonal(); paintPersonal(); countBadge() }, 50) }) }
       document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible"){ load().then(badge).catch(function(){}); loadPersonal(); } });
