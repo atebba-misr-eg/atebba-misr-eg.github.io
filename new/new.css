@@ -376,3 +376,29 @@ a.more{display:block;text-align:center}
 .swrow .sw i{position:absolute;top:2px;inset-inline-start:2px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:.18s}
 .swrow[aria-checked="true"] .sw{background:var(--mint);border-color:var(--mint)}
 .swrow[aria-checked="true"] .sw i{inset-inline-start:22px;background:var(--mint-ink)}
+
+/* بحث وفلتر (النسخة المعتمدة) */
+/* شريط الفلتر */
+.fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
+.fbtn{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:13px;background:var(--card);border:1px solid var(--line);color:var(--text);font:800 13.5px/1 inherit;cursor:pointer}
+.fbtn svg{width:17px;height:17px;color:var(--mint)}
+.fbtn.on{background:var(--mint);border-color:var(--mint);color:var(--mint-ink)}
+.fbtn.on svg{color:var(--mint-ink)}
+.fchip{display:inline-flex;align-items:center;padding:8px 12px;border-radius:12px;background:rgba(var(--mint-rgb),.12);border:1px solid var(--line);color:var(--text);font:800 12.5px/1 inherit}
+.fclear{margin-inline-start:auto;padding:9px 12px;border-radius:12px;background:rgba(242,178,122,.16);border:1px solid rgba(242,178,122,.45);color:var(--warn);font:800 12.5px/1 inherit;cursor:pointer}
+.fhint{margin-inline-start:auto;color:var(--muted);font-size:12px;font-weight:700}
+/* شيت الفلتر */
+.fsheet{position:fixed;inset:0;background:var(--scrim);z-index:90;display:flex;align-items:flex-end}
+.fcard{width:100%;max-height:86vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 10px}
+.fhead h3{margin:0;font-size:16px}
+.fhead .x{padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}
+.flab{font-size:12.5px;font-weight:800;color:var(--muted);margin:10px 2px 8px}
+.fchips{display:flex;flex-wrap:wrap;gap:8px}
+.fchips .chip{background:var(--card)}
+.fchips .chip[aria-pressed="true"]{background:var(--mint);color:var(--mint-ink);border-color:var(--mint)}
+.facts{display:grid;gap:8px;margin-top:16px}
+.facts .more.primary{background:var(--mint);color:var(--mint-ink);border-color:var(--mint)}
+.geonote{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;padding:9px 11px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:12.5px;font-weight:700}
+.geonote svg{width:15px;height:15px;color:var(--mint);flex:0 0 auto}
+.geonote button{margin-inline-start:auto;padding:7px 11px;border-radius:10px;background:var(--mint);border:1px solid var(--mint);color:var(--mint-ink);font:800 12.5px/1 inherit;cursor:pointer}

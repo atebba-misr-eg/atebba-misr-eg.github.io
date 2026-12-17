@@ -13,7 +13,7 @@ function setTheme(t){ t=(t==="night")?"night":"day";
   try{ localStorage.setItem(THEME_KEY,t) }catch(e){}
 }
 try{ document.documentElement.setAttribute("data-theme",themeNow()) }catch(e){}
-var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",page:"",prev:"",sel:null,geo:null,ndAll:false,limit:6,acc:{role:"",step:0,user:null,err:"",busy:false},specOpen:false,dspec:"",darea:"",dall:false,dallAreas:false};
+var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",page:"",prev:"",sel:null,geo:null,ndAll:false,limit:6,acc:{role:"",step:0,user:null,err:"",busy:false},specOpen:false,dspec:"",darea:"",dall:false,dallAreas:false,fopen:false,ftype:""};
 
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -284,39 +284,100 @@ function specPanel(){
     '<div class="specgrid">'+list.map(function(x){return '<button class="spec'+(STATE.spec===x[0]?' on':'')+'" data-spec="'+esc(x[0])+'"><b>'+esc(x[0])+'</b><span>'+x[1]+'</span></button>'}).join("")+'</div>'+
   '</div></div>';
 }
+function sn(s){ return String(s||"").replace(/[ً-ْـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").toLowerCase() }
+function coreName(p){ return String(p.name||"").replace(/^(د\.|د\/|دكتور|دكتورة|عيادة|عيادات|مركز|مراكز|معمل|صيدلية|مستشفى|مستشفي)\s*/,"").trim() }
+function visitorCenter(){ try{ if(STATE.geo){ var best=null,bd=1e9; PROV.forEach(function(p){ if(p.dist==null)return; if(p.dist<bd){bd=p.dist;best=p} }); if(best&&best.area) return best.area } }catch(e){} return "الحسينية" }
+function matchTier(p,q){ if(!q) return 0;
+  var Q=sn(q), nm=sn(p.name), core=sn(coreName(p));
+  if(nm.indexOf(Q)===0||core.indexOf(Q)===0) return 0;
+  if(nm.indexOf(Q)>=0) return 1;
+  if(sn(String(p.spec||"")+" "+String(p.area||"")+" "+String(p.cat||"")).indexOf(Q)>=0) return 2;
+  return 3 }
+function rankScore(p,q,center){
+  var t=matchTier(p,q), s=(t===0?0:(t===1?5:(t===2?30:40)));
+  if(p.area===center) s-=12;
+  if(p.hasPhone) s-=2;
+  s+=(p.dist==null?6:Math.min(p.dist,60)/6);
+  return s }
+function rankCmp(q,center){ return function(a,b){
+  if(q){ var x=rankScore(a,q,center), y=rankScore(b,q,center); if(x!==y) return x-y;
+    return String(a.name||"").localeCompare(String(b.name||""),"ar") }
+  var sa=(a.area===center)?0:1, sb=(b.area===center)?0:1; if(sa!==sb) return sa-sb;
+  var pa=a.hasPhone?0:1, pb=b.hasPhone?0:1; if(pa!==pb) return pa-pb;
+  var da=(a.dist==null?1e9:a.dist), db=(b.dist==null?1e9:b.dist); if(da!==db) return da-db;
+  return String(a.name||"").localeCompare(String(b.name||""),"ar") } }
+function geoNote(){ return '<div class="geonote">'+IC.pin+'<span>'+(STATE.geo?'المسافات محسوبة من موقعك الحالي':'المسافات محسوبة من وسط الحسينية — مش من مكانك')+'</span>'+(STATE.geo?'':'<button type="button" id="geores">استخدم موقعي</button>')+'</div>' }
 function resultsPool(){
-  var cat=STATE.cat,q=nrm(STATE.q);
+  var cat=STATE.ftype,q=sn(nrm(STATE.q));
   var NQ=(STATE.newOnly&&STATE.newOnlyKey===newKey())?newTodaySet():null;
   var out=PROV.filter(function(p){
-    if(q){ var hay=(p.name+" "+p.spec+" "+p.area+" "+p.cat).toLowerCase(); if(hay.indexOf(q.toLowerCase())<0) return false; }
+    if(q){ var hay=sn(p.name+" "+p.spec+" "+p.area+" "+p.cat); if(hay.indexOf(q)<0) return false; }
     if(STATE.spec&&!specMatch(p,STATE.spec)) return false;
     if(cat&&p.cat!==cat&&!STATE.spec) return false;
     if(STATE.city && p.area!==STATE.city) return false;
     if(NQ && !NQ[p.id]) return false;
     return true;
   });
-  var wd=out.filter(function(p){return p.dist!=null}).sort(function(a,b){return a.dist-b.dist});
-  var nd=out.filter(function(p){return p.dist==null}).sort(function(a,b){ return (a.area||"").localeCompare(b.area||"","ar")||(a.name||"").localeCompare(b.name||"","ar") });
+  var center=visitorCenter(), cmp=rankCmp(q,center);
+  var wd=out.filter(function(p){return p.dist!=null}).sort(cmp);
+  var nd=out.filter(function(p){return p.dist==null}).sort(cmp);
   return {all:wd.concat(nd), withD:wd, noD:nd};
+}
+function filterBar(){
+  var on=!!(STATE.ftype||STATE.city||STATE.spec);
+  return '<div class="fbar">'+
+    '<button class="fbtn'+(on?' on':'')+'" id="fopen" type="button">'+IC.grid+'فلتر'+(on?' •':'')+'</button>'+
+    (STATE.ftype?'<span class="fchip">'+esc(STATE.ftype)+'</span>':'')+
+    (STATE.city?'<span class="fchip">'+esc(STATE.city)+'</span>':'')+
+    (on?'<button class="fclear" id="fclear" type="button">مسح الفلتر ×</button>':'<span class="fhint">النوع والمركز</span>')+
+  '</div>';
+}
+function filterSheet(){
+  if(!STATE.fopen) return '';
+  var areas={}; PROV.forEach(function(p){ if(p.area) areas[p.area]=(areas[p.area]||0)+1 });
+  var topAreas=Object.keys(areas).sort(function(a,b){return areas[b]-areas[a]||String(a).localeCompare(String(b),"ar")});
+  if(topAreas.indexOf("الحسينية")<0 && areas["الحسينية"]) topAreas.unshift("الحسينية");
+  return '<div class="fsheet" id="fsheet"><div class="fcard">'+
+    '<div class="fhead"><h3>فلتر النتايج</h3><button class="x" id="fclose" type="button">إغلاق</button></div>'+
+    '<div class="flab">النوع</div><div class="fchips">'+
+      '<button class="chip" data-ftype="" aria-pressed="'+(!STATE.ftype)+'">كل الأنواع</button>'+CATS.map(function(c){return '<button class="chip" data-ftype="'+esc(c[0])+'" aria-pressed="'+(STATE.ftype===c[0])+'">'+esc(c[0])+'</button>'}).join("")+
+    '</div>'+
+    '<div class="flab">المركز</div><div class="fchips">'+
+      topAreas.map(function(a){return '<button class="chip" data-farea="'+esc(a)+'" aria-pressed="'+(STATE.city===a)+'">'+esc(a)+'</button>'}).join("")+
+    '</div>'+
+    '<div class="facts"><button class="more primary" id="fdone" type="button">تم</button>'+
+      '<button class="more" id="freset" type="button">مسح الفلتر</button></div>'+
+  '</div></div>';
 }
 function resultsView(){
   var P=resultsPool(), pool=P.all, wd=P.withD, nd=P.noD, title=(STATE.newOnly&&STATE.newOnlyKey===newKey()?"جديد على ميعادك":(STATE.q?("نتايج «"+STATE.q+"»"):(STATE.spec?STATE.spec:(STATE.cat||"كل الأماكن"))));
   var hero=wd[0]||nd[0];
-  var heroTitle="أقرب "+(STATE.spec?((hero&&hero.cat==="أطباء"?"دكتور ":"")+STATE.spec):nounOf(STATE.cat))+" ليك";
-  var cities={}; PROV.filter(function(p){return p.cat===STATE.cat}).forEach(function(p){ if(p.area) cities[p.area]=(cities[p.area]||0)+1 });
+  var effType=STATE.ftype||STATE.cat;
+  var heroTitle=(STATE.q?"الأنسب لبحثك":("أقرب "+(STATE.spec?((hero&&hero.cat==="أطباء"?"دكتور ":"")+STATE.spec):nounOf(effType))+" ليك"));
+  var cities={}; PROV.filter(function(p){return !effType||p.cat===effType}).forEach(function(p){ if(p.area) cities[p.area]=(cities[p.area]||0)+1 });
   var topCities=Object.keys(cities).sort(function(a,b){return cities[b]-cities[a]}).slice(0,5);
   if(topCities.indexOf("الحسينية")>0){ topCities=topCities.filter(function(c){return c!=="الحسينية"}); topCities.unshift("الحسينية"); }
   var shown=pool.slice(0,STATE.limit);
+  if(STATE.q){
+    var list=pool.slice(0,STATE.ndAll?999:30);
+    return '<div class="rhead"><button class="back" id="back" aria-label="رجوع">'+IC.back+'</button><h1>'+esc(title)+'</h1><span style="width:42px"></span></div>'+
+      filterBar()+geoNote()+
+      '<div class="shead"><h2>'+pool.length+' نتيجة</h2><span class="all">الأدق أولًا</span></div>'+
+      '<div class="rows">'+(list.map(rowCard).join("")||'<div class="empty">مفيش نتايج مطابقة</div>')+'</div>'+
+      (pool.length>list.length?'<button class="more" id="more2">اعرض الباقي ('+(pool.length-list.length)+')</button>':'')+
+      filterSheet();
+  }
   return '<div class="rhead"><button class="back" id="back" aria-label="رجوع">'+IC.back+'</button><h1>'+esc(title)+'</h1><span style="width:42px"></span></div>'+
+    filterBar()+geoNote()+
     '<div class="chips">'+topCities.map(function(c){return '<button class="chip" data-city="'+esc(c)+'" aria-pressed="'+(STATE.city===c)+'">'+esc(c)+'</button>'}).join("")+'</div>'+
     '<div class="shead"><h2>'+esc(heroTitle)+'</h2></div>'+heroCard(hero,heroTitle)+
-    '<div class="shead"><h2>'+wd.length+' '+esc(STATE.spec||nounOf(STATE.cat))+' بمسافة محسوبة منك</h2><span class="all">الأقرب أولًا</span></div>'+
+    '<div class="shead"><h2>'+wd.length+' '+esc(STATE.spec||nounOf(STATE.ftype||STATE.cat))+' بمسافة محسوبة منك</h2><span class="all">الأقرب أولًا</span></div>'+
     '<div class="rows">'+(wd.slice(0,STATE.limit).map(rowCard).join("")||'<div class="empty">مفيش نتايج مطابقة</div>')+'</div>'+
     (wd.length>STATE.limit?'<button class="more" id="more">اعرض الـ'+wd.length+' نتيجة كلهم</button>':'')+
-    (nd.length?'<div class="shead"><h2>'+nd.length+' '+esc(STATE.spec||nounOf(STATE.cat))+' من غير إحداثيات</h2><span class="all">بالمدينة</span></div>'+
+    (nd.length?'<div class="shead"><h2>'+nd.length+' '+esc(STATE.spec||nounOf(STATE.ftype||STATE.cat))+' من غير إحداثيات</h2><span class="all">بالمدينة</span></div>'+
       '<div class="nodgeo">العنوان مكتوب بس النقطة على الخريطة مش متسجلة، فمش بنحسب لهم مسافة — دول مجمّعين بالمدينة.</div>'+
       '<div class="rows">'+nd.slice(0,STATE.ndAll?999:20).map(rowCard).join("")+'</div>'+
-      (nd.length>20&&!STATE.ndAll?'<button class="more" id="more2">اعرض الباقي ('+(nd.length-20)+')</button>':''):'');
+      (nd.length>20&&!STATE.ndAll?'<button class="more" id="more2">اعرض الباقي ('+(nd.length-20)+')</button>':''):'')+filterSheet();
 }
 function nav(){
   return '<nav class="nav"><div class="in">'+
@@ -696,6 +757,14 @@ function bind(){
   setTheme(themeNow());
   var th=el("thm"); if(th)th.onclick=function(){ setTheme(document.documentElement.getAttribute("data-theme")==="night"?"day":"night") };
   var dbk=el("dback"); if(dbk)dbk.onclick=function(){ go("home") };
+  var fop=el("fopen"); if(fop)fop.onclick=function(){ STATE.fopen=true; render() };
+  var fcl=el("fclose"); if(fcl)fcl.onclick=function(){ STATE.fopen=false; render() };
+  var fdn=el("fdone"); if(fdn)fdn.onclick=function(){ STATE.fopen=false; render(); window.scrollTo(0,0) };
+  var frs=el("freset"); if(frs)frs.onclick=function(){ STATE.cat=""; STATE.ftype=""; STATE.city=""; STATE.spec=""; STATE.fopen=false; render(); window.scrollTo(0,0) };
+  var fcx=el("fclear"); if(fcx)fcx.onclick=function(){ STATE.cat=""; STATE.ftype=""; STATE.city=""; STATE.spec=""; render(); window.scrollTo(0,0) };
+  var fsh=el("fsheet"); if(fsh)fsh.onclick=function(e){ if(e.target===fsh){ STATE.fopen=false; render() } };
+  document.querySelectorAll("[data-ftype]").forEach(function(n){ n.onclick=function(){ var t=n.getAttribute("data-ftype")||""; STATE.ftype=(STATE.ftype===t?"":t); STATE.spec=""; render() } });
+  document.querySelectorAll("[data-farea]").forEach(function(n){ n.onclick=function(){ var a=n.getAttribute("data-farea"); STATE.city=(STATE.city===a?"":a); render() } });
   var dcl=el("dclear"); if(dcl)dcl.onclick=function(e){ e.preventDefault(); STATE.dspec=""; STATE.darea=""; STATE.dall=false; render(); window.scrollTo(0,0) };
   var dmo=el("dmore"); if(dmo)dmo.onclick=function(){ STATE.dall=true; render() };
   var amo=el("amore"); if(amo)amo.onclick=function(){ STATE.dallAreas=!STATE.dallAreas; render() };
@@ -706,18 +775,18 @@ function bind(){
   var mo=el("more"); if(mo)mo.onclick=function(){ STATE.limit=999; render() };
   var m2=el("more2"); if(m2)m2.onclick=function(){ var n=document.querySelectorAll(".rows")[1]; if(n){ var extra=Array.prototype.slice.call(n.children).slice(20); } STATE.ndAll=true; render() };
   var nb2=el("newb"); if(nb2)nb2.onclick=function(){ STATE.newOnly=true; STATE.newOnlyKey=newKey(); STATE.spec=""; go("results") };
-var geo=el("geo"); if(geo)geo.onclick=function(){
-    geo.disabled=true; geo.textContent="بنجيب موقعك…";
-    if(!navigator.geolocation){ geo.textContent="المتصفح مش بيدعم الموقع"; return }
+function askGeo(btn){ btn.disabled=true; btn.textContent="بنجيب موقعك…";
+    if(!navigator.geolocation){ btn.textContent="المتصفح مش بيدعم الموقع"; return }
     navigator.geolocation.getCurrentPosition(function(pos){
       STATE.geo=[pos.coords.latitude,pos.coords.longitude];
       recalc(STATE.geo); render(); window.scrollTo(0,0);
       ev("near",{src:"geo"});
-    },function(){ geo.disabled=false; geo.textContent="مقدرناش نجيب موقعك — جرّب تاني"; },{timeout:9000,maximumAge:600000});
-  };
+    },function(){ btn.disabled=false; btn.textContent="مقدرناش نجيب موقعك — جرّب تاني"; },{timeout:9000,maximumAge:600000}); }
+  var geo=el("geo"); if(geo)geo.onclick=function(){ askGeo(geo) };
+  var geores=el("geores"); if(geores)geores.onclick=function(){ askGeo(geores) };
   var g=el("go"); if(g)g.onclick=function(){ STATE.q=(el("q")||{}).value||""; STATE.spec=""; go("results") };
   var qi=el("q"); if(qi)qi.onkeydown=function(e){ if(e.key==="Enter"){ STATE.q=qi.value; STATE.spec=""; go("results") } };
-  document.querySelectorAll("[data-cat]").forEach(function(n){ n.onclick=function(){ STATE.cat=n.getAttribute("data-cat"); STATE.spec=""; STATE.city=""; if(STATE.view!=="home"){render()}else{go("results")} } });
+  document.querySelectorAll("[data-cat]").forEach(function(n){ n.onclick=function(){ STATE.cat=n.getAttribute("data-cat"); STATE.ftype=STATE.cat; STATE.spec=""; STATE.city=""; if(STATE.view!=="home"){render()}else{go("results")} } });
   document.querySelectorAll("[data-spec]").forEach(function(n){ n.onclick=function(){ STATE.spec=n.getAttribute("data-spec"); STATE.specOpen=false; STATE.q=""; render(); window.scrollTo(0,0) } });
   var as=el("allspecs"); if(as)as.onclick=function(){ STATE.specOpen=true; render() };
   var sc=el("specclose"); if(sc)sc.onclick=function(){ STATE.specOpen=false; render() };
