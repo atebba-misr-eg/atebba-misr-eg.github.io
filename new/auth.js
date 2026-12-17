@@ -7,6 +7,27 @@
   var SDK = 'https://www.gstatic.com/firebasejs/10.12.5/';
   var booting = null, auth = null, A = null, user = null, subs = [];
   var appRef = null, db = null, D = null, notifBooting = null, notifSubs = [];
+  /* تشخيص مؤقت: بنسجّل كل خطوة في تسجيل الدخول عشان نعرف فين بيقف بالظبط.
+     بيتعرض على الشاشة لما اللينك يبقى فيه ?dev=1، وفي الكونسول دايمًا. */
+  var LOG = [];
+  function log(step, extra) {
+    var e = { t: new Date().toISOString().slice(11, 19), step: step, extra: extra == null ? '' : String(extra) };
+    LOG.push(e); if (LOG.length > 40) LOG.shift();
+    try { console.log('[miadak-auth]', e.t, step, e.extra) } catch (x) {}
+    try { window.dispatchEvent(new CustomEvent('miadak-auth-log', { detail: LOG.slice() })) } catch (x) {}
+  }
+  function paintDev() {
+    if (!/[?&]dev=1/.test(location.search)) return;
+    var box = document.getElementById('miadak-auth-dev');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'miadak-auth-dev';
+      box.style.cssText = 'position:fixed;bottom:8px;right:8px;left:8px;max-height:38vh;overflow:auto;z-index:99999;background:#04231f;color:#9fe8dc;font:11px/1.5 ui-monospace,monospace;direction:ltr;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid #14b8a6;white-space:pre-wrap';
+      document.body.appendChild(box);
+    }
+    box.textContent = 'auth dev\n' + LOG.map(function (e) { return e.t + ' ' + e.step + (e.extra ? ' :: ' + e.extra : '') }).join('\n');
+  }
+  window.addEventListener('miadak-auth-log', paintDev);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintDev); else setTimeout(paintDev, 0);
 
   function configured() {
     return !!(CFG && CFG.apiKey && CFG.authDomain && CFG.projectId && CFG.appId);
@@ -53,6 +74,7 @@
   }
   function load() {
     if (booting) return booting;
+    log('sdk:load:start');
     booting = withTimeout(Promise.all([
       import(SDK + 'firebase-app.js'),
       import(SDK + 'firebase-auth.js')
@@ -64,7 +86,14 @@
       A = authMod;
       return authMod.setPersistence(auth, authMod.browserLocalPersistence).catch(function () {});
     }).then(function () {
-      return withTimeout(A.getRedirectResult(auth).catch(function () { return null }), 6000, 'miadak/redirect-timeout');
+      log('sdk:load:ok');
+      return withTimeout(A.getRedirectResult(auth).then(function (r) {
+        log('redirect:result', r && r.user ? ('user=' + r.user.email) : 'none');
+        return r;
+      }).catch(function (e) {
+        log('redirect:error', (e && (e.code || e.message)) || String(e));
+        return null;
+      }), 6000, 'miadak/redirect-timeout');
     }).then(function () {
       A.onAuthStateChanged(auth, function (u) {
         user = u ? { uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || '' } : null;
@@ -77,6 +106,7 @@
     return booting;
   }
   function signIn() {
+    log('signin:start');
     if (!configured()) return Promise.reject({ code: 'miadak/not-configured' });
     if (isWebView()) {
       var bridge = appBridge();
@@ -88,16 +118,25 @@
       }
       return Promise.reject({ code: 'miadak/webview' });
     }
-    return load().then(function () {
+    /* لو الـSDK متحمّل خلاص (بنحمّله مع تحميل الصفحة) بنبدأ النافذة فورًا جوه دوسة المستخدم،
+       لأن سفاري بيرفض النوافذ لو اتعملت بعد await. */
+    if (auth && A) return doSignIn();
+    return load().then(doSignIn);
+  }
+  function doSignIn() {
+    {
       var provider = new A.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
-      if (isIOS() || isSafariLike()) {
-        return A.signInWithRedirect(auth, provider).then(function () { return null });
-      }
-      return A.signInWithPopup(auth, provider).catch(function (e) {
+      log('provider:ready', 'safari=' + isSafariLike() + ' ios=' + isIOS());
+      return A.signInWithPopup(auth, provider).then(function (r) {
+        log('popup:done', r && r.user ? r.user.email : 'no-user');
+        return r;
+      }).catch(function (e) {
         var c = (e && (e.code || e.message)) || '';
+        log('popup:error', c);
         if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/web-storage-unsupported') {
-          return A.signInWithRedirect(auth, provider).then(function () { return null });
+          log('redirect:start');
+          return A.signInWithRedirect(auth, provider).then(function () { log('redirect:handed-off'); return null });
         }
         throw e;
       }).then(function (r) {
@@ -105,7 +144,7 @@
         user = { uid: r.user.uid, name: r.user.displayName || '', email: r.user.email || '', photo: r.user.photoURL || '' };
         return user;
       });
-    });
+    }
   }
   function signOut() {
     if (!configured() || !auth) { user = null; emit(); return Promise.resolve() }
@@ -192,6 +231,7 @@
     configured: configured,
     isWebView: isWebView,
     ready: load,
+    log: function () { return LOG.slice() },
     /* يُستدعى من التطبيق لو رجّع توكن جوجل (ID token) من المتصفح. */
     acceptIdToken: function (idToken) {
       if (!idToken) return Promise.reject({ code: 'miadak/no-token' });
