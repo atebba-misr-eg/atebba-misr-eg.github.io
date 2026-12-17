@@ -1,7 +1,7 @@
 /* ميعادك — معاينة: تسجيل الدكتور وربط الكارت + الملف الشخصي (نسخة تجريبية مخفية، مش على الحي) */
 (function () {
   var SITE = 'https://atebba-misr-eg.github.io';
-  var BUILD = 'v11';
+  var BUILD = 'v12';
   var WA = '201147515077';
   var S = { user: null, step: 'home', role: '', q: '', results: [], card: null, code: '', claim: null, err: '', busy: false, prof: {}, cards: [], req: null, photo: '' };
   var DATA = [];
@@ -121,9 +121,13 @@
   }
 
   function viewSignin() {
-    return '<div class="card"><h1>تسجيل الدكتور</h1><p class="lead">ادخل بجوجل عشان تربط كارتك أو تضيف كارت جديد. بياناتك مش بتظهر لأي حد.</p>' +
+    return '<div class="card"><h1>ابدأ برقم تليفونك</h1>' +
+      '<p class="lead">هيوصلك تأكيد على واتساب ميعادك، وبعدها تكمّل ملفك. بياناتك مش بتظهر لأي حد.</p>' +
+      '<input class="in" id="signPhone" inputmode="numeric" placeholder="01xxxxxxxxx">' +
+      '<button class="btn p" id="signPhoneGo"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'بنجهّز…' : 'كمّل برقم التليفون') + '</button>' +
+      '<div class="or"><span>أو</span></div>' +
+      '<button class="btn" id="gbtn"' + (S.busy ? ' disabled' : '') + '>كمّل بجوجل (اختياري)</button>' +
       (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
-      '<button class="btn p" id="gbtn"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'بنجهّز…' : 'كمّل بجوجل') + '</button>' +
       '<p class="hint">الدليل مفتوح للزوار من غير حساب.</p></div>';
   }
 
@@ -278,6 +282,31 @@
     } catch (e) {}
   }
 
+  function signInPhone() {
+    var ph = (($('signPhone') || {}).value || '').replace(/[^\d]/g, '');
+    if (!/^01[0125]\d{8}$/.test(ph) && !/^0[2-9]\d{7,8}$/.test(ph)) { S.err = 'اكتب رقم صحيح.'; render(); return }
+    S.err = ''; S.busy = true; render();
+    var start = function (u) {
+      S.user = u; S.busy = false;
+      var DB = dbApi(); if (!DB) return;
+      loadProfile();
+      var code = makeCode();
+      var rec = { uid: S.user.uid, kind: 'phone', phone: encPhone(ph), dir: 'doctor_ping', status: 'pending', createdAt: Date.now(), exp: Date.now() + 10 * 60 * 1000 };
+      DB.set('claims/' + code, rec).then(function () {
+        S.verifyPhone = ph; S.code = code; S.claim = rec; S.claimFrom = 'signup'; S.expired = false;
+        S.step = 'verifyphone'; render(); watchClaim(); startClaimTimers();
+      }).catch(function (e) { S.err = 'مقدرناش نبدأ: ' + (e && (e.code || e.message) || e); render() });
+    };
+    if (DEMO) { setTimeout(function () { start({ uid: 'demo', name: '', email: '', anon: true }) }, 200); return }
+    var MA = auth();
+    if (!MA || !MA.signInAnon) { S.busy = false; S.err = 'خدمة الدخول مش متاحة.'; render(); return }
+    MA.signInAnon().then(start).catch(function (e) {
+      S.busy = false;
+      S.err = 'مقدرناش نبدأ بحساب مؤقت: ' + (e && (e.code || e.message) || e);
+      render();
+    });
+  }
+
   function loadProfile() {
     var DB = dbApi(); if (!DB || !S.user) return Promise.resolve();
     watchPhoneVerified();
@@ -385,7 +414,7 @@
 
   function finishLink() {
     clearClaimTimers();
-    if (S.claimFrom === 'profile') {
+    if (S.claimFrom === 'profile' || S.claimFrom === 'signup') {
       var patch = { phoneVerified: true, updatedAt: Date.now() };
       if (S.verifyPhone) patch.phone = encPhone(S.verifyPhone);
       S.prof = Object.assign({}, S.prof, patch);
@@ -429,6 +458,7 @@
   function bind() {
     var on = function (id, fn) { var e = $(id); if (e) e.onclick = fn };
     on('gbtn', signIn);
+    on('signPhoneGo', signInPhone);
     on('toSearch', function () { if (!profComplete()) { S.step = 'profile'; S.err = 'كمّل ملفك الأول — «ده كارتّي» بيفتح بعد ما الملف يبقى كامل.'; render(); return } S.step = 'search'; S.err = ''; render() });
     on('toAdd', function () { if (!profComplete()) { S.step = 'profile'; S.err = 'كمّل ملفك الأول — «أضف كارت جديد» بيفتح بعد ما الملف يبقى كامل.'; render(); return } S.step = 'add'; S.err = ''; render() });
     on('vphone', startPhoneVerify);
@@ -469,15 +499,7 @@
 
   /* ===== تشغيل ===== */
   function boot() {
-    if (DEMO) {
-      S.user = { uid: 'demo', name: 'د. محمد عطية', email: 'demo@miadak.dev' };
-      loadCards().then(function () { return loadProfile() }).then(function () {
-        S.step = profComplete() ? 'home' : 'profile';
-        if (!profComplete()) S.err = 'قبل أي حاجة: كمّل ملفك. كل الخانات مطلوبة (ما عدا الصورة).';
-        render();
-      });
-      return;
-    }
+    if (DEMO) { S.user = null; S.step = 'signin'; loadCards().then(render); return }
     var MA = auth();
     var ready = (MA && MA.ready) ? MA.ready() : Promise.resolve();
     ready.then(function (u) { S.user = u || (MA && MA.user()); return loadCards() }).then(function () {

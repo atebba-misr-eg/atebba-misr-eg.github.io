@@ -261,6 +261,19 @@
     });
   }
 
+  /* دخول مجهول (من غير جوجل) — بياخد uid من فايربيز عشان القواعد تسمح بالكتابة،
+     وبعدها التحقق من رقم الواتساب هو اللي بيعرّف مين الدكتور. */
+  function signInAnon() {
+    return load().then(function () {
+      if (user) return user;
+      return A.signInAnonymously(auth).then(function (r) {
+        user = { uid: r.user.uid, name: '', email: '', anon: true };
+        emit();
+        return user;
+      });
+    });
+  }
+
   window.MiadakAuth = {
     configured: configured,
     isWebView: isWebView,
@@ -282,6 +295,7 @@
     user: function () { return user },
     onChange: function (fn) { subs.push(fn); if (user) { try { fn(user) } catch (e) {} } },
     signIn: signIn,
+    signInAnon: signInAnon,
     signOut: signOut,
     notifications: {
       list: notifList,
