@@ -1,7 +1,7 @@
 /* ميعادك — معاينة: تسجيل الدكتور وربط الكارت + الملف الشخصي (نسخة تجريبية مخفية، مش على الحي) */
 (function () {
   var SITE = 'https://atebba-misr-eg.github.io';
-  var BUILD = 'v7';
+  var BUILD = 'v8';
   var WA = '201147515077';
   var S = { user: null, step: 'home', role: '', q: '', results: [], card: null, code: '', claim: null, err: '', busy: false, prof: {}, cards: [], req: null, photo: '' };
   var DATA = [];
@@ -166,8 +166,11 @@
       '<div class="code">' + esc(S.code) + '</div>' +
       '<p class="hint">صلاحية الكود ١٠ دقايق. ابعت الكود ده على واتساب ميعادك من نفس رقم التليفون اللي على الكارت.</p>' +
       '<a class="btn p" id="waLink" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('كود ربط الكارت: ' + S.code) + '" target="_blank" rel="noopener">افتح واتساب وابعت الكود</a>' +
+      '<button class="btn" id="copyCode">انسخ الكود</button>' +
       '<button class="btn" id="check">تحققت — كمّل</button>' +
+      '<p class="hint">لو الزرار اللي فوق مش بيفتح واتساب، انسخ الكود وابعته بنفسك على واتساب ميعادك.</p>' +
       '<p class="hint">لما الكود يوصل ويتطابق، الكارت هيتربط بحسابك. أي تعديل على بيانات الكارت بيفضل محتاج مراجعة.</p>' +
+      (DEMO ? '<p class="hint">وضع العرض بدون حساب: مفيش تأكيد حقيقي هنا — دوس «تحققت — كمّل» وهنكمّل للخطوة اللي بعدها عشان تشوف آخر الفلو.</p>' : '') +
       (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
       '</div>';
   }
@@ -219,7 +222,9 @@
   }
 
   function viewDone() {
-    return '<div class="card"><h1>تم ✓</h1><p class="lead">' + esc(S.msg || 'استلمنا طلبك.') + '</p><button class="btn" id="home">رجوع للبداية</button></div>';
+    return '<div class="card"><h1>تم ✓</h1><p class="lead">' + esc(S.msg || 'استلمنا طلبك.') + '</p>' +
+      (S.linkedCard ? '<p class="ok">الكارت المربوط: ' + esc(S.linkedCard) + '</p>' : '') +
+      '<button class="btn" id="home">رجوع للبداية</button></div>';
   }
 
   function viewProfile() {
@@ -315,14 +320,7 @@
     if (S._unwatch) { try { S._unwatch() } catch (e) {} }
     S._unwatch = DB.watch('claims/' + S.code, function (v) {
       S.claim = v || {};
-      if (S.claim.status === 'verified') {
-        if (S.claimFrom === 'profile') {
-          S.prof = Object.assign({}, S.prof, { phoneVerified: true });
-          S.step = 'profile'; S.err = '';
-        } else {
-          S.step = 'done'; S.msg = 'تم ربط الكارت بحسابك ✓ أي تعديل على بيانات الكارت بيتحول للمراجعة الأول.';
-        }
-      }
+      if (S.claim.status === 'verified') { finishLink(); return }
       render();
     });
   }
@@ -387,6 +385,40 @@
     if (DB && DB.update) DB.update('users/' + S.user.uid + '/profile', patch).then(fin).catch(fin); else fin();
   }
 
+  function fallbackCopy(t) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    } catch (e) {}
+  }
+
+  function finishLink() {
+    if (S.claimFrom === 'profile') {
+      S.prof = Object.assign({}, S.prof, { phoneVerified: true });
+      S.step = 'profile'; S.err = '';
+    } else {
+      S.linkedCard = (S.card && S.card.name) || '';
+      S.step = 'done'; S.err = '';
+      S.msg = 'تم ربط الكارت بحسابك ✓ أي تعديل على بيانات الكارت بيتحول للمراجعة الأول.';
+    }
+    render();
+  }
+
+  function checkClaim() {
+    if (DEMO) { if (S.claim) S.claim.status = 'verified'; finishLink(); return }
+    var DB = dbApi(); if (!DB) return;
+    DB.get('claims/' + S.code).then(function (v) {
+      S.claim = v || {};
+      if (S.claim.status === 'verified') { finishLink(); return }
+      S.err = 'لسه مستنيين تأكيد الكود من واتساب. الصفحة بتتحدث لوحدها أول ما يتأكد.';
+      render();
+    }).catch(function () {
+      S.err = 'مقدرناش نسأل عن حالة الكود. جرّب تاني.';
+      render();
+    });
+  }
+
   function bind() {
     var on = function (id, fn) { var e = $(id); if (e) e.onclick = fn };
     on('gbtn', signIn);
@@ -399,7 +431,15 @@
     on('goPhone', claimPhone);
     on('back', function () { S.step = 'home'; S.err = ''; render() });
     on('home', function () { S.step = 'home'; S.err = ''; render() });
-    on('check', function () { watchClaim(); render() });
+    on('check', checkClaim);
+    on('copyCode', function () {
+      var t = String(S.code || '');
+      var done = function () { S.err = 'اتنسخ ✓'; render() };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done).catch(function () { fallbackCopy(t); done() }) }
+        else { fallbackCopy(t); done() }
+      } catch (e) { fallbackCopy(t); done() }
+    });
     on('vgo', function () { if (S.step === 'verifyphone') verifyProfileCode(); else verifyPhoneCode(); });
     on('sendAdd', sendAdd);
     on('saveProf', saveProfile);
