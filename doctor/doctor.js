@@ -361,14 +361,38 @@
     });
   }
 
+  /* الطلب بيتبعت لمخزن المراجعة (نفس مسار «سجل نفسك») عشان يوصل لجدول المراجعة،
+     وبعدين بيتحفظ كمان في requests على حساب الدكتور. */
+  var SUBMIT = 'https://miadak-review.rizkm781.workers.dev/submit';
   function sendAdd() {
-    var DB = dbApi(); if (!DB) return;
+    var DB = dbApi();
     var f = function (id) { var e = $(id); return e ? e.value.trim() : '' };
     if (!f('f_name') || !f('f_spec') || !f('f_area') || !f('f_phone')) { S.err = 'الاسم والتخصص والمركز والتليفون مطلوبين.'; render(); return }
-    var rec = { uid: S.user.uid, name: f('f_name'), spec: f('f_spec'), area: f('f_area'), address: f('f_addr'), map: f('f_map'), phone: encPhone(f('f_phone')), hours: f('f_hours'), status: 'pending', createdAt: Date.now() };
-    DB.push('requests', rec).then(function () {
-      S.step = 'done'; S.msg = 'كارتك اتحفظ قيد المراجعة. مش هينشر غير بعد ما نراجعه.'; render();
-    }).catch(function (e) { S.err = 'مقدرناش نحفظ: ' + (e && (e.code || e.message) || e); render() });
+    var ph = f('f_phone').replace(/[^0-9+]/g, '');
+    if (ph.length < 7) { S.err = 'رقم التليفون مش مظبوط.'; render(); return }
+    var payload = {
+      'الاسم': f('f_name'), 'النوع': 'دكتور', 'التخصص': f('f_spec'), 'المنطقة': f('f_area'),
+      'العنوان': f('f_addr'), 'التليفون': ph, 'مواعيد العمل': f('f_hours'),
+      'ملاحظات': 'من صفحة تسجيل الدكتور' + (f('f_map') ? ' — خريطة: ' + f('f_map') : '')
+    };
+    S.busy = true; S.err = ''; render();
+    var ctl = window.AbortController ? new AbortController() : null;
+    var tm = setTimeout(function () { if (ctl) ctl.abort() }, 15000);
+    fetch(SUBMIT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(tm); return r.json() })
+      .then(function (j) {
+        if (!j || !j.ok) throw 0;
+        if (DB && S.user) {
+          var rec = { uid: S.user.uid, name: payload['الاسم'], spec: payload['التخصص'], area: payload['المنطقة'], address: payload['العنوان'], map: f('f_map'), phone: encPhone(ph), hours: payload['مواعيد العمل'], status: 'pending', createdAt: Date.now() };
+          DB.push('requests', rec).catch(function () {});
+        }
+        S.busy = false; S.step = 'done'; S.msg = 'كارتك اتحفظ قيد المراجعة. مش هينشر غير بعد ما نراجعه.'; render();
+      })
+      .catch(function () {
+        clearTimeout(tm); S.busy = false;
+        S.err = 'حصلت مشكلة في الإرسال. جرّب تاني بعد شوية.';
+        render();
+      });
   }
 
   function saveProfile() {

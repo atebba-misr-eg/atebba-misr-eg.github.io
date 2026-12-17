@@ -241,7 +241,7 @@ function homeView(){
   '<div class="cats">'+CATS.map(function(c){return '<button class="cat" data-cat="'+c[0]+'">'+IC[c[1]]+'<span>'+c[0]+'</span></button>'}).join('')+'</div>'+
   sadBlock()+
   '<a class="advstrip" href="#" data-page="advertise"><span class="ic">'+IC.star+'</span><span><b>أعلن معنا</b><span>ظهور أكبر لمكانك في ميعادك</span></span></a>'+
-  '<a class="reg" href="#" data-page="register"><span class="ic">'+IC.user+'</span><span><b>أنت دكتور؟</b><span>سجّل بياناتك في ميعادك مجانًا</span></span></a>'+
+  '<a class="reg" href="/doctor/"><span class="ic">'+IC.user+'</span><span><b>أنت دكتور؟</b><span>سجّل بياناتك في ميعادك مجانًا</span></span></a>'+
   '<div class="shead" id="top"><h2>الأكثر زيارة النهاردة</h2><span class="all">آخر ٧ أيام</span></div>'+
   '<div class="toplist">'+(top||'<div class="empty">مفيش بيانات كفاية لسه</div>')+'</div>'+
   '<div class="foot">'+(PREVIEW?"نسخة تجريبية · البيانات من دليل ميعادك نفسه":"ميعادك · دليل مجاني للأطباء والمراكز في مصر")+'</div>';
@@ -743,7 +743,7 @@ function render(){
       '<a href="#" data-nav="home">الرئيسية <span>‹</span></a>'+
       '<a href="#" data-nav="cats">التصنيفات <span>‹</span></a>'+
       '<a href="#" data-nav="top">الأكثر زيارة <span>‹</span></a>'+
-      '<a href="#" data-page="register">سجل نفسك <span>‹</span></a>'+
+      '<a href="/doctor/">سجل نفسك <span>‹</span></a>'+
       '<a href="#" data-page="app">نزّل التطبيق <span>‹</span></a>'+
       '<a href="#" data-page="advertise">أعلن معنا <span>‹</span></a>'+
       '<a href="#" data-page="about">من نحن <span>‹</span></a>'+
