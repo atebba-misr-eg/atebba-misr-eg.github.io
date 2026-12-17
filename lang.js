@@ -194,7 +194,86 @@
     'كل الأماكن': 'All places',
     'الإعلان الصغير 60 جنيه/أسبوع': 'Small ad · EGP 60/week',
     'اعرض': 'Show', 'اقفل': 'Close', 'رجوع': 'Back', '‹ رجوع': '‹ Back',
-    'الرئيسية ‹': 'Home ‹'
+    'الرئيسية ‹': 'Home ‹',
+    'الأكثر زيارة': 'Most visited',
+    'آخر ٧ أيام': 'Last 7 days',
+    'بيتحدّث أوتوماتيك كل ساعة': 'Updates automatically every hour',
+    'بنحمّل القائمة…': 'Loading the list…',
+    'تعذر تحميل القائمة.': 'Could not load the list.',
+    'لسه مفيش بيانات كفاية.': 'Not enough data yet.',
+    '⭐ مميز': '⭐ Featured',
+    '🆕 جديد على ميعادك': '🆕 New on Miadak',
+    '📍 رتّب الأقرب ليا': '📍 Sort by nearest',
+    '‹ كل الأقسام': '‹ All sections',
+    '› رجوع للقائمة': '› Back to the list',
+    'رجوع للقائمة': 'Back to the list',
+    'نسخ الرابط أو مشاركة': 'Copy link or share',
+    'انسخ الرسالة': 'Copy message',
+    'انسخ اللينك': 'Copy link',
+    'نزّل الـQR': 'Download QR',
+    '↗ شارك على واتساب': '↗ Share on WhatsApp',
+    'الخدمات': 'Services',
+    'المواعيد': 'Hours',
+    'رقم الطوارئ': 'Emergency number',
+    'تحديد الموقع أخد وقت.': 'Locating took too long.',
+    'اتأكد إن الإنترنت وخدمات الموقع شغالين وجرب تاني.': 'Check your internet and location services, then try again.',
+    'كم': 'km',
+    'كم (حسب المنطقة)': 'km (approx.)',
+    '(تقريبًا)': '(approx.)',
+    'على ميعادك، فيه العنوان والمواعيد والرقم:': 'on Miadak, with the address, hours and phone:',
+    'إشعاراتك': 'Your notifications',
+    'الإشعارات': 'Notifications',
+    'تحديد الكل كمقروء': 'Mark all as read',
+    'مفيش إشعارات لسه.': 'No notifications yet.',
+    'إمبارح': 'Yesterday',
+    'النهاردة': 'Today',
+    'جديد': 'New',
+    'افتح في ميعادك ←': 'Open in Miadak ←',
+    'إشعارات ميعادك العامة — مفيش أى بيانات شخصية.': 'General Miadak notifications — no personal data.',
+    'أهلاً بيك في ميعادك': 'Welcome to Miadak',
+    'دليل أطباء وصيدليات ومعامل الشرقية. اختار اللي يناسبك — الدليل مفتوح للزوار برضه.': 'A directory of doctors, pharmacies and labs in Sharqia. Pick what suits you — the directory is open to visitors too.',
+    'فعّل الإشعارات': 'Turn on notifications',
+    '✓ الإشعارات مفعّلة': '✓ Notifications are on',
+    'سجل كزائر': 'Continue as visitor',
+    'سجل كطبيب': 'Doctor sign-up',
+    'كمّل من غير حساب': 'Continue without an account',
+    'بنجهّز…': 'Preparing…',
+    'الإشعارات مرفوضة من إعدادات المتصفح': 'Notifications are blocked in your browser settings',
+    'ثبّت ميعادك على الشاشة': 'Install Miadak on your screen',
+    'تثبيت': 'Install',
+    'تم': 'Done',
+    'لاحقًا': 'Later',
+    'فيديو شرح للتنزيل': 'Install video guide',
+    'اضغط على زر المشاركة': 'Tap the share button',
+    'زر المشاركة تحت': 'share button below',
+    'اسأل ميعادك': 'Ask Miadak',
+    'إرسال': 'Send',
+    '💬 كلمنا على واتساب': '💬 Chat on WhatsApp',
+    'اعرض كل النتائج في القائمة': 'Show all results in the list',
+    'أهلًا بيك في ميعادك! قولي إنت محتاج دكتور أو صيدلية أو معمل إيه، وفي أنهي مدينة.': 'Welcome to Miadak! Tell me which doctor, pharmacy or lab you need, and in which city.',
+    'بساعدك تلاقي دكتور أو صيدلية أو معمل بس. مفيش نصايح طبية أو تشخيص.': 'I help you find a doctor, pharmacy or lab only. No medical advice or diagnosis.',
+    'الأكثر زيارة النهاردة': 'Most visited today',
+    'جنيه/أسبوع': 'EGP/week',
+    '250 جنيه/شهر، خصم 50% لفترة محدودة': 'EGP 250/month, 50% off for a limited time',
+    '6 شهور 1200 جنيه · سنة 1800 جنيه': '6 months EGP 1,200 · a year EGP 1,800',
+    'من نحن': 'About us',
+    'الدعم': 'Support',
+    'تواصل معنا': 'Contact us',
+    'تابعنا على فيسبوك': 'Follow us on Facebook',
+    'النسخة القديمة': 'Old version',
+    'اقترح علينا': 'Suggest a place',
+    'قيّم الموقع': 'Rate the site',
+    'سجل نفسك': 'Add your place',
+    'نزّل التطبيق': 'Get the app',
+    'حسابي': 'My account',
+    'ليل ميعادك': 'Miadak night mode',
+    'وضع ليلي مريح للعين، بيتحفظ ليك': 'A night mode that is easy on the eyes, saved for you',
+    'إشعاراتك على ميعادك': 'Your Miadak notifications',
+    'سجّل بجوجل عشان يوصلك هنا أي جديد يخص كارتك أو الأماكن اللي بتتابعها.': 'Sign in with Google to get updates about your card or places you follow.',
+    'سجّل بجوجل': 'Sign in with Google',
+    'إشعارات ميعادك العامة': 'General Miadak notifications',
+    'بيحمّل الإشعارات...': 'Loading notifications...',
+    'ميعاد': 'Miadak'
   };
 
   /* ===== قواعد للنصوص المتغيّرة ===== */
@@ -271,8 +350,18 @@
   var origAttr = new WeakMap();
   var applying = false;
 
+  var SKIP = { STYLE: 1, SCRIPT: 1, NOSCRIPT: 1, TEMPLATE: 1, CODE: 1, PRE: 1 };
+
   function translateTextNode(n) {
+    var pe = n.parentElement;
+    if (pe && SKIP[pe.tagName]) return;
     var v = n.nodeValue;
+    // شعار «ميعادك» مقسوم على عقدتين
+    if (v.trim() === 'ك' && n.previousSibling && n.previousSibling.nodeType === 3 && /ميعاد\s*$/.test(n.previousSibling.nodeValue)) {
+      if (!orig.has(n)) orig.set(n, v);
+      n.nodeValue = v.replace('ك', '');
+      return;
+    }
     if (!v || !/[\u0600-\u06FF]/.test(v)) return;
     var t = tr(v);
     if (t === v) return;
@@ -337,7 +426,10 @@
     + '#langbtn{position:fixed;z-index:2147483000;top:calc(10px + env(safe-area-inset-top));inset-inline-start:10px;'
     + 'background:#0B3A32;color:#7FDFBF;border:1px solid #14614f;border-radius:999px;padding:7px 13px;'
     + 'font:800 12.5px/1 system-ui,Arial,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}'
-    + '#langbtn:active{transform:scale(.97)}';
+    + '#langbtn:active{transform:scale(.97)}'
+    + 'html.lang-en #onb{direction:ltr}'
+    + 'html.lang-en #onb .ob,html.lang-en #askp{direction:ltr}';
+
 
   function mount() {
     var st = document.createElement('style');
