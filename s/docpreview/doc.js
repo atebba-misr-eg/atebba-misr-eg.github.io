@@ -146,13 +146,34 @@
   }
 
   function viewWait() {
+    var phonePath = !!(S.claim && S.claim.kind === 'phone');
+    if (phonePath) {
+      return '<div class="card"><h1>اكتب الكود اللي وصلك</h1>' +
+        '<p class="lead">لو الرقم ده متسجل عندنا، بنبعت كود على واتساب الرقم نفسه. اكتبه هنا عشان نتأكد إن الرقم بتاعك.</p>' +
+        (DEMO && S.code ? '<p class="hint">وضع العرض بدون حساب: الكود اللي كان هيتبعت على واتساب هو <b dir="ltr">' + esc(S.code) + '</b></p>' : '') +
+        '<input class="in" id="vcode" inputmode="numeric" placeholder="الكود (٦ أرقام)">' +
+        (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
+        '<button class="btn p" id="vgo">تأكيد الكود</button>' +
+        '<button class="btn s" id="back">رجوع</button></div>';
+    }
     return '<div class="card"><h1>مستنيين تأكيد الكود</h1>' +
       '<p class="lead">لو الكود وصل على واتساب ميعادك واتأكد، الصفحة دي هتتحدث لوحدها.</p>' +
       '<div class="spin"></div>' +
-      (DEMO && S.claim && S.claim.kind === 'phone' && S.code ? '<p class="hint">وضع العرض بدون حساب: الكود اللي كان هيتبعت على واتساب هو <b dir="ltr">' + esc(S.code) + '</b></p>' : '') +
       (S.claim && S.claim.status ? '<p class="hint">حالة الطلب: ' + esc(S.claim.status) + '</p>' : '') +
       '<button class="btn" id="check">حدّث الحالة</button>' +
       (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') + '</div>';
+  }
+
+  function verifyPhoneCode() {
+    var v = (($('vcode') || {}).value || '').replace(/[^\d]/g, '');
+    if (v.length !== 6) { S.err = 'اكتب الكود ٦ أرقام.'; render(); return }
+    if (DEMO) {
+      if (v === S.code) { S.step = 'done'; S.msg = 'تم التحقق من رقمك ✓'; S.err = '' }
+      else S.err = 'الكود مش مطابق. جرّب تاني.';
+      render(); return;
+    }
+    S.err = 'التحقق الفعلي مش متوصّل لسه في المعاينة.';
+    render();
   }
 
   function viewAdd() {
@@ -284,6 +305,7 @@
     on('back', function () { S.step = 'home'; S.err = ''; render() });
     on('home', function () { S.step = 'home'; S.err = ''; render() });
     on('check', function () { watchClaim(); render() });
+    on('vgo', verifyPhoneCode);
     on('sendAdd', sendAdd);
     on('saveProf', saveProfile);
     document.querySelectorAll('[data-claim]').forEach(function (b) { b.onclick = function () { claimCard(b.getAttribute('data-claim')) } });
