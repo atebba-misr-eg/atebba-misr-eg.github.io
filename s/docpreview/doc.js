@@ -1,7 +1,7 @@
 /* ميعادك — معاينة: تسجيل الدكتور وربط الكارت + الملف الشخصي (نسخة تجريبية مخفية، مش على الحي) */
 (function () {
   var SITE = 'https://atebba-misr-eg.github.io';
-  var BUILD = 'v15';
+  var BUILD = 'v16';
   var WA = '201147515077';
   var S = { user: null, step: 'home', role: '', q: '', results: [], card: null, code: '', claim: null, err: '', busy: false, prof: {}, cards: [], req: null, photo: '' };
   var DATA = [];
@@ -282,6 +282,14 @@
     } catch (e) {}
   }
 
+  function authErrText(e) {
+    var c = String((e && (e.code || e.message)) || '');
+    if (c.indexOf('admin-restricted-operation') >= 0 || c.indexOf('operation-not-allowed') >= 0) return 'الدخول بالرقم لسه مش مفعّل. جرّب «كمّل بجوجل» دلوقتي.';
+    if (c.indexOf('network') >= 0) return 'النت مش واصل. جرّب تاني.';
+    if (c.indexOf('too-many-requests') >= 0) return 'محاولات كتير. استنى شوية وجرّب تاني.';
+    return 'مقدرناش نبدأ: ' + c;
+  }
+
   function signInPhone() {
     var ph = (($('signPhone') || {}).value || '').replace(/[^\d]/g, '');
     if (!/^01[0125]\d{8}$/.test(ph) && !/^0[2-9]\d{7,8}$/.test(ph)) { S.err = 'اكتب رقم صحيح.'; render(); return }
@@ -302,7 +310,7 @@
     if (!MA || !MA.signInAnon) { S.busy = false; S.err = 'خدمة الدخول مش متاحة.'; render(); return }
     MA.signInAnon().then(start).catch(function (e) {
       S.busy = false;
-      S.err = 'مقدرناش نبدأ بحساب مؤقت: ' + (e && (e.code || e.message) || e);
+      S.err = authErrText(e);
       render();
     });
   }
