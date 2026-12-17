@@ -290,12 +290,20 @@ function matchTier(p,q){ if(!q) return 0;
   if(nm.indexOf(Q)>=0) return 1;
   if(sn(String(p.spec||"")+" "+String(p.area||"")+" "+String(p.cat||"")).indexOf(Q)>=0) return 2;
   return 3 }
+function rankScore(p,q,center){
+  var t=matchTier(p,q), s=(t===0?0:(t===1?5:(t===2?30:40)));
+  if(p.area===center) s-=12;
+  if(p.hasPhone) s-=2;
+  s+=(p.dist==null?6:Math.min(p.dist,60)/6);
+  return s }
 function rankCmp(q,center){ return function(a,b){
-  var ta=matchTier(a,q), tb=matchTier(b,q); if(ta!==tb) return ta-tb;
+  if(q){ var x=rankScore(a,q,center), y=rankScore(b,q,center); if(x!==y) return x-y;
+    return String(a.name||"").localeCompare(String(b.name||""),"ar") }
   var sa=(a.area===center)?0:1, sb=(b.area===center)?0:1; if(sa!==sb) return sa-sb;
   var pa=a.hasPhone?0:1, pb=b.hasPhone?0:1; if(pa!==pb) return pa-pb;
   var da=(a.dist==null?1e9:a.dist), db=(b.dist==null?1e9:b.dist); if(da!==db) return da-db;
   return String(a.name||"").localeCompare(String(b.name||""),"ar") } }
+function geoNote(){ return '<div class="geonote">'+IC.pin+'<span>'+(STATE.geo?'المسافات محسوبة من موقعك الحالي':'المسافات محسوبة من وسط الحسينية — مش من مكانك')+'</span>'+(STATE.geo?'':'<button type="button" id="geores">استخدم موقعي</button>')+'</div>' }
 function resultsPool(){
   var cat=STATE.ftype,q=sn(nrm(STATE.q));
   var NQ=(STATE.newOnly&&STATE.newOnlyKey===newKey())?newTodaySet():null;
@@ -350,14 +358,14 @@ function resultsView(){
   if(STATE.q){
     var list=pool.slice(0,STATE.ndAll?999:30);
     return '<div class="rhead"><button class="back" id="back" aria-label="رجوع">'+IC.back+'</button><h1>'+esc(title)+'</h1><span style="width:42px"></span></div>'+
-      filterBar()+
+      filterBar()+geoNote()+
       '<div class="shead"><h2>'+pool.length+' نتيجة</h2><span class="all">الأدق أولًا</span></div>'+
       '<div class="rows">'+(list.map(rowCard).join("")||'<div class="empty">مفيش نتايج مطابقة</div>')+'</div>'+
       (pool.length>list.length?'<button class="more" id="more2">اعرض الباقي ('+(pool.length-list.length)+')</button>':'')+
       filterSheet();
   }
   return '<div class="rhead"><button class="back" id="back" aria-label="رجوع">'+IC.back+'</button><h1>'+esc(title)+'</h1><span style="width:42px"></span></div>'+
-    filterBar()+
+    filterBar()+geoNote()+
     '<div class="chips">'+topCities.map(function(c){return '<button class="chip" data-city="'+esc(c)+'" aria-pressed="'+(STATE.city===c)+'">'+esc(c)+'</button>'}).join("")+'</div>'+
     '<div class="shead"><h2>'+esc(heroTitle)+'</h2></div>'+heroCard(hero,heroTitle)+
     '<div class="shead"><h2>'+wd.length+' '+esc(STATE.spec||nounOf(STATE.ftype||STATE.cat))+' بمسافة محسوبة منك</h2><span class="all">الأقرب أولًا</span></div>'+
@@ -763,15 +771,15 @@ function bind(){
   var mo=el("more"); if(mo)mo.onclick=function(){ STATE.limit=999; render() };
   var m2=el("more2"); if(m2)m2.onclick=function(){ var n=document.querySelectorAll(".rows")[1]; if(n){ var extra=Array.prototype.slice.call(n.children).slice(20); } STATE.ndAll=true; render() };
   var nb2=el("newb"); if(nb2)nb2.onclick=function(){ STATE.newOnly=true; STATE.newOnlyKey=newKey(); STATE.spec=""; go("results") };
-var geo=el("geo"); if(geo)geo.onclick=function(){
-    geo.disabled=true; geo.textContent="بنجيب موقعك…";
-    if(!navigator.geolocation){ geo.textContent="المتصفح مش بيدعم الموقع"; return }
+function askGeo(btn){ btn.disabled=true; btn.textContent="بنجيب موقعك…";
+    if(!navigator.geolocation){ btn.textContent="المتصفح مش بيدعم الموقع"; return }
     navigator.geolocation.getCurrentPosition(function(pos){
       STATE.geo=[pos.coords.latitude,pos.coords.longitude];
       recalc(STATE.geo); render(); window.scrollTo(0,0);
       ev("near",{src:"geo"});
-    },function(){ geo.disabled=false; geo.textContent="مقدرناش نجيب موقعك — جرّب تاني"; },{timeout:9000,maximumAge:600000});
-  };
+    },function(){ btn.disabled=false; btn.textContent="مقدرناش نجيب موقعك — جرّب تاني"; },{timeout:9000,maximumAge:600000}); }
+  var geo=el("geo"); if(geo)geo.onclick=function(){ askGeo(geo) };
+  var geores=el("geores"); if(geores)geores.onclick=function(){ askGeo(geores) };
   var g=el("go"); if(g)g.onclick=function(){ STATE.q=(el("q")||{}).value||""; STATE.spec=""; go("results") };
   var qi=el("q"); if(qi)qi.onkeydown=function(e){ if(e.key==="Enter"){ STATE.q=qi.value; STATE.spec=""; go("results") } };
   document.querySelectorAll("[data-cat]").forEach(function(n){ n.onclick=function(){ STATE.cat=n.getAttribute("data-cat"); STATE.ftype=STATE.cat; STATE.spec=""; STATE.city=""; if(STATE.view!=="home"){render()}else{go("results")} } });
