@@ -296,13 +296,21 @@
 
   var VOCAB = {};
   [SPEC, AREA, GOV, TYPE, CAT].forEach(function (m) { Object.keys(m).forEach(function (k) { VOCAB[k] = m[k] }) });
-  var VKEYS = Object.keys(VOCAB).sort(function (a, b) { return b.length - a.length });
 
-  function vocabIn(s) {
-    var out = s;
-    VKEYS.forEach(function (k) { if (out.indexOf(k) >= 0) out = out.split(k).join(VOCAB[k]) });
-    return out;
-  }
+  function known(k) { return !!(UI[k] || VOCAB[k]) }
+
+  /* قواعد للنصوص المتغيّرة — كل قاعدة بشرط إن الجزء المتغيّر يكون معروف،
+     عشان أسماء الدكاترة والعناوين العربية متتلمسش. */
+  var RULES = [
+    [/^(\d+)\s*نتيجة$/, '$1 results'],
+    [/^(\d+)\s*فروع$/, '$1 branches'],
+    [/^(\d+(?:\.\d+)?)\s*كم$/, '$1 km'],
+    [/^([\d,]+)\s*دكتور ومركز اتضافوا النهاردة$/, '$1 doctors and centers added today'],
+    [/^نتايج «(.+)»$/, 'Results for «$1»'],
+    [/^المسافات محسوبة من وسط (.+) — مش من مكانك$/, 'Distances are measured from the center of $1 — not from your location'],
+    [/^دليل أطباء (.+)$/, 'Doctors in $1'],
+    [/^إحنا في (.+)، (.+) · ([\d,]+) دكتور قريب منك$/, 'You are in $1, $2 · $3 doctors near you']
+  ];
 
   function tr(s) {
     if (!s) return s;
@@ -317,19 +325,20 @@
         return s.replace(key, rep);
       }
     }
-    if (/[\u0600-\u06FF]/.test(key)) {
-      var parts = key.split(/(\s·\s|\s-\s|\s›\s|،\s)/);
-      if (parts.length > 1) {
-        var any = false;
-        var joined = parts.map(function (p) {
-          if (/^(\s·\s|\s-\s|\s›\s|،\s)$/.test(p)) return p;
-          var t = VOCAB[p.trim()] || UI[p.trim()];
-          if (t) { any = true; return t }
-          return p;
-        }).join('');
-        if (any) return s.replace(key, joined);
-      }
-      return s.replace(key, vocabIn(key));
+    // «دكتور <تخصص>» — بس لو التخصص معروف
+    var dm = /^دكتور (.+)$/.exec(key);
+    if (dm && known(dm[1])) return s.replace(key, tr(dm[1]) + ' specialist');
+    // مقاطع مفصولة بـ · أو - أو › أو ، — كل مقطع يتترجم لوحده لو معروف
+    var parts = key.split(/(\s·\s|\s-\s|\s›\s|\s—\s|،\s)/);
+    if (parts.length > 1) {
+      var any = false;
+      var joined = parts.map(function (p) {
+        if (/^(\s·\s|\s-\s|\s›\s|\s—\s|،\s)$/.test(p)) return p;
+        var t = UI[p.trim()] || VOCAB[p.trim()];
+        if (t) { any = true; return t }
+        return p;
+      }).join('');
+      if (any) return s.replace(key, joined);
     }
     return s;
   }
