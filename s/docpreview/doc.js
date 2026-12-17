@@ -1,7 +1,7 @@
 /* ميعادك — معاينة: تسجيل الدكتور وربط الكارت + الملف الشخصي (نسخة تجريبية مخفية، مش على الحي) */
 (function () {
   var SITE = 'https://atebba-misr-eg.github.io';
-  var BUILD = 'v4';
+  var BUILD = 'v5';
   var WA = '201147515077';
   var S = { user: null, step: 'home', role: '', q: '', results: [], card: null, code: '', claim: null, err: '', busy: false, prof: {}, cards: [], req: null, photo: '' };
   var DATA = [];
@@ -15,6 +15,17 @@
   }
 
   function nrm(s) { return String(s || '').replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().toLowerCase() }
+
+  /* الملف الشخصي لازم يكون كامل قبل أي حاجة تخص الكارت */
+  var REQ = ['name', 'gender', 'phone', 'birth', 'gov', 'city'];
+  function profMissing() {
+    var p = S.prof || {}, miss = [];
+    REQ.forEach(function (k) { if (!p[k]) miss.push(k) });
+    if (!p.phoneVerified) miss.push('phoneVerified');
+    return miss;
+  }
+  function profComplete() { return profMissing().length === 0 }
+  var MISS_AR = { name: 'الاسم', gender: 'الجنس', phone: 'التليفون', birth: 'تاريخ الميلاد', gov: 'المحافظة', city: 'المدينة', phoneVerified: 'تأكيد التليفون' };
 
   /* تشفير الرقم بنفس طريقة الموقع (XOR بمفتاح miadak) */
   var K = 'miadak';
@@ -92,6 +103,7 @@
     else if (S.step === 'add') body = viewAdd();
     else if (S.step === 'done') body = viewDone();
     else if (S.step === 'profile') body = viewProfile();
+    else if (S.step === 'verifyphone') body = viewVerifyPhone();
     app.innerHTML = shell(body);
     bind();
   }
@@ -107,10 +119,12 @@
     var nm = (S.user && (S.user.name || S.user.email)) || '';
     return '<div class="card"><h1>أهلاً ' + esc(firstName(nm)) + '</h1>' +
       '<p class="lead">إنت مسجل. تحب تربط كارت موجود في الدليل، ولا تضيف كارت جديد؟</p>' +
-      '<button class="btn p" id="toSearch">أنا عندي كارت في الدليل</button>' +
-      '<button class="btn" id="toAdd">أضف كارت جديد</button>' +
+      '<button class="btn p' + (profComplete() ? '' : ' off') + '" id="toSearch">أنا عندي كارت في الدليل' + (profComplete() ? '' : ' 🔒') + '</button>' +
+      '<button class="btn' + (profComplete() ? '' : ' off') + '" id="toAdd">أضف كارت جديد' + (profComplete() ? '' : ' 🔒') + '</button>' +
       '<button class="btn" id="toProfile">ملفي الشخصي</button>' +
-      '<p class="hint">للتجربة: فيه كارت تجريبي باسم «د. محمد رزق» — من «أنا عندي كارت في الدليل» اكتب «محمد رزق».</p>' +
+      (profComplete()
+        ? '<p class="hint">للتجربة: فيه كارت تجريبي باسم «د. محمد رزق» — من «أنا عندي كارت في الدليل» اكتب «محمد رزق».</p>'
+        : '<p class="hint">«ده كارتّي» و«أضف كارت جديد» مقفولين لحد ما ملفك يبقى كامل — اضغط «ملفي الشخصي» وكمّله.</p>') +
       '</div>';
   }
 
@@ -198,15 +212,17 @@
 
   function viewProfile() {
     var p = S.prof || {};
-    return '<div class="card"><h1>ملفي الشخصي</h1>' +
-      '<p class="lead">البيانات دي خاصة بحسابك — محدش يشوفها غيرك.</p>' +
-      '<label class="lb">الاسم</label><input class="in" id="p_name" value="' + esc(p.name || '') + '">' +
-      '<label class="lb">الجنس</label><select class="in" id="p_gender"><option value="">—</option><option value="male"' + (p.gender === 'male' ? ' selected' : '') + '>ذكر</option><option value="female"' + (p.gender === 'female' ? ' selected' : '') + '>أنثى</option></select>' +
-      '<label class="lb">رقم التليفون</label><input class="in" id="p_phone" inputmode="numeric" value="' + esc(p.phone ? decPhone(p.phone) : '') + '" placeholder="01xxxxxxxxx">' +
-      (p.phoneVerified ? '<p class="ok">✓ الرقم متحقق</p>' : '<p class="hint">الرقم لازم يتحقق بكود واتساب قبل ما يتعتمد.</p>') +
-      '<label class="lb">تاريخ الميلاد</label><input class="in" id="p_birth" type="date" value="' + esc(p.birth || '') + '">' +
-      '<label class="lb">المحافظة</label><input class="in" id="p_gov" value="' + esc(p.gov || 'الشرقية') + '">' +
-      '<label class="lb">المدينة</label><input class="in" id="p_city" value="' + esc(p.city || '') + '">' +
+    var miss = profMissing(), done = miss.length === 0;
+    return '<div class="card"><h1>' + (done ? 'ملفي الشخصي' : 'كمّل ملفك الأول') + '</h1>' +
+      '<p class="lead">البيانات دي خاصة بحسابك — محدش يشوفها غيرك.' + (done ? '' : ' كل الخانات مطلوبة (ما عدا الصورة) عشان تقدر تربط كارتك أو تضيف كارت.') + '</p>' +
+      (done ? '' : '<p class="hint">ناقص: ' + esc(miss.map(function (k) { return MISS_AR[k] || k }).join(' · ')) + '</p>') +
+      '<label class="lb">الاسم *</label><input class="in" id="p_name" value="' + esc(p.name || '') + '">' +
+      '<label class="lb">الجنس *</label><select class="in" id="p_gender"><option value="">—</option><option value="male"' + (p.gender === 'male' ? ' selected' : '') + '>ذكر</option><option value="female"' + (p.gender === 'female' ? ' selected' : '') + '>أنثى</option></select>' +
+      '<label class="lb">رقم التليفون *</label><input class="in" id="p_phone" inputmode="numeric" value="' + esc(p.phone ? decPhone(p.phone) : '') + '" placeholder="01xxxxxxxxx">' +
+      (p.phoneVerified ? '<p class="ok">✓ الرقم متحقق</p>' : '<button class="btn" id="vphone">تحقق من الرقم بكود واتساب</button>') +
+      '<label class="lb">تاريخ الميلاد *</label><input class="in" id="p_birth" type="date" value="' + esc(p.birth || '') + '">' +
+      '<label class="lb">المحافظة *</label><input class="in" id="p_gov" value="' + esc(p.gov || 'الشرقية') + '">' +
+      '<label class="lb">المدينة *</label><input class="in" id="p_city" value="' + esc(p.city || '') + '">' +
       '<label class="lb">صورة شخصية (اختياري)</label><input class="in" id="p_photo" type="file" accept="image/*">' +
       (S.photo ? '<img class="avatar" src="' + S.photo + '" alt="">' : '') +
       (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
@@ -214,12 +230,32 @@
       '<button class="btn s" id="back">رجوع</button></div>';
   }
 
+  function viewVerifyPhone() {
+    return '<div class="card"><h1>تحقق من رقمك</h1>' +
+      '<p class="lead">بعتنالك كود على واتساب الرقم اللي كتبته. اكتبه هنا عشان نأكد إن الرقم بتاعك.</p>' +
+      (DEMO && S.code ? '<p class="hint">وضع العرض بدون حساب: الكود اللي كان هيتبعت على واتساب هو <b dir="ltr">' + esc(S.code) + '</b></p>' : '') +
+      '<input class="in" id="vcode" inputmode="numeric" placeholder="الكود (٦ أرقام)">' +
+      (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
+      '<button class="btn p" id="vgo">تأكيد الكود</button>' +
+      '<button class="btn s" id="backProf">رجوع للملف</button></div>';
+  }
+
   /* ===== الأفعال ===== */
   function signIn() {
     var MA = auth(); if (!MA) { S.err = 'خدمة الدخول مش متاحة.'; render(); return }
     S.err = ''; S.busy = true; render();
     var t = setTimeout(function () { if (S.busy) { S.busy = false; S.err = 'تسجيل الدخول واخد وقت. جرّب تاني.'; render() } }, 20000);
-    MA.signIn().then(function (u) { clearTimeout(t); S.busy = false; S.user = u || MA.user(); if (S.user) { S.step = 'home'; loadProfile() } render() })
+    MA.signIn().then(function (u) {
+      clearTimeout(t); S.busy = false; S.user = u || MA.user();
+      if (S.user) {
+        loadProfile().then(function () {
+          if (profComplete()) { S.step = 'home' } else { S.step = 'profile'; S.err = 'قبل أي حاجة: كمّل ملفك. كل الخانات مطلوبة (ما عدا الصورة).' }
+          render();
+        });
+        return;
+      }
+      render();
+    })
       .catch(function (e) { clearTimeout(t); S.busy = false; S.err = MA.message(e); render() });
   }
 
@@ -240,6 +276,7 @@
   function claimCard(name) {
     var DB = dbApi(); var c = DATA.filter(function (x) { return x.name === name })[0]; if (!DB || !c) return;
     S.card = c; S.code = makeCode(); S.err = ''; S.busy = true; render();
+    S.claimFrom = 'card';
     var rec = { uid: S.user.uid, kind: 'card', cardId: c.id || '', cardName: c.name, dir: 'doctor_sends', status: 'pending', createdAt: Date.now(), exp: Date.now() + 10 * 60 * 1000 };
     DB.set('claims/' + S.code, rec).then(function () {
       S.busy = false; S.step = 'claim'; render(); watchClaim();
@@ -267,7 +304,12 @@
     S._unwatch = DB.watch('claims/' + S.code, function (v) {
       S.claim = v || {};
       if (S.claim.status === 'verified') {
-        S.step = 'done'; S.msg = 'تم ربط الكارت بحسابك ✓ أي تعديل على بيانات الكارت بيتحول للمراجعة الأول.';
+        if (S.claimFrom === 'profile') {
+          S.prof = Object.assign({}, S.prof, { phoneVerified: true });
+          S.step = 'profile'; S.err = '';
+        } else {
+          S.step = 'done'; S.msg = 'تم ربط الكارت بحسابك ✓ أي تعديل على بيانات الكارت بيتحول للمراجعة الأول.';
+        }
       }
       render();
     });
@@ -287,26 +329,65 @@
     var DB = dbApi(); if (!DB) return;
     var f = function (id) { var e = $(id); return e ? e.value.trim() : '' };
     var ph = f('p_phone').replace(/[^\d]/g, '');
+    var missing = [];
+    if (!f('p_name')) missing.push('الاسم');
+    if (!f('p_gender')) missing.push('الجنس');
+    if (!/^01[0125]\d{8}$/.test(ph) && !/^0[2-9]\d{7,8}$/.test(ph)) missing.push('رقم تليفون صحيح');
+    if (!f('p_birth')) missing.push('تاريخ الميلاد');
+    if (!f('p_gov')) missing.push('المحافظة');
+    if (!f('p_city')) missing.push('المدينة');
+    if (missing.length) { S.err = 'ناقص: ' + missing.join(' · '); render(); return }
     var patch = { name: f('p_name'), gender: f('p_gender'), birth: f('p_birth'), gov: f('p_gov'), city: f('p_city'), updatedAt: Date.now() };
     if (ph) { patch.phone = encPhone(ph); if (S.prof.phone !== patch.phone) patch.phoneVerified = false }
     if (S.photo) patch.photo = S.photo;
     DB.update('users/' + S.user.uid + '/profile', patch).then(function () {
-      S.prof = Object.assign({}, S.prof, patch); S.step = 'done'; S.msg = 'تم حفظ بياناتك.'; render();
+      S.prof = Object.assign({}, S.prof, patch);
+      S.err = '';
+      if (profComplete()) { S.step = 'done'; S.msg = 'تم حفظ بياناتك ✓ ملفك كامل دلوقتي وتقدر تربط كارتك.' }
+      else { S.step = 'profile'; S.err = 'اتحفظ. فاضل تأكيد رقم التليفون عشان الملف يبقى كامل.' }
+      render();
     }).catch(function (e) { S.err = 'مقدرناش نحفظ: ' + (e && (e.code || e.message) || e); render() });
+  }
+
+  /* تحقق من رقم التليفون من داخل الملف الشخصي */
+  function startPhoneVerify() {
+    var DB = dbApi(); if (!DB) return;
+    var ph = (($('p_phone') || {}).value || '').replace(/[^\d]/g, '');
+    if (!/^01[0125]\d{8}$/.test(ph) && !/^0[2-9]\d{7,8}$/.test(ph)) { S.err = 'اكتب رقم صحيح الأول.'; render(); return }
+    var code = makeCode();
+    var rec = { uid: S.user.uid, kind: 'phone', phone: encPhone(ph), dir: 'we_send', status: 'pending', createdAt: Date.now(), exp: Date.now() + 10 * 60 * 1000 };
+    DB.set('claims/' + code, rec).then(function () {
+      S.code = code; S.claim = rec; S.claimFrom = 'profile'; S.err = ''; S.step = 'verifyphone'; render();
+      if (!DEMO) watchClaim();
+    }).catch(function (e) { S.err = 'مقدرناش نبدأ التحقق: ' + (e && (e.code || e.message) || e); render() });
+  }
+
+  function verifyProfileCode() {
+    var v = (($('vcode') || {}).value || '').replace(/[^\d]/g, '');
+    if (v.length !== 6) { S.err = 'اكتب الكود ٦ أرقام.'; render(); return }
+    var DB = dbApi();
+    var ok = DEMO ? (v === S.code) : false;
+    if (!ok) { S.err = 'الكود مش مطابق. جرّب تاني.'; render(); return }
+    var ph = (($('p_phone') || {}).value || '').replace(/[^\d]/g, '');
+    var patch = { phone: encPhone(ph), phoneVerified: true, updatedAt: Date.now() };
+    var fin = function () { S.prof = Object.assign({}, S.prof, patch); S.err = ''; S.step = 'profile'; render() };
+    if (DB && DB.update) DB.update('users/' + S.user.uid + '/profile', patch).then(fin).catch(fin); else fin();
   }
 
   function bind() {
     var on = function (id, fn) { var e = $(id); if (e) e.onclick = fn };
     on('gbtn', signIn);
-    on('toSearch', function () { S.step = 'search'; render() });
-    on('toAdd', function () { S.step = 'add'; render() });
+    on('toSearch', function () { if (!profComplete()) { S.step = 'profile'; S.err = 'كمّل ملفك الأول — «ده كارتّي» بيفتح بعد ما الملف يبقى كامل.'; render(); return } S.step = 'search'; S.err = ''; render() });
+    on('toAdd', function () { if (!profComplete()) { S.step = 'profile'; S.err = 'كمّل ملفك الأول — «أضف كارت جديد» بيفتح بعد ما الملف يبقى كامل.'; render(); return } S.step = 'add'; S.err = ''; render() });
+    on('vphone', startPhoneVerify);
+    on('backProf', function () { S.step = 'profile'; S.err = ''; render() });
     on('toProfile', function () { loadProfile().then(function () { S.step = 'profile'; render() }) });
     on('go', function () { S.q = ($('q') || {}).value || ''; doSearch() });
     on('goPhone', claimPhone);
     on('back', function () { S.step = 'home'; S.err = ''; render() });
     on('home', function () { S.step = 'home'; S.err = ''; render() });
     on('check', function () { watchClaim(); render() });
-    on('vgo', verifyPhoneCode);
+    on('vgo', function () { if (S.step === 'verifyphone') verifyProfileCode(); else verifyPhoneCode(); });
     on('sendAdd', sendAdd);
     on('saveProf', saveProfile);
     document.querySelectorAll('[data-claim]').forEach(function (b) { b.onclick = function () { claimCard(b.getAttribute('data-claim')) } });
@@ -329,11 +410,11 @@
 
   /* ===== تشغيل ===== */
   function boot() {
-    if (DEMO) { S.user = { uid: 'demo', name: 'د. محمد عطية', email: 'demo@miadak.dev' }; S.step = 'home'; loadCards().then(render); return }
+    if (DEMO) { S.user = { uid: 'demo', name: 'د. محمد عطية', email: 'demo@miadak.dev' }; S.step = 'profile'; S.err = 'قبل أي حاجة: كمّل ملفك. كل الخانات مطلوبة (ما عدا الصورة).'; loadCards().then(render); return }
     var MA = auth();
     var ready = (MA && MA.ready) ? MA.ready() : Promise.resolve();
     ready.then(function (u) { S.user = u || (MA && MA.user()); return loadCards() }).then(function () {
-      if (S.user) { S.step = 'home'; return loadProfile() }
+      if (S.user) { return loadProfile().then(function () { S.step = profComplete() ? 'home' : 'profile' }) }
     }).catch(function () {}).then(render);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
