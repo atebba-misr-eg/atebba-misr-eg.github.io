@@ -40,6 +40,9 @@
   }
 
   /* ===== تحميل الكروت من الدليل ===== */
+  /* كارت تجريبي للمعاينة فقط — مش من data.csv ومش في الدليل الحي */
+  var DEMO_CARD = { id: 'demo-mohamed-rizk', name: 'د. محمد رزق', spec: 'طب عام', type: 'دكتور', area: 'الحسينية', addr: 'الحسينية، الشرقية — كارت تجريبي', phone: true, branches: 1, demo: true };
+
   function loadCards() {
     return fetch('/data.csv?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text() }).then(function (t) {
       var rows = parseCSV(t), out = {};
@@ -50,6 +53,7 @@
         out[key].branches++;
       });
       DATA = Object.keys(out).map(function (k) { return out[k] });
+      DATA.unshift(DEMO_CARD);
       return DATA;
     });
   }
@@ -105,12 +109,13 @@
       '<button class="btn p" id="toSearch">أنا عندي كارت في الدليل</button>' +
       '<button class="btn" id="toAdd">أضف كارت جديد</button>' +
       '<button class="btn" id="toProfile">ملفي الشخصي</button>' +
+      '<p class="hint">للتجربة: فيه كارت تجريبي باسم «د. محمد رزق» — من «أنا عندي كارت في الدليل» اكتب «محمد رزق».</p>' +
       '</div>';
   }
 
   function viewSearch() {
     var rows = S.results.map(function (c) {
-      return '<div class="row"><div class="ri"><b>' + esc(c.name) + '</b><span>' + esc(c.spec) + (c.branches > 1 ? ' · ' + c.branches + ' فروع' : '') + '</span>' +
+      return '<div class="row"><div class="ri"><b>' + esc(c.name) + (c.demo ? ' <em class="dmtag">تجريبي</em>' : '') + '</b><span>' + esc(c.spec) + (c.branches > 1 ? ' · ' + c.branches + ' فروع' : '') + '</span>' +
         '<span class="ar">' + esc(c.area) + (c.addr ? ' · ' + esc(c.addr) : '') + '</span></div>' +
         '<button class="btn s" data-claim="' + esc(c.name) + '">ده كارتّي</button></div>';
     }).join('');
@@ -129,6 +134,7 @@
   function viewClaim() {
     var c = S.card || {};
     return '<div class="card"><h1>كارتك: ' + esc(c.name) + '</h1>' +
+      (c.demo ? '<p class="hint">ده كارت تجريبي للمعاينة — مش موجود في الدليل الحي.</p>' : '') +
       '<p class="lead">عشان نتأكد إن الكارت بتاعك، هنبعت كود تحقق. الكود بيتبعت من رقم الكارت على واتساب ميعادك.</p>' +
       '<div class="code">' + esc(S.code) + '</div>' +
       '<p class="hint">صلاحية الكود ١٠ دقايق. ابعت الكود ده على واتساب ميعادك من نفس رقم التليفون اللي على الكارت.</p>' +
@@ -143,6 +149,7 @@
     return '<div class="card"><h1>مستنيين تأكيد الكود</h1>' +
       '<p class="lead">لو الكود وصل على واتساب ميعادك واتأكد، الصفحة دي هتتحدث لوحدها.</p>' +
       '<div class="spin"></div>' +
+      (DEMO && S.claim && S.claim.kind === 'phone' && S.code ? '<p class="hint">وضع العرض بدون حساب: الكود اللي كان هيتبعت على واتساب هو <b dir="ltr">' + esc(S.code) + '</b></p>' : '') +
       (S.claim && S.claim.status ? '<p class="hint">حالة الطلب: ' + esc(S.claim.status) + '</p>' : '') +
       '<button class="btn" id="check">حدّث الحالة</button>' +
       (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') + '</div>';
