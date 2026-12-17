@@ -132,7 +132,22 @@
     };
   }
 
+  /* واجهة بسيطة للاستخدام من شاشة الترحيب */
+  window.MiadakPush = {
+    state: function () { return (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported' },
+    enable: function () {
+      return navigator.serviceWorker.register('./sw.js').then(function (reg) {
+        return Notification.requestPermission().then(function (res) {
+          if (res !== 'granted') return { ok: false, state: res };
+          return subscribe(reg).then(function () { return { ok: true, state: 'granted' } },
+            function () { return { ok: false, state: 'error' } });
+        });
+      });
+    }
+  };
+
   navigator.serviceWorker.register('./sw.js').then(function (reg) {
+    if (window.__miadakOnbOpen) return;
     if (Notification.permission === 'granted') { subscribe(reg).catch(function () { retryBar(reg); }); return; }
     if (Notification.permission === 'denied') return;
     if (!isIOS() || isStandalone()) { card(reg); return; }

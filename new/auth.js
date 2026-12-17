@@ -231,6 +231,11 @@
     }).catch(function () { try { cb([]) } catch (e) {} });
     return function () { dead = true; if (stop) { try { stop() } catch (e) {} } };
   }
+  function saveProfile(patch) {
+    var path = user && user.uid ? 'users/' + user.uid + '/profile' : null;
+    if (!path || !patch) return Promise.resolve();
+    return loadDb().then(function () { return D.update(D.ref(db, path), patch) }).catch(function () {});
+  }
   function notifMarkRead(id) {
     var path = notifPath();
     if (!path || !id) return Promise.resolve();
@@ -252,6 +257,7 @@
     isWebView: isWebView,
     ready: load,
     log: function () { return LOG.slice() },
+    saveProfile: saveProfile,
     /* يُستدعى من التطبيق لو رجّع توكن جوجل (ID token) من المتصفح. */
     acceptIdToken: function (idToken) {
       if (!idToken) return Promise.reject({ code: 'miadak/no-token' });

@@ -384,6 +384,7 @@ function nav(){
     '<a href="#" data-nav="home" aria-current="'+(STATE.view==="home"?"page":"false")+'">'+IC.home+'الرئيسية</a>'+
     '<a href="#" data-nav="cats" aria-current="'+(STATE.view==="cats"?"page":"false")+'">'+IC.grid+'التصنيفات</a>'+
     '<a href="#" data-nav="top">'+IC.star+'الأكثر زيارة</a>'+
+    '<a href="#" data-nav="doc" aria-current="false">'+IC.doc+'سجل كطبيب</a>'+
     '<a href="#" data-nav="acc" aria-current="'+(STATE.view==="acc"?"page":"false")+'">'+IC.user+'حسابي</a>'+
   '</div></nav>';
 }
@@ -826,6 +827,7 @@ function askGeo(btn){ btn.disabled=true; btn.textContent="بنجيب موقعك�
   var pb=el("pageback"); if(pb)pb.onclick=function(){ go("home") };
   var rf=el("regf"); if(rf)rf.onsubmit=function(e){ e.preventDefault(); regSubmit(rf) };
   document.querySelectorAll("[data-open]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); go("results") } });
+  document.querySelectorAll('[data-nav="doc"]').forEach(function(n){ n.onclick=function(e){ e.preventDefault(); STATE.acc={role:"doctor",step:1,user:(window.MiadakAuth&&window.MiadakAuth.user())||null,err:"",busy:false}; STATE.view="acc"; render(); window.scrollTo(0,0) } });
   var ab=el("accback"); if(ab)ab.onclick=function(){ var a=STATE.acc; if(a.user){go("home")}else if(a.step>0){a.step=a.step-1;render()}else{go("home")} };
   document.querySelectorAll("[data-role]").forEach(function(n){ n.onclick=function(){ STATE.acc.role=n.getAttribute("data-role"); STATE.acc.step=1; render() } });
   var gb=el("gbtn"); if(gb)gb.onclick=function(){
