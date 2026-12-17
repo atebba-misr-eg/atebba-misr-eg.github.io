@@ -1,7 +1,7 @@
 /* ميعادك — معاينة: تسجيل الدكتور وربط الكارت + الملف الشخصي (نسخة تجريبية مخفية، مش على الحي) */
 (function () {
   var SITE = 'https://atebba-misr-eg.github.io';
-  var BUILD = 'v16';
+  var BUILD = 'v17';
   var WA = '201147515077';
   var S = { user: null, step: 'home', role: '', q: '', results: [], card: null, code: '', claim: null, err: '', busy: false, prof: {}, cards: [], req: null, photo: '' };
   var DATA = [];
@@ -46,6 +46,7 @@
 
   function auth() { return window.MiadakAuth }
   var DEMO = /[?&]demo=1/.test(location.search);
+  var DEV = /[?&]dev=1/.test(location.search);
   function demoDB() {
     var KEY = 'miadak_demo_db';
     function all() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch (e) { return {} } }
@@ -177,6 +178,7 @@
       '<a class="btn p" id="waLink" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('كود ربط الكارت: ' + S.code) + '" target="_blank" rel="noopener">افتح واتساب وابعت الكود</a>' +
       '<button class="btn" id="copyCode">انسخ الكود</button>' +
       '<div class="wait"><div class="spin"></div><p class="hint">مستنيين تأكيد واتساب… الصفحة هتتقدم لوحدها أول ما الكود يوصل ويتطابق.</p></div>' +
+      (DEV ? '<p class="hint">dev: uid <b dir="ltr">' + esc((S.user || {}).uid) + '</b> · cardId <b dir="ltr">' + esc((S.card || {}).id || '') + '</b></p>' : '') +
       (DEMO ? '<p class="hint">وضع العرض بدون حساب: بنحاكي التحقق التلقائي بعد ٨ ثواني عشان تشوف آخر الفلو.</p>' : '') +
       '<p class="hint">صلاحية الكود ١٠ دقايق. لو الزرار مش بيفتح واتساب، انسخ الكود وابعته بنفسك على واتساب ميعادك.</p>' +
       (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
@@ -249,6 +251,7 @@
       '<p class="lead">هيوصلك تأكيد على واتساب ميعادك. ابعت أي رسالة على واتساب ميعادك من الرقم <b dir="ltr">' + esc(ph) + '</b> — وإحنا هنعرف لوحدنا.</p>' +
       '<a class="btn p" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('تأكيد رقمي: ' + ph) + '" target="_blank" rel="noopener">افتح واتساب ميعادك</a>' +
       '<div class="wait"><div class="spin"></div><p class="hint">مستنيين رسالتك… الصفحة هتتقدم لوحدها أول ما نتأكد.</p></div>' +
+      (DEV ? '<p class="hint">dev: كود الطلب <b dir="ltr">' + esc(S.code) + '</b> · uid <b dir="ltr">' + esc((S.user || {}).uid) + '</b></p>' : '') +
       (DEMO ? '<p class="hint">وضع العرض بدون حساب: بنحاكي التأكيد بعد ٨ ثواني.</p>' : '') +
       (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
       '<button class="btn s" id="backProf">رجوع للملف</button></div>';
