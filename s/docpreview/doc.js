@@ -1,7 +1,7 @@
 /* ميعادك — معاينة: تسجيل الدكتور وربط الكارت + الملف الشخصي (نسخة تجريبية مخفية، مش على الحي) */
 (function () {
   var SITE = 'https://atebba-misr-eg.github.io';
-  var BUILD = 'v5';
+  var BUILD = 'v6';
   var WA = '201147515077';
   var S = { user: null, step: 'home', role: '', q: '', results: [], card: null, code: '', claim: null, err: '', busy: false, prof: {}, cards: [], req: null, photo: '' };
   var DATA = [];
@@ -357,7 +357,7 @@
     var code = makeCode();
     var rec = { uid: S.user.uid, kind: 'phone', phone: encPhone(ph), dir: 'we_send', status: 'pending', createdAt: Date.now(), exp: Date.now() + 10 * 60 * 1000 };
     DB.set('claims/' + code, rec).then(function () {
-      S.code = code; S.claim = rec; S.claimFrom = 'profile'; S.err = ''; S.step = 'verifyphone'; render();
+      S.verifyPhone = ph; S.code = code; S.claim = rec; S.claimFrom = 'profile'; S.err = ''; S.step = 'verifyphone'; render();
       if (!DEMO) watchClaim();
     }).catch(function (e) { S.err = 'مقدرناش نبدأ التحقق: ' + (e && (e.code || e.message) || e); render() });
   }
@@ -368,7 +368,8 @@
     var DB = dbApi();
     var ok = DEMO ? (v === S.code) : false;
     if (!ok) { S.err = 'الكود مش مطابق. جرّب تاني.'; render(); return }
-    var ph = (($('p_phone') || {}).value || '').replace(/[^\d]/g, '');
+    var ph = S.verifyPhone || (($('p_phone') || {}).value || '').replace(/[^\d]/g, '');
+    if (!ph) { S.err = 'الرقم مش محفوظ. ارجع للملف واكتبه تاني.'; render(); return }
     var patch = { phone: encPhone(ph), phoneVerified: true, updatedAt: Date.now() };
     var fin = function () { S.prof = Object.assign({}, S.prof, patch); S.err = ''; S.step = 'profile'; render() };
     if (DB && DB.update) DB.update('users/' + S.user.uid + '/profile', patch).then(fin).catch(fin); else fin();
