@@ -123,28 +123,48 @@
     if (auth && A) return doSignIn();
     return load().then(doSignIn);
   }
-  function doSignIn() {
-    {
-      var provider = new A.GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
-      log('provider:ready', 'safari=' + isSafariLike() + ' ios=' + isIOS());
-      return A.signInWithPopup(auth, provider).then(function (r) {
-        log('popup:done', r && r.user ? r.user.email : 'no-user');
-        return r;
-      }).catch(function (e) {
-        var c = (e && (e.code || e.message)) || '';
-        log('popup:error', c);
-        if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/web-storage-unsupported') {
-          log('redirect:start');
-          return A.signInWithRedirect(auth, provider).then(function () { log('redirect:handed-off'); return null });
-        }
-        throw e;
-      }).then(function (r) {
-        if (!r || !r.user) return user;
-        user = { uid: r.user.uid, name: r.user.displayName || '', email: r.user.email || '', photo: r.user.photoURL || '' };
-        return user;
+  function isStandaloneApp() {
+    try { return (window.navigator.standalone === true) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) } catch (e) { return false }
+  }
+  function popupOrRedirect(provider) {
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      var t = setTimeout(function () {
+        if (settled) return; settled = true;
+        log('popup:hang', 'fallback->redirect');
+        try { A.signInWithRedirect(auth, provider); resolve(null) } catch (e) { reject(e) }
+      }, 4000);
+      A.signInWithPopup(auth, provider).then(function (r) {
+        if (settled) return; settled = true; clearTimeout(t); resolve(r);
+      }, function (e) {
+        if (settled) return; settled = true; clearTimeout(t); reject(e);
       });
+    });
+  }
+  function doSignIn() {
+    var provider = new A.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    log('provider:ready', 'safari=' + isSafariLike() + ' ios=' + isIOS() + ' standalone=' + isStandaloneApp());
+    /* آيفون/سفاري: النافذة المنبثقة بتعلّق (مش بترجع نجاح ولا خطأ)، فبنروح على redirect مباشرة. */
+    if (isIOS() || isSafariLike()) {
+      log('redirect:start');
+      return A.signInWithRedirect(auth, provider).then(function () { log('redirect:handed-off'); return null })
+        .catch(function (e) { log('redirect:error', (e && (e.code || e.message)) || String(e)); throw e });
     }
+    return popupOrRedirect(provider).catch(function (e) {
+      var c = (e && (e.code || e.message)) || '';
+      log('popup:error', c);
+      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/web-storage-unsupported') {
+        log('redirect:start');
+        return A.signInWithRedirect(auth, provider).then(function () { log('redirect:handed-off'); return null });
+      }
+      throw e;
+    }).then(function (r) {
+      if (!r || !r.user) return user;
+      user = { uid: r.user.uid, name: r.user.displayName || '', email: r.user.email || '', photo: r.user.photoURL || '' };
+      log('signin:ok', user.email);
+      return user;
+    });
   }
   function signOut() {
     if (!configured() || !auth) { user = null; emit(); return Promise.resolve() }
