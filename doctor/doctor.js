@@ -198,8 +198,13 @@
   function viewAdd() {
     return '<div class="card"><h1>أضف كارتك</h1>' +
       '<p class="lead">الكارت هيتحفظ «قيد المراجعة» ومش هينشر غير بعد ما نراجعه.</p>' +
+      '<select class="in" id="f_type">' +
+        '<option value="دكتور">دكتور</option><option value="صيدلية">صيدلية</option>' +
+        '<option value="معمل تحاليل">معمل تحاليل</option><option value="مركز أشعة">مركز أشعة</option>' +
+        '<option value="مركز طبي">مركز طبي</option><option value="مستشفى">مستشفى</option>' +
+      '</select>' +
       '<input class="in" id="f_name" placeholder="الاسم زي ما تحب يظهر">' +
-      '<input class="in" id="f_spec" placeholder="التخصص (أسنان، باطنة، نساء وتوليد…)">' +
+      '<input class="in" id="f_spec" placeholder="التخصص أو النشاط (أسنان، باطنة، تحاليل…)">' +
       '<input class="in" id="f_area" placeholder="المركز (الحسينية، الزقازيق…)">' +
       '<input class="in" id="f_addr" placeholder="العنوان بالتفصيل">' +
       '<input class="in" id="f_map" placeholder="لينك الموقع على الخريطة (اختياري)">' +
@@ -371,7 +376,7 @@
     var ph = f('f_phone').replace(/[^0-9+]/g, '');
     if (ph.length < 7) { S.err = 'رقم التليفون مش مظبوط.'; render(); return }
     var payload = {
-      'الاسم': f('f_name'), 'النوع': 'دكتور', 'التخصص': f('f_spec'), 'المنطقة': f('f_area'),
+      'الاسم': f('f_name'), 'النوع': f('f_type') || 'دكتور', 'التخصص': f('f_spec'), 'المنطقة': f('f_area'),
       'العنوان': f('f_addr'), 'التليفون': ph, 'مواعيد العمل': f('f_hours'),
       'ملاحظات': 'من صفحة تسجيل الدكتور' + (f('f_map') ? ' — خريطة: ' + f('f_map') : '')
     };
@@ -383,7 +388,7 @@
       .then(function (j) {
         if (!j || !j.ok) throw 0;
         if (DB && S.user) {
-          var rec = { uid: S.user.uid, name: payload['الاسم'], spec: payload['التخصص'], area: payload['المنطقة'], address: payload['العنوان'], map: f('f_map'), phone: encPhone(ph), hours: payload['مواعيد العمل'], status: 'pending', createdAt: Date.now() };
+          var rec = { uid: S.user.uid, type: payload['النوع'], name: payload['الاسم'], spec: payload['التخصص'], area: payload['المنطقة'], address: payload['العنوان'], map: f('f_map'), phone: encPhone(ph), hours: payload['مواعيد العمل'], status: 'pending', createdAt: Date.now() };
           DB.push('requests', rec).catch(function () {});
         }
         S.busy = false; S.step = 'done'; S.msg = 'كارتك اتحفظ قيد المراجعة. مش هينشر غير بعد ما نراجعه.'; render();
