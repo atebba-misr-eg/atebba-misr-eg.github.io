@@ -827,9 +827,15 @@ function askGeo(btn){ btn.disabled=true; btn.textContent="بنجيب موقعك�
   var gb=el("gbtn"); if(gb)gb.onclick=function(){
     var a=STATE.acc, MA=window.MiadakAuth;
     if(!MA || !MA.configured()){ a.err="تسجيل الدخول بجوجل لسه مش مفعّل على النسخة التجريبية."; render(); return }
+    if(a.busy) return;
     a.err=""; a.busy=true; render();
-    MA.signIn().then(function(u){ a.busy=false; a.user=u||MA.user(); render() })
-      .catch(function(e){ a.busy=false; a.err=MA.message(e); render() });
+    var settled=false, timer=setTimeout(function(){
+      if(settled) return; settled=true;
+      var st=STATE.acc; st.busy=false; st.err=MA.message({code:'miadak/timeout'}); render();
+    }, 8000);
+    function done(){ settled=true; clearTimeout(timer) }
+    MA.signIn().then(function(u){ done(); var st=STATE.acc; st.busy=false; st.user=u||MA.user(); st.err=""; render() })
+      .catch(function(e){ done(); var st=STATE.acc; st.busy=false; st.err=MA.message(e); render() });
   };
   var ah=el("acchome"); if(ah)ah.onclick=function(){ STATE.acc={role:"",step:0,user:null,err:"",busy:false}; go("home") };
   var ao=el("accout"); if(ao)ao.onclick=function(){ var MA=window.MiadakAuth; if(MA)MA.signOut(); STATE.acc={role:"",step:0,user:null,err:"",busy:false}; render() };

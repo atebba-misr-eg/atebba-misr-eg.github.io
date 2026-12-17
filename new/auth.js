@@ -14,6 +14,21 @@
   function emit() {
     for (var i = 0; i < subs.length; i++) { try { subs[i](user) } catch (e) {} }
   }
+  function withTimeout(p, ms, code) {
+    return new Promise(function (resolve, reject) {
+      var t = setTimeout(function () { reject({ code: code }) }, ms);
+      Promise.resolve(p).then(function (v) { clearTimeout(t); resolve(v) }, function (e) { clearTimeout(t); reject(e) });
+    });
+  }
+  /* سفاري على آيفون/آيباد (وكل متصفح ويب كيت على iOS) بيحجب النوافذ المنبثقة في معظم الحالات،
+     فالمسار الرسمي هناك هو signInWithRedirect. */
+  function isSafariLike() {
+    var ua = navigator.userAgent || '';
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    if (/^((?!chrome|android|crios|fxios|edgios).)*safari/i.test(ua)) return true;
+    if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return true;
+    return false;
+  }
   function isIOS() {
     return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -38,10 +53,10 @@
   }
   function load() {
     if (booting) return booting;
-    booting = Promise.all([
+    booting = withTimeout(Promise.all([
       import(SDK + 'firebase-app.js'),
       import(SDK + 'firebase-auth.js')
-    ]).then(function (m) {
+    ]), 12000, 'miadak/sdk-timeout').then(function (m) {
       var appMod = m[0], authMod = m[1];
       var app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(CFG);
       appRef = app;
@@ -49,16 +64,15 @@
       A = authMod;
       return authMod.setPersistence(auth, authMod.browserLocalPersistence).catch(function () {});
     }).then(function () {
-      return A.getRedirectResult(auth).catch(function () { return null });
+      return withTimeout(A.getRedirectResult(auth).catch(function () { return null }), 6000, 'miadak/redirect-timeout');
     }).then(function () {
-      return new Promise(function (resolve) {
-        var first = true;
-        A.onAuthStateChanged(auth, function (u) {
-          user = u ? { uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || '' } : null;
-          emit();
-          if (first) { first = false; resolve(user) }
-        });
+      A.onAuthStateChanged(auth, function (u) {
+        user = u ? { uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || '' } : null;
+        emit();
       });
+      var cu = auth.currentUser;
+      user = cu ? { uid: cu.uid, name: cu.displayName || '', email: cu.email || '', photo: cu.photoURL || '' } : null;
+      return user;
     }).catch(function (e) { booting = null; throw e });
     return booting;
   }
@@ -77,11 +91,18 @@
     return load().then(function () {
       var provider = new A.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
-      if (isIOS()) {
+      if (isIOS() || isSafariLike()) {
         return A.signInWithRedirect(auth, provider).then(function () { return null });
       }
-      return A.signInWithPopup(auth, provider).then(function (r) {
-        user = r && r.user ? { uid: r.user.uid, name: r.user.displayName || '', email: r.user.email || '', photo: r.user.photoURL || '' } : null;
+      return A.signInWithPopup(auth, provider).catch(function (e) {
+        var c = (e && (e.code || e.message)) || '';
+        if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/web-storage-unsupported') {
+          return A.signInWithRedirect(auth, provider).then(function () { return null });
+        }
+        throw e;
+      }).then(function (r) {
+        if (!r || !r.user) return user;
+        user = { uid: r.user.uid, name: r.user.displayName || '', email: r.user.email || '', photo: r.user.photoURL || '' };
         return user;
       });
     });
@@ -93,6 +114,9 @@
   function message(e) {
     var c = (e && (e.code || e.message)) || '';
     if (c === 'miadak/not-configured') return 'تسجيل الدخول بجوجل لسه مش مفعّل على النسخة التجريبية.';
+    if (c === 'miadak/sdk-timeout') return 'مقدرناش نحمّل تسجيل الدخول من الإنترنت. اتأكد من الاتصال وجرّب تاني.';
+    if (c === 'miadak/redirect-timeout') return 'تسجيل الدخول واخد وقت أطول من المتوقع. جرّب تاني.';
+    if (c === 'miadak/timeout') return 'تسجيل الدخول واخد وقت أطول من المتوقع. جرّب تاني أو افتح الموقع في كروم.';
     if (c === 'miadak/webview') return 'جوجل بتمنع تسجيل الدخول جوه التطبيق. افتح ميعادك في المتصفح (كروم أو سفاري) وسجّل الدخول من هناك.';
     if (c === 'miadak/handoff') return 'فتحنا صفحة الدخول في المتصفح. كمّل الدخول بجوجل هناك وارجع للتطبيق.';
     if (c === 'auth/unauthorized-domain') return 'النطاق ده مش مسجّل في إعدادات تسجيل الدخول، فجوجل رفض الطلب.';
