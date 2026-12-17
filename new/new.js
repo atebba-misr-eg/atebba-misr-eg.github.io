@@ -401,7 +401,7 @@ function accView(){
   return accHeader(a.role==="doctor"?"تسجيل دكتور":"تسجيل زائر")+
     '<div class="accbox">'+
       '<button class="gbtn" id="gbtn" type="button"'+(a.busy?" disabled":"")+'><svg viewBox="0 0 48 48" width="18" height="18"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.1 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.1h12.5c-.3 2.1-1.7 5.2-4.8 7.3l7.5 5.8c4.4-4.1 6.9-10.1 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.2-5.6l-7.5-5.8c-2 1.4-4.7 2.4-7.7 2.4-6.4 0-11.7-3.6-13.6-8.6l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg> '+(a.busy?"بنجهّز…":"كمّل بجوجل")+'</button>'+
-      (ready?"":'<p class="hint warn" id="authstate">تسجيل الدخول بجوجل لسه محتاج تفعيل على مشروع ميعادك. الزر موجود للمعاينة، ومش هيفتح حساب لحد ما التفعيل يتم.</p>')+
+      (ready?(MA&&MA.isWebView&&MA.isWebView()?'<p class="hint warn" id="authstate">إنت جوّه التطبيق، وجوجل بتمنع تسجيل الدخول جوه التطبيقات. لو الزر مفتحش صفحة الدخول في المتصفح، افتح ميعادك من كروم أو سفاري وسجّل هناك.</p>':''):'<p class="hint warn" id="authstate">تسجيل الدخول بجوجل لسه محتاج تفعيل على مشروع ميعادك. الزر موجود للمعاينة، ومش هيفتح حساب لحد ما التفعيل يتم.</p>')+
       (a.err?'<p class="hint warn" id="autherr">'+esc(a.err)+'</p>':'')+
       '<div class="or"><span>أو</span></div>'+
       '<p class="hint">التسجيل برقم الموبايل تحت المراجعة — مش مفعّل.</p>'+
@@ -873,6 +873,7 @@ function boot(){
     var pid=/^#p=([a-z0-9]+)/.exec(location.hash); if(pid){ try{ location.replace("/p/"+pid[1]+"/"); return }catch(e){} }
     var pm=/^#\/?(register|app|advertise|about|privacy|terms|support|contact)$/.exec(location.hash);
     if(pm){ STATE.view="page"; STATE.page=pm[1] }
+    if(/[?&]signin=1/.test(location.search)){STATE.view="acc"; STATE.acc.step=1; STATE.acc.role="visitor"}
     if(/acc/.test(location.hash)){STATE.view="acc"; if(/acc-doc/.test(location.hash)){STATE.acc.role="doctor";STATE.acc.step=1} else if(/acc-vis/.test(location.hash)){STATE.acc.role="visitor";STATE.acc.step=1}}
     render();
     try{ window.data=DATA; window.rows=DATA; window.areaOf=function(r){return (r||{})["المنطقة"]||""};

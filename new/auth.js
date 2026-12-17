@@ -17,6 +17,24 @@
     return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
+  /* جوه WebView (تطبيق ميعادك أو متصفح داخلي زي فيسبوك/إنستجرام) جوجل بترفض تسجيل الدخول
+     برمز 403 disallowed_useragent، فبنفتح الدخول في متصفح النظام لو التطبيق بيسمح،
+     ولو مش بيسمح بنقول للمستخدم يفتح الموقع في المتصفح. */
+  function isWebView() {
+    var ua = navigator.userAgent || '';
+    if (/\bwv\b/.test(ua)) return true;
+    if (/Android/.test(ua) && /Version\/[\d.]+/.test(ua) && /Chrome\//.test(ua)) return true;
+    if (/FBAN|FBAV|Instagram|Line\/|Twitter/.test(ua)) return true;
+    if (window.MiadakApp && window.MiadakApp.isApp) return true;
+    return false;
+  }
+  function appBridge() {
+    var b = window.MiadakApp;
+    return (b && typeof b.openExternal === 'function') ? b : null;
+  }
+  function siteUrl() {
+    try { return location.origin + '/?signin=1' } catch (e) { return 'https://atebba-misr-eg.github.io/?signin=1' }
+  }
   function load() {
     if (booting) return booting;
     booting = Promise.all([
@@ -44,6 +62,16 @@
   }
   function signIn() {
     if (!configured()) return Promise.reject({ code: 'miadak/not-configured' });
+    if (isWebView()) {
+      var bridge = appBridge();
+      if (bridge) {
+        try {
+          bridge.openExternal(siteUrl());
+          return Promise.reject({ code: 'miadak/handoff' });
+        } catch (e) {}
+      }
+      return Promise.reject({ code: 'miadak/webview' });
+    }
     return load().then(function () {
       var provider = new A.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
@@ -63,8 +91,11 @@
   function message(e) {
     var c = (e && (e.code || e.message)) || '';
     if (c === 'miadak/not-configured') return 'تسجيل الدخول بجوجل لسه مش مفعّل على النسخة التجريبية.';
+    if (c === 'miadak/webview') return 'جوجل بتمنع تسجيل الدخول جوه التطبيق. افتح ميعادك في المتصفح (كروم أو سفاري) وسجّل الدخول من هناك.';
+    if (c === 'miadak/handoff') return 'فتحنا صفحة الدخول في المتصفح. كمّل الدخول بجوجل هناك وارجع للتطبيق.';
     if (c === 'auth/unauthorized-domain') return 'النطاق ده مش مسجّل في إعدادات تسجيل الدخول، فجوجل رفض الطلب.';
     if (c === 'auth/operation-not-allowed') return 'تسجيل جوجل مش مفعّل على مشروع ميعادك.';
+    if (c === 'auth/web-storage-unsupported' || c === 'auth/operation-not-supported-in-this-environment') return 'المتصفح الداخلي ده مش بيدعم تسجيل الدخول. افتح ميعادك في كروم أو سفاري.';
     if (c === 'auth/api-key-not-valid' || c === 'auth/invalid-api-key') return 'إعدادات تسجيل الدخول غير صحيحة.';
     if (c === 'auth/popup-blocked') return 'المتصفح منع نافذة تسجيل الدخول. جرّب تاني واسمح بالنوافذ.';
     if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request' || c === 'auth/user-cancelled') return 'قفلت نافذة تسجيل الدخول قبل ما تكمّل.';
@@ -75,6 +106,18 @@
 
   window.MiadakAuth = {
     configured: configured,
+    isWebView: isWebView,
+    /* يُستدعى من التطبيق لو رجّع توكن جوجل (ID token) من المتصفح. */
+    acceptIdToken: function (idToken) {
+      if (!idToken) return Promise.reject({ code: 'miadak/no-token' });
+      return load().then(function () {
+        var cred = A.GoogleAuthProvider.credential(idToken);
+        return A.signInWithCredential(auth, cred).then(function (r) {
+          user = r && r.user ? { uid: r.user.uid, name: r.user.displayName || '', email: r.user.email || '', photo: r.user.photoURL || '' } : null;
+          return user;
+        });
+      });
+    },
     user: function () { return user },
     onChange: function (fn) { subs.push(fn); if (user) { try { fn(user) } catch (e) {} } },
     signIn: signIn,
