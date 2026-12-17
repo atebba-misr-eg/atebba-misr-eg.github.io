@@ -49,6 +49,25 @@
     var MA = window.MiadakAuth; return (MA && MA.db) || null;
   }
 
+  /* نفس حساب معرّف الكارت اللي الموقع بيستخدمه (tools/csvlib.mjs) */
+  var CATRX = [["مخ وأعصاب",/مخ|أعصاب|اعصاب/],["عظام",/عظام|علاج طبيعي/],["أطفال",/أطفال|اطفال/],["نساء وتوليد",/نساء|توليد/],["قلب",/قلب/],["صدر",/صدر/],["باطنة",/باطنة/],["مسالك بولية",/مسالك|بولية/],["عيون",/عيون|رمد/],["جراحة تجميل",/جراحة التجميل|حروق|جراحة اليد/],["جراحة عامة",/جراحة/],["جلدية",/جلد/],["تغذية",/تغذية/],["أسنان",/أسنان|اسنان/]];
+  function catOf(r) {
+    var t = r['النوع'], sp = r['التخصص'] || '';
+    if (/قلب/.test(sp)) return 'قلب';
+    if (t === 'معمل تحاليل') return 'معامل التحاليل';
+    if (t === 'مركز أشعة') return 'مراكز الأشعة';
+    if (t === 'صيدلية') return 'الصيدليات';
+    if (t === 'مستشفى') return 'المستشفيات';
+    if (t === 'مركز طبي') return 'المراكز الطبية';
+    for (var i = 0; i < CATRX.length; i++) if (CATRX[i][1].test(sp)) return CATRX[i][0];
+    return sp || 'تخصصات أخرى';
+  }
+  function lid(r) {
+    var n = (r['الاسم'] || '') + '|' + catOf(r), h = 5381;
+    for (var i = 0; i < n.length; i++) h = ((h * 33) ^ n.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+
   /* ===== تحميل الكروت من الدليل ===== */
   function loadCards() {
     return fetch('/data.csv?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text() }).then(function (t) {
@@ -56,7 +75,7 @@
       rows.forEach(function (r) {
         var name = (r['الاسم'] || '').trim(); if (!name) return;
         var key = name + '|' + (r['التخصص'] || '').trim();
-        if (!out[key]) out[key] = { id: (r['معرف'] || '').trim(), name: name, spec: (r['التخصص'] || '').trim(), type: (r['النوع'] || '').trim(), area: (r['المنطقة'] || '').trim(), addr: (r['العنوان'] || '').trim(), phone: (r['فيه رقم'] || '').trim() === 'نعم', branches: 0 };
+        if (!out[key]) out[key] = { id: ((r['معرف'] || '').trim() || lid(r)), name: name, spec: (r['التخصص'] || '').trim(), type: (r['النوع'] || '').trim(), area: (r['المنطقة'] || '').trim(), addr: (r['العنوان'] || '').trim(), phone: (r['فيه رقم'] || '').trim() === 'نعم', branches: 0 };
         out[key].branches++;
       });
       DATA = Object.keys(out).map(function (k) { return out[k] });
@@ -130,7 +149,7 @@
     var rows = S.results.map(function (c) {
       return '<div class="row"><div class="ri"><b>' + esc(c.name) + '</b><span>' + esc(c.spec) + (c.branches > 1 ? ' · ' + c.branches + ' فروع' : '') + '</span>' +
         '<span class="ar">' + esc(c.area) + (c.addr ? ' · ' + esc(c.addr) : '') + '</span></div>' +
-        '<button class="btn s" data-claim="' + esc(c.name) + '">ده كارتّي</button></div>';
+        '<button class="btn s" data-claim="' + esc(c.name + '|' + c.spec) + '">ده كارتّي</button></div>';
     }).join('');
     return '<div class="card"><h1>دوّر على كارتك</h1>' +
       '<p class="lead">اكتب اسمك زي ما هو في الدليل، أو رقم تليفونك.</p>' +
@@ -307,8 +326,8 @@
 
   function makeCode() { var c = ''; for (var i = 0; i < 6; i++) c += Math.floor(Math.random() * 10); return c }
 
-  function claimCard(name) {
-    var DB = dbApi(); var c = DATA.filter(function (x) { return x.name === name })[0]; if (!DB || !c) return;
+  function claimCard(key) {
+    var DB = dbApi(); var c = DATA.filter(function (x) { return (x.name + '|' + x.spec) === key })[0] || DATA.filter(function (x) { return x.name === key })[0]; if (!DB || !c) return;
     S.card = c; S.code = makeCode(); S.err = ''; S.busy = true; render();
     S.claimFrom = 'card';
     var rec = { uid: S.user.uid, kind: 'card', cardId: c.id || '', cardName: c.name, dir: 'doctor_sends', status: 'pending', createdAt: Date.now(), exp: Date.now() + 10 * 60 * 1000 };
@@ -444,7 +463,7 @@
     on('goPhone', claimPhone);
     on('back', function () { S.step = 'home'; S.err = ''; render() });
     on('home', function () { S.step = 'home'; S.err = ''; render() });
-    on('reclaim', function () { if (S.card) claimCard(S.card.name) });
+    on('reclaim', function () { if (S.card) claimCard(S.card.name + '|' + S.card.spec) });
     on('copyCode', function () {
       var t = String(S.code || '');
       var done = function () { S.err = 'اتنسخ ✓'; render() };
