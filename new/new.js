@@ -13,7 +13,7 @@ function setTheme(t){ t=(t==="night")?"night":"day";
   try{ localStorage.setItem(THEME_KEY,t) }catch(e){}
 }
 try{ document.documentElement.setAttribute("data-theme",themeNow()) }catch(e){}
-var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",page:"",prev:"",sel:null,geo:null,ndAll:false,limit:6,acc:{role:"",step:0,user:null,err:"",busy:false},specOpen:false,dspec:"",darea:"",dall:false};
+var DATA=[],POP=[],WA={},IDS={},PROV=[],CENTER=null,STATE={cat:"أطباء",spec:"",city:"",q:"",view:"home",page:"",prev:"",sel:null,geo:null,ndAll:false,limit:6,acc:{role:"",step:0,user:null,err:"",busy:false},specOpen:false,dspec:"",darea:"",dall:false,dallAreas:false};
 
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -255,7 +255,10 @@ function catsView(){
   PROV.forEach(function(p){ var k=p.spec||p.cat; counts[k]=(counts[k]||0)+1; if(p.area)areas[p.area]=(areas[p.area]||0)+1 });
   var tops=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]}).slice(0,9);
   var tiles=tops.map(function(k){return '<button class="tile'+(STATE.dspec===k?' on':'')+'" data-dspec="'+esc(k)+'"><span class="ti">'+catIcon(k)+'</span><span class="tn">'+esc(k)+'</span><span class="tc">'+counts[k]+'</span></button>'}).join("");
-  var chips=Object.keys(areas).sort(function(a,b){return areas[b]-areas[a]}).slice(0,8).map(function(a){return '<button class="chip" data-darea="'+esc(a)+'" aria-pressed="'+(STATE.darea===a?"true":"false")+'">'+esc(a)+'</button>'}).join("");
+  var allAreas=Object.keys(areas).sort(function(a,b){return areas[b]-areas[a]||String(a).localeCompare(String(b),"ar")});
+  var shownAreas=STATE.dallAreas?allAreas:allAreas.slice(0,8);
+  var chips=shownAreas.map(function(a){return '<button class="chip" data-darea="'+esc(a)+'" aria-pressed="'+(STATE.darea===a?"true":"false")+'">'+esc(a)+'</button>'}).join("")+
+    (allAreas.length>8?'<button class="chip amore" id="amore" type="button">'+(STATE.dallAreas?"أقل ‹":("كل المناطق ("+allAreas.length+") ‹"))+'</button>':"");
   var list=PROV.filter(function(p){ if(STATE.dspec&&(p.spec||p.cat)!==STATE.dspec)return false; if(STATE.darea&&p.area!==STATE.darea)return false; return true })
     .sort(function(a,b){ return String(a.area||"").localeCompare(String(b.area||""),"ar")||String(a.name||"").localeCompare(String(b.name||""),"ar") });
   var show=STATE.dall?list:list.slice(0,25), lastArea="\u0000", rows="";
@@ -695,6 +698,7 @@ function bind(){
   var dbk=el("dback"); if(dbk)dbk.onclick=function(){ go("home") };
   var dcl=el("dclear"); if(dcl)dcl.onclick=function(e){ e.preventDefault(); STATE.dspec=""; STATE.darea=""; STATE.dall=false; render(); window.scrollTo(0,0) };
   var dmo=el("dmore"); if(dmo)dmo.onclick=function(){ STATE.dall=true; render() };
+  var amo=el("amore"); if(amo)amo.onclick=function(){ STATE.dallAreas=!STATE.dallAreas; render() };
   document.querySelectorAll("[data-dspec]").forEach(function(n){ n.onclick=function(){ var k=n.getAttribute("data-dspec"); STATE.dspec=(STATE.dspec===k?"":k); STATE.dall=false; render(); window.scrollTo(0,0) } });
   document.querySelectorAll("[data-darea]").forEach(function(n){ n.onclick=function(){ var k=n.getAttribute("data-darea"); STATE.darea=(STATE.darea===k?"":k); STATE.dall=false; render() } });
   var sh=el("sheet"); if(sh)sh.onclick=function(e){ if(e.target===sh)sh.classList.remove("on") };

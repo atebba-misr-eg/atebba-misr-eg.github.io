@@ -332,7 +332,7 @@ function filterBar(){
 function filterSheet(){
   if(!STATE.fopen) return '';
   var areas={}; PROV.forEach(function(p){ if(p.area) areas[p.area]=(areas[p.area]||0)+1 });
-  var topAreas=Object.keys(areas).sort(function(a,b){return areas[b]-areas[a]}).slice(0,12);
+  var topAreas=Object.keys(areas).sort(function(a,b){return areas[b]-areas[a]||String(a).localeCompare(String(b),"ar")});
   if(topAreas.indexOf("الحسينية")<0 && areas["الحسينية"]) topAreas.unshift("الحسينية");
   return '<div class="fsheet" id="fsheet"><div class="fcard">'+
     '<div class="fhead"><h3>فلتر النتايج</h3><button class="x" id="fclose" type="button">إغلاق</button></div>'+
