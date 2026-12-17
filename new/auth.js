@@ -231,6 +231,15 @@
     }).catch(function () { try { cb([]) } catch (e) {} });
     return function () { dead = true; if (stop) { try { stop() } catch (e) {} } };
   }
+  function dbGet(path) { return loadDb().then(function () { return D.get(D.ref(db, path)) }).then(function (s) { return s.val() }) }
+  function dbSet(path, val) { return loadDb().then(function () { return D.set(D.ref(db, path), val) }) }
+  function dbUpdate(path, val) { return loadDb().then(function () { return D.update(D.ref(db, path), val) }) }
+  function dbPush(path, val) { return loadDb().then(function () { return D.push(D.ref(db, path), val) }) }
+  function dbWatch(path, cb) {
+    var stop = null, dead = false;
+    loadDb().then(function () { if (dead) return; stop = D.onValue(D.ref(db, path), function (s) { try { cb(s.val()) } catch (e) {} }, function () {}) }).catch(function () {});
+    return function () { dead = true; if (stop) { try { stop() } catch (e) {} } };
+  }
   function saveProfile(patch) {
     var path = user && user.uid ? 'users/' + user.uid + '/profile' : null;
     if (!path || !patch) return Promise.resolve();
@@ -258,6 +267,7 @@
     ready: load,
     log: function () { return LOG.slice() },
     saveProfile: saveProfile,
+    db: { get: dbGet, set: dbSet, update: dbUpdate, push: dbPush, watch: dbWatch },
     /* يُستدعى من التطبيق لو رجّع توكن جوجل (ID token) من المتصفح. */
     acceptIdToken: function (idToken) {
       if (!idToken) return Promise.reject({ code: 'miadak/no-token' });

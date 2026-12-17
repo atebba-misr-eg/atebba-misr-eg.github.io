@@ -1,0 +1,304 @@
+/* ميعادك — معاينة: تسجيل الدكتور وربط الكارت + الملف الشخصي (نسخة تجريبية مخفية، مش على الحي) */
+(function () {
+  var SITE = 'https://atebba-misr-eg.github.io';
+  var WA = '201147515077';
+  var S = { user: null, step: 'home', role: '', q: '', results: [], card: null, code: '', claim: null, err: '', busy: false, prof: {}, cards: [], req: null, photo: '' };
+  var DATA = [];
+
+  function $(id) { return document.getElementById(id) }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
+  function nrm(s) { return String(s || '').replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().toLowerCase() }
+
+  /* تشفير الرقم بنفس طريقة الموقع (XOR بمفتاح miadak) */
+  var K = 'miadak';
+  function encPhone(v) {
+    var s = String(v || '').replace(/[^\d+]/g, ''); if (!s) return '';
+    var out = '';
+    for (var i = 0; i < s.length; i++) out += String.fromCharCode(s.charCodeAt(i) ^ K.charCodeAt(i % K.length));
+    try { return btoa(out).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') } catch (e) { return '' }
+  }
+  function decPhone(v) {
+    try {
+      var b = String(v || '').replace(/-/g, '+').replace(/_/g, '/'); b += '==='.slice(0, (4 - b.length % 4) % 4);
+      var raw = atob(b), out = '';
+      for (var i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ K.charCodeAt(i % K.length));
+      return out;
+    } catch (e) { return '' }
+  }
+
+  function auth() { return window.MiadakAuth }
+  var DEMO = /[?&]demo=1/.test(location.search);
+  function dbApi() {
+    if (DEMO) return { get: function () { return Promise.resolve({}) }, set: function () { return Promise.resolve() }, update: function () { return Promise.resolve() }, push: function () { return Promise.resolve() }, watch: function () { return function () {} } };
+    var MA = window.MiadakAuth; return (MA && MA.db) || null;
+  }
+
+  /* ===== تحميل الكروت من الدليل ===== */
+  function loadCards() {
+    return fetch('/data.csv?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text() }).then(function (t) {
+      var rows = parseCSV(t), out = {};
+      rows.forEach(function (r) {
+        var name = (r['الاسم'] || '').trim(); if (!name) return;
+        var key = name + '|' + (r['التخصص'] || '').trim();
+        if (!out[key]) out[key] = { id: (r['معرف'] || '').trim(), name: name, spec: (r['التخصص'] || '').trim(), type: (r['النوع'] || '').trim(), area: (r['المنطقة'] || '').trim(), addr: (r['العنوان'] || '').trim(), phone: (r['فيه رقم'] || '').trim() === 'نعم', branches: 0 };
+        out[key].branches++;
+      });
+      DATA = Object.keys(out).map(function (k) { return out[k] });
+      return DATA;
+    });
+  }
+  function parseCSV(t) {
+    t = t.replace(/^\uFEFF/, '');
+    var rows = [], row = [], cur = '', q = false;
+    for (var i = 0; i < t.length; i++) {
+      var c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { cur += '"'; i++ } else q = false } else cur += c }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(cur); cur = '' }
+      else if (c === '\n') { row.push(cur); cur = ''; if (row.length > 1 || row[0] !== '') rows.push(row); row = [] }
+      else if (c !== '\r') cur += c;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row) }
+    var head = rows.shift() || [];
+    return rows.map(function (r) { var o = {}; head.forEach(function (h, i) { o[h.trim()] = r[i] || '' }); return o });
+  }
+
+  /* ===== الواجهة ===== */
+  function shell(inner) {
+    return '<div class="wrap">' +
+      '<div class="top"><b>معاينة</b><span>تسجيل الدكتور والملف الشخصي — نسخة تجريبية مخفية، مش على الحي' + (DEMO ? ' · وضع عرض بدون حساب' : '') + '</span></div>' +
+      inner +
+      '<div class="foot">ميعادك · معاينة داخلية</div></div>';
+  }
+  function render() {
+    var app = $('app'); if (!app) return;
+    var body = '';
+    if (!S.user) body = viewSignin();
+    else if (S.step === 'home') body = viewHome();
+    else if (S.step === 'search') body = viewSearch();
+    else if (S.step === 'claim') body = viewClaim();
+    else if (S.step === 'wait') body = viewWait();
+    else if (S.step === 'add') body = viewAdd();
+    else if (S.step === 'done') body = viewDone();
+    else if (S.step === 'profile') body = viewProfile();
+    app.innerHTML = shell(body);
+    bind();
+  }
+
+  function viewSignin() {
+    return '<div class="card"><h1>تسجيل الدكتور</h1><p class="lead">ادخل بجوجل عشان تربط كارتك أو تضيف كارت جديد. بياناتك مش بتظهر لأي حد.</p>' +
+      (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
+      '<button class="btn p" id="gbtn"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'بنجهّز…' : 'كمّل بجوجل') + '</button>' +
+      '<p class="hint">الدليل مفتوح للزوار من غير حساب.</p></div>';
+  }
+
+  function viewHome() {
+    var nm = (S.user && (S.user.name || S.user.email)) || '';
+    return '<div class="card"><h1>أهلاً ' + esc(nm.split(' ')[0]) + '</h1>' +
+      '<p class="lead">إنت مسجل. تحب تربط كارت موجود في الدليل، ولا تضيف كارت جديد؟</p>' +
+      '<button class="btn p" id="toSearch">أنا عندي كارت في الدليل</button>' +
+      '<button class="btn" id="toAdd">أضف كارت جديد</button>' +
+      '<button class="btn" id="toProfile">ملفي الشخصي</button>' +
+      '</div>';
+  }
+
+  function viewSearch() {
+    var rows = S.results.map(function (c) {
+      return '<div class="row"><div class="ri"><b>' + esc(c.name) + '</b><span>' + esc(c.spec) + (c.branches > 1 ? ' · ' + c.branches + ' فروع' : '') + '</span>' +
+        '<span class="ar">' + esc(c.area) + (c.addr ? ' · ' + esc(c.addr) : '') + '</span></div>' +
+        '<button class="btn s" data-claim="' + esc(c.name) + '">ده كارتّي</button></div>';
+    }).join('');
+    return '<div class="card"><h1>دوّر على كارتك</h1>' +
+      '<p class="lead">اكتب اسمك زي ما هو في الدليل، أو رقم تليفونك.</p>' +
+      '<input id="q" class="in" placeholder="اسم الدكتور أو المركز…" value="' + esc(S.q) + '">' +
+      '<button class="btn p" id="go">ابحث</button>' +
+      '<div class="or"><span>أو</span></div>' +
+      '<input id="ph" class="in" placeholder="رقم تليفونك (للتحقق)" inputmode="numeric">' +
+      '<button class="btn" id="goPhone">تحقق بالرقم</button>' +
+      (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
+      (rows ? '<div class="list">' + rows + '</div>' : (S.searched ? '<p class="hint">مفيش كارت بالاسم ده. تقدر تضيف كارتك.</p>' : '')) +
+      '<button class="btn s" id="back">رجوع</button></div>';
+  }
+
+  function viewClaim() {
+    var c = S.card || {};
+    return '<div class="card"><h1>كارتك: ' + esc(c.name) + '</h1>' +
+      '<p class="lead">عشان نتأكد إن الكارت بتاعك، هنبعت كود تحقق. الكود بيتبعت من رقم الكارت على واتساب ميعادك.</p>' +
+      '<div class="code">' + esc(S.code) + '</div>' +
+      '<p class="hint">صلاحية الكود ١٠ دقايق. ابعت الكود ده على واتساب ميعادك من نفس رقم التليفون اللي على الكارت.</p>' +
+      '<a class="btn p" id="waLink" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('كود ربط الكارت: ' + S.code) + '" target="_blank" rel="noopener">افتح واتساب وابعت الكود</a>' +
+      '<button class="btn" id="check">تحققت — كمّل</button>' +
+      '<p class="hint">لما الكود يوصل ويتطابق، الكارت هيتربط بحسابك. أي تعديل على بيانات الكارت بيفضل محتاج مراجعة.</p>' +
+      (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
+      '</div>';
+  }
+
+  function viewWait() {
+    return '<div class="card"><h1>مستنيين تأكيد الكود</h1>' +
+      '<p class="lead">لو الكود وصل على واتساب ميعادك واتأكد، الصفحة دي هتتحدث لوحدها.</p>' +
+      '<div class="spin"></div>' +
+      (S.claim && S.claim.status ? '<p class="hint">حالة الطلب: ' + esc(S.claim.status) + '</p>' : '') +
+      '<button class="btn" id="check">حدّث الحالة</button>' +
+      (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') + '</div>';
+  }
+
+  function viewAdd() {
+    return '<div class="card"><h1>أضف كارتك</h1>' +
+      '<p class="lead">الكارت هيتحفظ «قيد المراجعة» ومش هينشر غير بعد ما نراجعه.</p>' +
+      '<input class="in" id="f_name" placeholder="الاسم زي ما تحب يظهر">' +
+      '<input class="in" id="f_spec" placeholder="التخصص (أسنان، باطنة، نساء وتوليد…)">' +
+      '<input class="in" id="f_area" placeholder="المركز (الحسينية، الزقازيق…)">' +
+      '<input class="in" id="f_addr" placeholder="العنوان بالتفصيل">' +
+      '<input class="in" id="f_map" placeholder="لينك الموقع على الخريطة (اختياري)">' +
+      '<input class="in" id="f_phone" placeholder="تليفون العيادة" inputmode="numeric">' +
+      '<input class="in" id="f_hours" placeholder="مواعيد العيادة">' +
+      (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
+      '<button class="btn p" id="sendAdd">ابعت للمراجعة</button>' +
+      '<button class="btn s" id="back">رجوع</button></div>';
+  }
+
+  function viewDone() {
+    return '<div class="card"><h1>تم ✓</h1><p class="lead">' + esc(S.msg || 'استلمنا طلبك.') + '</p><button class="btn" id="home">رجوع للبداية</button></div>';
+  }
+
+  function viewProfile() {
+    var p = S.prof || {};
+    return '<div class="card"><h1>ملفي الشخصي</h1>' +
+      '<p class="lead">البيانات دي خاصة بحسابك — محدش يشوفها غيرك.</p>' +
+      '<label class="lb">الاسم</label><input class="in" id="p_name" value="' + esc(p.name || '') + '">' +
+      '<label class="lb">الجنس</label><select class="in" id="p_gender"><option value="">—</option><option value="male"' + (p.gender === 'male' ? ' selected' : '') + '>ذكر</option><option value="female"' + (p.gender === 'female' ? ' selected' : '') + '>أنثى</option></select>' +
+      '<label class="lb">رقم التليفون</label><input class="in" id="p_phone" inputmode="numeric" value="' + esc(p.phone ? decPhone(p.phone) : '') + '" placeholder="01xxxxxxxxx">' +
+      (p.phoneVerified ? '<p class="ok">✓ الرقم متحقق</p>' : '<p class="hint">الرقم لازم يتحقق بكود واتساب قبل ما يتعتمد.</p>') +
+      '<label class="lb">تاريخ الميلاد</label><input class="in" id="p_birth" type="date" value="' + esc(p.birth || '') + '">' +
+      '<label class="lb">المحافظة</label><input class="in" id="p_gov" value="' + esc(p.gov || 'الشرقية') + '">' +
+      '<label class="lb">المدينة</label><input class="in" id="p_city" value="' + esc(p.city || '') + '">' +
+      '<label class="lb">صورة شخصية (اختياري)</label><input class="in" id="p_photo" type="file" accept="image/*">' +
+      (S.photo ? '<img class="avatar" src="' + S.photo + '" alt="">' : '') +
+      (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
+      '<button class="btn p" id="saveProf">حفظ</button>' +
+      '<button class="btn s" id="back">رجوع</button></div>';
+  }
+
+  /* ===== الأفعال ===== */
+  function signIn() {
+    var MA = auth(); if (!MA) { S.err = 'خدمة الدخول مش متاحة.'; render(); return }
+    S.err = ''; S.busy = true; render();
+    var t = setTimeout(function () { if (S.busy) { S.busy = false; S.err = 'تسجيل الدخول واخد وقت. جرّب تاني.'; render() } }, 20000);
+    MA.signIn().then(function (u) { clearTimeout(t); S.busy = false; S.user = u || MA.user(); if (S.user) { S.step = 'home'; loadProfile() } render() })
+      .catch(function (e) { clearTimeout(t); S.busy = false; S.err = MA.message(e); render() });
+  }
+
+  function loadProfile() {
+    var DB = dbApi(); if (!DB || !S.user) return Promise.resolve();
+    return DB.get('users/' + S.user.uid + '/profile').then(function (v) { S.prof = v || {}; if (S.prof.photo) S.photo = S.prof.photo }).catch(function () {});
+  }
+
+  function doSearch() {
+    var q = nrm(S.q); if (!q) return;
+    S.err = ''; S.searched = true;
+    S.results = DATA.filter(function (c) { return nrm(c.name).indexOf(q) >= 0 || nrm(c.spec).indexOf(q) >= 0 }).slice(0, 20);
+    render();
+  }
+
+  function makeCode() { var c = ''; for (var i = 0; i < 6; i++) c += Math.floor(Math.random() * 10); return c }
+
+  function claimCard(name) {
+    var DB = dbApi(); var c = DATA.filter(function (x) { return x.name === name })[0]; if (!DB || !c) return;
+    S.card = c; S.code = makeCode(); S.err = ''; S.busy = true; render();
+    var rec = { uid: S.user.uid, kind: 'card', cardId: c.id || '', cardName: c.name, dir: 'doctor_sends', status: 'pending', createdAt: Date.now(), exp: Date.now() + 10 * 60 * 1000 };
+    DB.set('claims/' + S.code, rec).then(function () {
+      S.busy = false; S.step = 'claim'; render(); watchClaim();
+    }).catch(function (e) { S.busy = false; S.err = 'مقدرناش نحفظ الكود: ' + (e && (e.code || e.message) || e); render() });
+  }
+
+  function claimPhone() {
+    var ph = ($('ph') && $('ph').value || '').replace(/[^\d]/g, '');
+    if (!/^01[0125]\d{8}$/.test(ph) && !/^0[2-9]\d{7,8}$/.test(ph)) { S.err = 'اكتب رقم صحيح.'; render(); return }
+    var DB = dbApi(); if (!DB) return;
+    var hit = null;
+    DATA.forEach(function (c) { if (!hit && c.phone) hit = c });
+    var code = makeCode();
+    var rec = { uid: S.user.uid, kind: 'phone', phone: encPhone(ph), dir: 'we_send', status: 'pending', createdAt: Date.now(), exp: Date.now() + 10 * 60 * 1000 };
+    DB.set('claims/' + code, rec).then(function () {
+      S.code = code; S.card = { name: 'رقم ' + ph };
+      S.step = 'wait'; S.msg = 'لو الرقم ده رقمك، هيوصلك كود على واتساب خلال دقايق.';
+      S.claim = rec; render(); watchClaim();
+    }).catch(function (e) { S.err = 'مقدرناش نبدأ التحقق: ' + (e && (e.code || e.message) || e); render() });
+  }
+
+  function watchClaim() {
+    var DB = dbApi(); if (!DB || !S.code) return;
+    if (S._unwatch) { try { S._unwatch() } catch (e) {} }
+    S._unwatch = DB.watch('claims/' + S.code, function (v) {
+      S.claim = v || {};
+      if (S.claim.status === 'verified') {
+        S.step = 'done'; S.msg = 'تم ربط الكارت بحسابك ✓ أي تعديل على بيانات الكارت بيتحول للمراجعة الأول.';
+      }
+      render();
+    });
+  }
+
+  function sendAdd() {
+    var DB = dbApi(); if (!DB) return;
+    var f = function (id) { var e = $(id); return e ? e.value.trim() : '' };
+    if (!f('f_name') || !f('f_spec') || !f('f_area') || !f('f_phone')) { S.err = 'الاسم والتخصص والمركز والتليفون مطلوبين.'; render(); return }
+    var rec = { uid: S.user.uid, name: f('f_name'), spec: f('f_spec'), area: f('f_area'), address: f('f_addr'), map: f('f_map'), phone: encPhone(f('f_phone')), hours: f('f_hours'), status: 'pending', createdAt: Date.now() };
+    DB.push('requests', rec).then(function () {
+      S.step = 'done'; S.msg = 'كارتك اتحفظ قيد المراجعة. مش هينشر غير بعد ما نراجعه.'; render();
+    }).catch(function (e) { S.err = 'مقدرناش نحفظ: ' + (e && (e.code || e.message) || e); render() });
+  }
+
+  function saveProfile() {
+    var DB = dbApi(); if (!DB) return;
+    var f = function (id) { var e = $(id); return e ? e.value.trim() : '' };
+    var ph = f('p_phone').replace(/[^\d]/g, '');
+    var patch = { name: f('p_name'), gender: f('p_gender'), birth: f('p_birth'), gov: f('p_gov'), city: f('p_city'), updatedAt: Date.now() };
+    if (ph) { patch.phone = encPhone(ph); if (S.prof.phone !== patch.phone) patch.phoneVerified = false }
+    if (S.photo) patch.photo = S.photo;
+    DB.update('users/' + S.user.uid + '/profile', patch).then(function () {
+      S.prof = Object.assign({}, S.prof, patch); S.step = 'done'; S.msg = 'تم حفظ بياناتك.'; render();
+    }).catch(function (e) { S.err = 'مقدرناش نحفظ: ' + (e && (e.code || e.message) || e); render() });
+  }
+
+  function bind() {
+    var on = function (id, fn) { var e = $(id); if (e) e.onclick = fn };
+    on('gbtn', signIn);
+    on('toSearch', function () { S.step = 'search'; render() });
+    on('toAdd', function () { S.step = 'add'; render() });
+    on('toProfile', function () { loadProfile().then(function () { S.step = 'profile'; render() }) });
+    on('go', function () { S.q = ($('q') || {}).value || ''; doSearch() });
+    on('goPhone', claimPhone);
+    on('back', function () { S.step = 'home'; S.err = ''; render() });
+    on('home', function () { S.step = 'home'; S.err = ''; render() });
+    on('check', function () { watchClaim(); render() });
+    on('sendAdd', sendAdd);
+    on('saveProf', saveProfile);
+    document.querySelectorAll('[data-claim]').forEach(function (b) { b.onclick = function () { claimCard(b.getAttribute('data-claim')) } });
+    var ph = $('p_photo');
+    if (ph) ph.onchange = function () {
+      var file = ph.files && ph.files[0]; if (!file) return;
+      var img = new Image(), fr = new FileReader();
+      fr.onload = function () {
+        img.onload = function () {
+          var c = document.createElement('canvas'), n = 96; c.width = n; c.height = n;
+          var ctx = c.getContext('2d'), s = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, n, n);
+          S.photo = c.toDataURL('image/jpeg', 0.72); render();
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    };
+  }
+
+  /* ===== تشغيل ===== */
+  function boot() {
+    if (DEMO) { S.user = { uid: 'demo', name: 'د. محمد عطية', email: 'demo@miadak.dev' }; S.step = 'home'; loadCards().then(render); return }
+    var MA = auth();
+    var ready = (MA && MA.ready) ? MA.ready() : Promise.resolve();
+    ready.then(function (u) { S.user = u || (MA && MA.user()); return loadCards() }).then(function () {
+      if (S.user) { S.step = 'home'; return loadProfile() }
+    }).catch(function () {}).then(render);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
