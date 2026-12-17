@@ -6,6 +6,7 @@
   var CFG = window.MIADAK_AUTH || null;
   var SDK = 'https://www.gstatic.com/firebasejs/10.12.5/';
   var booting = null, auth = null, A = null, user = null, subs = [];
+  var appRef = null, db = null, D = null, notifBooting = null, notifSubs = [];
 
   function configured() {
     return !!(CFG && CFG.apiKey && CFG.authDomain && CFG.projectId && CFG.appId);
@@ -43,6 +44,7 @@
     ]).then(function (m) {
       var appMod = m[0], authMod = m[1];
       var app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(CFG);
+      appRef = app;
       auth = authMod.getAuth(app);
       A = authMod;
       return authMod.setPersistence(auth, authMod.browserLocalPersistence).catch(function () {});
@@ -104,6 +106,64 @@
     return 'تعذّر تسجيل الدخول. جرّب تاني.';
   }
 
+  /* ===== إشعارات المستخدم على Realtime Database: users/{uid}/notifications ===== */
+  function loadDb() {
+    if (notifBooting) return notifBooting;
+    notifBooting = load().then(function () {
+      return import(SDK + 'firebase-database.js');
+    }).then(function (m) {
+      D = m; db = m.getDatabase(appRef);
+    }).catch(function (e) { notifBooting = null; throw e });
+    return notifBooting;
+  }
+  function notifPath() {
+    if (!user || !user.uid) return null;
+    return 'users/' + user.uid + '/notifications';
+  }
+  function normNotifs(snap) {
+    var out = [], v = snap || {};
+    Object.keys(v).forEach(function (k) {
+      var n = v[k] || {};
+      if (!n || (!n.title && !n.body)) return;
+      var ts = Number(n.ts) || 0;
+      out.push({ id: k, title: String(n.title || ''), body: String(n.body || ''), url: String(n.url || ''), ts: ts, read: !!n.read });
+    });
+    out.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0) });
+    return out;
+  }
+  function notifList() {
+    var path = notifPath();
+    if (!path) return Promise.resolve([]);
+    return loadDb().then(function () {
+      return D.get(D.ref(db, path));
+    }).then(function (snap) { return normNotifs(snap.val()) }).catch(function () { return [] });
+  }
+  function notifWatch(cb) {
+    var path = notifPath();
+    if (!path) return function () {};
+    var stop = null, dead = false;
+    loadDb().then(function () {
+      if (dead) return;
+      stop = D.onValue(D.ref(db, path), function (snap) { try { cb(normNotifs(snap.val())) } catch (e) {} }, function () {});
+    }).catch(function () { try { cb([]) } catch (e) {} });
+    return function () { dead = true; if (stop) { try { stop() } catch (e) {} } };
+  }
+  function notifMarkRead(id) {
+    var path = notifPath();
+    if (!path || !id) return Promise.resolve();
+    return loadDb().then(function () { return D.update(D.ref(db, path + '/' + id), { read: true }) });
+  }
+  function notifMarkAll() {
+    var path = notifPath();
+    if (!path) return Promise.resolve();
+    return notifList().then(function (list) {
+      var patch = {};
+      list.forEach(function (n) { if (!n.read) patch[n.id + '/read'] = true });
+      if (!Object.keys(patch).length) return;
+      return loadDb().then(function () { return D.update(D.ref(db, path), patch) });
+    });
+  }
+
   window.MiadakAuth = {
     configured: configured,
     isWebView: isWebView,
@@ -122,6 +182,12 @@
     onChange: function (fn) { subs.push(fn); if (user) { try { fn(user) } catch (e) {} } },
     signIn: signIn,
     signOut: signOut,
+    notifications: {
+      list: notifList,
+      watch: notifWatch,
+      markRead: notifMarkRead,
+      markAll: notifMarkAll
+    },
     message: message,
     _load: load
   };
