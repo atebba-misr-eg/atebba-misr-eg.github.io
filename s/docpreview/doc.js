@@ -1,7 +1,7 @@
 /* ميعادك — معاينة: تسجيل الدكتور وربط الكارت + الملف الشخصي (نسخة تجريبية مخفية، مش على الحي) */
 (function () {
   var SITE = 'https://atebba-misr-eg.github.io';
-  var BUILD = 'v14';
+  var BUILD = 'v15';
   var WA = '201147515077';
   var S = { user: null, step: 'home', role: '', q: '', results: [], card: null, code: '', claim: null, err: '', busy: false, prof: {}, cards: [], req: null, photo: '' };
   var DATA = [];
@@ -276,7 +276,7 @@
   function watchPhoneVerified() {
     var DB = dbApi(); if (!DB || !S.user || DEMO) return;
     try {
-      DB.watch('users/' + S.user.uid + '/phoneVerified', function (v) {
+      DB.watch('users/' + S.user.uid + '/profile/phoneVerified', function (v) {
         if (v === true && !(S.prof || {}).phoneVerified) { S.prof = Object.assign({}, S.prof, { phoneVerified: true }); render() }
       });
     } catch (e) {}
@@ -310,9 +310,7 @@
   function loadProfile() {
     var DB = dbApi(); if (!DB || !S.user) return Promise.resolve();
     watchPhoneVerified();
-    var pv = DB.get('users/' + S.user.uid + '/phoneVerified').then(function (v) { if (v === true) S.prof = Object.assign({}, S.prof, { phoneVerified: true }) }).catch(function () {});
-    var pf = DB.get('users/' + S.user.uid + '/profile').then(function (v) { if (v && typeof v === 'object' && Object.keys(v).length) { S.prof = Object.assign({}, S.prof, v); if (S.prof.photo) S.photo = S.prof.photo } }).catch(function () {});
-    return Promise.all([pf, pv]);
+    return DB.get('users/' + S.user.uid + '/profile').then(function (v) { if (v && typeof v === 'object' && Object.keys(v).length) { S.prof = Object.assign({}, S.prof, v); if (S.prof.photo) S.photo = S.prof.photo } }).catch(function () {});
   }
 
   function doSearch() {
@@ -417,14 +415,11 @@
   function finishLink() {
     clearClaimTimers();
     if (S.claimFrom === 'profile' || S.claimFrom === 'signup') {
-      var patch = { updatedAt: Date.now() };
+      var patch = { phoneVerified: true, updatedAt: Date.now() };
       if (S.verifyPhone) patch.phone = encPhone(S.verifyPhone);
-      S.prof = Object.assign({}, S.prof, patch, { phoneVerified: true });
+      S.prof = Object.assign({}, S.prof, patch);
       var DB = dbApi();
-      if (DB && S.user) {
-        if (Object.keys(patch).length && DB.update) DB.update('users/' + S.user.uid + '/profile', patch).catch(function () {});
-        DB.set('users/' + S.user.uid + '/phoneVerified', true).catch(function () {});
-      }
+      if (DB && DB.update && S.user) DB.update('users/' + S.user.uid + '/profile', patch).catch(function () {});
       S.step = 'profile'; S.err = '';
     } else if (S.claimFrom === 'phone') {
       S.linkedCard = '';
