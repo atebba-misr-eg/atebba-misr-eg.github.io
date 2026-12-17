@@ -1,7 +1,7 @@
 /* ميعادك — معاينة: تسجيل الدكتور وربط الكارت + الملف الشخصي (نسخة تجريبية مخفية، مش على الحي) */
 (function () {
   var SITE = 'https://atebba-misr-eg.github.io';
-  var BUILD = 'v10';
+  var BUILD = 'v11';
   var WA = '201147515077';
   var S = { user: null, step: 'home', role: '', q: '', results: [], card: null, code: '', claim: null, err: '', busy: false, prof: {}, cards: [], req: null, photo: '' };
   var DATA = [];
@@ -469,7 +469,15 @@
 
   /* ===== تشغيل ===== */
   function boot() {
-    if (DEMO) { S.user = { uid: 'demo', name: 'د. محمد عطية', email: 'demo@miadak.dev' }; S.step = 'profile'; S.err = 'قبل أي حاجة: كمّل ملفك. كل الخانات مطلوبة (ما عدا الصورة).'; loadCards().then(render); return }
+    if (DEMO) {
+      S.user = { uid: 'demo', name: 'د. محمد عطية', email: 'demo@miadak.dev' };
+      loadCards().then(function () { return loadProfile() }).then(function () {
+        S.step = profComplete() ? 'home' : 'profile';
+        if (!profComplete()) S.err = 'قبل أي حاجة: كمّل ملفك. كل الخانات مطلوبة (ما عدا الصورة).';
+        render();
+      });
+      return;
+    }
     var MA = auth();
     var ready = (MA && MA.ready) ? MA.ready() : Promise.resolve();
     ready.then(function (u) { S.user = u || (MA && MA.user()); return loadCards() }).then(function () {
