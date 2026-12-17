@@ -274,6 +274,12 @@
     'إشعارات ميعادك العامة': 'General Miadak notifications',
     'بيحمّل الإشعارات...': 'Loading notifications...',
     'ميعاد': 'Miadak'
+,
+    '💬 اسأل ميعادك': '💬 Ask Miadak',
+    'دليل أطباء': 'Doctors in',
+    'كل الأطباء والمراكز': 'All doctors and centers',
+    'دليل': 'Directory',
+    'ميعادك — دليل': 'Miadak — directory'
   };
 
   /* ===== قواعد للنصوص المتغيّرة ===== */
@@ -283,8 +289,9 @@
     [/^(\d+(?:\.\d+)?)\s*كم$/, '$1 km'],
     [/^([\d,]+)\s*دكتور ومركز اتضافوا النهاردة$/, '$1 doctors and centers added today'],
     [/^إحنا في (.+)، (.+) · ([\d,]+) دكتور قريب منك$/, 'You are in $1, $2 · $3 doctors near you'],
-    [/^دكتور (.+)$/, '$1 specialist'],
-    [/^(.+) في (.+)$/, '$1 in $2']
+    [/^دكتور (.+) في (.+)$/, '$1 specialist in $2'],
+    [/^(.+) في (.+)$/, '$1 in $2'],
+    [/^دكتور (.+)$/, '$1 specialist']
   ];
 
   var VOCAB = {};
@@ -311,11 +318,11 @@
       }
     }
     if (/[\u0600-\u06FF]/.test(key)) {
-      var parts = key.split(/(\s·\s|\s-\s|،\s)/);
+      var parts = key.split(/(\s·\s|\s-\s|\s›\s|،\s)/);
       if (parts.length > 1) {
         var any = false;
         var joined = parts.map(function (p) {
-          if (/^(\s·\s|\s-\s|،\s)$/.test(p)) return p;
+          if (/^(\s·\s|\s-\s|\s›\s|،\s)$/.test(p)) return p;
           var t = VOCAB[p.trim()] || UI[p.trim()];
           if (t) { any = true; return t }
           return p;
@@ -357,7 +364,8 @@
     if (pe && SKIP[pe.tagName]) return;
     var v = n.nodeValue;
     // شعار «ميعادك» مقسوم على عقدتين
-    if (v.trim() === 'ك' && n.previousSibling && n.previousSibling.nodeType === 3 && /ميعاد\s*$/.test(n.previousSibling.nodeValue)) {
+    var _pv = (n.previousSibling && n.previousSibling.nodeType === 3) ? (orig.get(n.previousSibling) || n.previousSibling.nodeValue) : '';
+    if (v.trim() === 'ك' && /ميعاد\s*$/.test(_pv)) {
       if (!orig.has(n)) orig.set(n, v);
       n.nodeValue = v.replace('ك', '');
       return;
