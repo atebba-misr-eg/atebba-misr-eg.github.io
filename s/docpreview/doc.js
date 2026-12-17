@@ -160,17 +160,21 @@
 
   function viewClaim() {
     var c = S.card || {};
+    if (S.expired) {
+      return '<div class="card"><h1>الكود انتهت صلاحيته</h1>' +
+        '<p class="lead">مرت ١٠ دقايق من غير ما نتأكد من الكود. اطلب كود جديد وجرّب تاني.</p>' +
+        '<button class="btn p" id="reclaim">اطلب كود جديد</button>' +
+        '<button class="btn s" id="back">رجوع</button></div>';
+    }
     return '<div class="card"><h1>كارتك: ' + esc(c.name) + '</h1>' +
       (c.demo ? '<p class="hint">ده كارت تجريبي للمعاينة — مش موجود في الدليل الحي.</p>' : '') +
-      '<p class="lead">عشان نتأكد إن الكارت بتاعك، هنبعت كود تحقق. الكود بيتبعت من رقم الكارت على واتساب ميعادك.</p>' +
+      '<p class="lead">عشان نتأكد إن الكارت بتاعك، ابعت الكود ده على واتساب ميعادك من رقم التليفون اللي على الكارت. التأكيد بيتم لوحده على السيرفر.</p>' +
       '<div class="code">' + esc(S.code) + '</div>' +
-      '<p class="hint">صلاحية الكود ١٠ دقايق. ابعت الكود ده على واتساب ميعادك من نفس رقم التليفون اللي على الكارت.</p>' +
       '<a class="btn p" id="waLink" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('كود ربط الكارت: ' + S.code) + '" target="_blank" rel="noopener">افتح واتساب وابعت الكود</a>' +
       '<button class="btn" id="copyCode">انسخ الكود</button>' +
-      '<button class="btn" id="check">تحققت — كمّل</button>' +
-      '<p class="hint">لو الزرار اللي فوق مش بيفتح واتساب، انسخ الكود وابعته بنفسك على واتساب ميعادك.</p>' +
-      '<p class="hint">لما الكود يوصل ويتطابق، الكارت هيتربط بحسابك. أي تعديل على بيانات الكارت بيفضل محتاج مراجعة.</p>' +
-      (DEMO ? '<p class="hint">وضع العرض بدون حساب: مفيش تأكيد حقيقي هنا — دوس «تحققت — كمّل» وهنكمّل للخطوة اللي بعدها عشان تشوف آخر الفلو.</p>' : '') +
+      '<div class="wait"><div class="spin"></div><p class="hint">مستنيين تأكيد واتساب… الصفحة هتتقدم لوحدها أول ما الكود يوصل ويتطابق.</p></div>' +
+      (DEMO ? '<p class="hint">وضع العرض بدون حساب: بنحاكي التحقق التلقائي بعد ٨ ثواني عشان تشوف آخر الفلو.</p>' : '') +
+      '<p class="hint">صلاحية الكود ١٠ دقايق. لو الزرار مش بيفتح واتساب، انسخ الكود وابعته بنفسك على واتساب ميعادك.</p>' +
       (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
       '</div>';
   }
@@ -187,10 +191,9 @@
         '<button class="btn s" id="back">رجوع</button></div>';
     }
     return '<div class="card"><h1>مستنيين تأكيد الكود</h1>' +
-      '<p class="lead">لو الكود وصل على واتساب ميعادك واتأكد، الصفحة دي هتتحدث لوحدها.</p>' +
+      '<p class="lead">الصفحة دي هتتحدث لوحدها أول ما الكود يتأكد.</p>' +
       '<div class="spin"></div>' +
       (S.claim && S.claim.status ? '<p class="hint">حالة الطلب: ' + esc(S.claim.status) + '</p>' : '') +
-      '<button class="btn" id="check">حدّث الحالة</button>' +
       (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') + '</div>';
   }
 
@@ -296,7 +299,7 @@
     S.claimFrom = 'card';
     var rec = { uid: S.user.uid, kind: 'card', cardId: c.id || '', cardName: c.name, dir: 'doctor_sends', status: 'pending', createdAt: Date.now(), exp: Date.now() + 10 * 60 * 1000 };
     DB.set('claims/' + S.code, rec).then(function () {
-      S.busy = false; S.step = 'claim'; render(); watchClaim();
+      S.busy = false; S.step = 'claim'; S.expired = false; render(); watchClaim(); startClaimTimers();
     }).catch(function (e) { S.busy = false; S.err = 'مقدرناش نحفظ الكود: ' + (e && (e.code || e.message) || e); render() });
   }
 
@@ -394,6 +397,7 @@
   }
 
   function finishLink() {
+    clearClaimTimers();
     if (S.claimFrom === 'profile') {
       S.prof = Object.assign({}, S.prof, { phoneVerified: true });
       S.step = 'profile'; S.err = '';
@@ -405,18 +409,22 @@
     render();
   }
 
-  function checkClaim() {
-    if (DEMO) { if (S.claim) S.claim.status = 'verified'; finishLink(); return }
-    var DB = dbApi(); if (!DB) return;
-    DB.get('claims/' + S.code).then(function (v) {
-      S.claim = v || {};
-      if (S.claim.status === 'verified') { finishLink(); return }
-      S.err = 'لسه مستنيين تأكيد الكود من واتساب. الصفحة بتتحدث لوحدها أول ما يتأكد.';
-      render();
-    }).catch(function () {
-      S.err = 'مقدرناش نسأل عن حالة الكود. جرّب تاني.';
-      render();
-    });
+  function clearClaimTimers() {
+    if (S._expT) { clearTimeout(S._expT); S._expT = null }
+    if (S._simT) { clearTimeout(S._simT); S._simT = null }
+  }
+
+  function startClaimTimers() {
+    clearClaimTimers();
+    S.expired = false;
+    S._expT = setTimeout(function () {
+      if (S.step === 'claim' && !(S.claim && S.claim.status === 'verified')) { S.expired = true; render() }
+    }, 10 * 60 * 1000);
+    if (DEMO) {
+      S._simT = setTimeout(function () {
+        if (S.step === 'claim') { if (!S.claim) S.claim = {}; S.claim.status = 'verified'; finishLink() }
+      }, 8000);
+    }
   }
 
   function bind() {
@@ -431,7 +439,7 @@
     on('goPhone', claimPhone);
     on('back', function () { S.step = 'home'; S.err = ''; render() });
     on('home', function () { S.step = 'home'; S.err = ''; render() });
-    on('check', checkClaim);
+    on('reclaim', function () { if (S.card) claimCard(S.card.name) });
     on('copyCode', function () {
       var t = String(S.code || '');
       var done = function () { S.err = 'اتنسخ ✓'; render() };
