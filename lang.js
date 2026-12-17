@@ -365,7 +365,8 @@
     var v = n.nodeValue;
     // شعار «ميعادك» مقسوم على عقدتين
     var _pv = (n.previousSibling && n.previousSibling.nodeType === 3) ? (orig.get(n.previousSibling) || n.previousSibling.nodeValue) : '';
-    if (v.trim() === 'ك' && /ميعاد\s*$/.test(_pv)) {
+    var _logoK = pe && pe.tagName === 'B' && pe.parentElement && /(^|\s)logo(\s|$)/.test(pe.parentElement.className || '');
+    if (v.trim() === 'ك' && (/ميعاد\s*$/.test(_pv) || _logoK)) {
       if (!orig.has(n)) orig.set(n, v);
       n.nodeValue = v.replace('ك', '');
       return;
@@ -419,7 +420,7 @@
   function schedule() {
     if (applying || L !== 'en') return;
     if (pending) return;
-    pending = setTimeout(function () { pending = null; applying = true; try { walk(document.body) } catch (e) {} applying = false }, 40);
+    pending = setTimeout(function () { pending = null; applying = true; try { walk(document.body); hookSearch() } catch (e) {} applying = false }, 40);
   }
 
   function applyDir() {
