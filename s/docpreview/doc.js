@@ -1,6 +1,7 @@
 /* ميعادك — معاينة: تسجيل الدكتور وربط الكارت + الملف الشخصي (نسخة تجريبية مخفية، مش على الحي) */
 (function () {
   var SITE = 'https://atebba-misr-eg.github.io';
+  var BUILD = 'v4';
   var WA = '201147515077';
   var S = { user: null, step: 'home', role: '', q: '', results: [], card: null, code: '', claim: null, err: '', busy: false, prof: {}, cards: [], req: null, photo: '' };
   var DATA = [];
@@ -78,7 +79,7 @@
     return '<div class="wrap">' +
       '<div class="top"><b>معاينة</b><span>تسجيل الدكتور والملف الشخصي — نسخة تجريبية مخفية، مش على الحي' + (DEMO ? ' · وضع عرض بدون حساب' : '') + '</span></div>' +
       inner +
-      '<div class="foot">ميعادك · معاينة داخلية</div></div>';
+      '<div class="foot">ميعادك · معاينة داخلية · نسخة ' + BUILD + '</div></div>';
   }
   function render() {
     var app = $('app'); if (!app) return;
