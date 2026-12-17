@@ -1,7 +1,7 @@
 /* ميعادك — معاينة: تسجيل الدكتور وربط الكارت + الملف الشخصي (نسخة تجريبية مخفية، مش على الحي) */
 (function () {
   var SITE = 'https://atebba-misr-eg.github.io';
-  var BUILD = 'v6';
+  var BUILD = 'v7';
   var WA = '201147515077';
   var S = { user: null, step: 'home', role: '', q: '', results: [], card: null, code: '', claim: null, err: '', busy: false, prof: {}, cards: [], req: null, photo: '' };
   var DATA = [];
@@ -46,8 +46,20 @@
 
   function auth() { return window.MiadakAuth }
   var DEMO = /[?&]demo=1/.test(location.search);
+  function demoDB() {
+    var KEY = 'miadak_demo_db';
+    function all() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch (e) { return {} } }
+    function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)) } catch (e) {} }
+    return {
+      get: function (p) { var o = all(); return Promise.resolve(o[p] ? JSON.parse(JSON.stringify(o[p])) : null) },
+      set: function (p, v) { var o = all(); o[p] = v; save(o); return Promise.resolve() },
+      update: function (p, patch) { var o = all(); o[p] = Object.assign({}, o[p] || {}, patch); save(o); return Promise.resolve() },
+      push: function (p, v) { var o = all(), id = 'd' + Date.now().toString(36); o[p + '/' + id] = v; save(o); return Promise.resolve({ key: id }) },
+      watch: function () { return function () {} }
+    };
+  }
   function dbApi() {
-    if (DEMO) return { get: function () { return Promise.resolve({}) }, set: function () { return Promise.resolve() }, update: function () { return Promise.resolve() }, push: function () { return Promise.resolve() }, watch: function () { return function () {} } };
+    if (DEMO) return demoDB();
     var MA = window.MiadakAuth; return (MA && MA.db) || null;
   }
 
@@ -261,7 +273,7 @@
 
   function loadProfile() {
     var DB = dbApi(); if (!DB || !S.user) return Promise.resolve();
-    return DB.get('users/' + S.user.uid + '/profile').then(function (v) { S.prof = v || {}; if (S.prof.photo) S.photo = S.prof.photo }).catch(function () {});
+    return DB.get('users/' + S.user.uid + '/profile').then(function (v) { if (v && typeof v === 'object' && Object.keys(v).length) { S.prof = v; if (S.prof.photo) S.photo = S.prof.photo } }).catch(function () {});
   }
 
   function doSearch() {
