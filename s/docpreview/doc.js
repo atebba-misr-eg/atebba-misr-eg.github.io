@@ -1,7 +1,7 @@
 /* ميعادك — معاينة: تسجيل الدكتور وربط الكارت + الملف الشخصي (نسخة تجريبية مخفية، مش على الحي) */
 (function () {
   var SITE = 'https://atebba-misr-eg.github.io';
-  var BUILD = 'v8';
+  var BUILD = 'v9';
   var WA = '201147515077';
   var S = { user: null, step: 'home', role: '', q: '', results: [], card: null, code: '', claim: null, err: '', busy: false, prof: {}, cards: [], req: null, photo: '' };
   var DATA = [];
@@ -180,33 +180,17 @@
   }
 
   function viewWait() {
-    var phonePath = !!(S.claim && S.claim.kind === 'phone');
-    if (phonePath) {
-      return '<div class="card"><h1>اكتب الكود اللي وصلك</h1>' +
-        '<p class="lead">لو الرقم ده متسجل عندنا، بنبعت كود على واتساب الرقم نفسه. اكتبه هنا عشان نتأكد إن الرقم بتاعك.</p>' +
-        (DEMO && S.code ? '<p class="hint">وضع العرض بدون حساب: الكود اللي كان هيتبعت على واتساب هو <b dir="ltr">' + esc(S.code) + '</b></p>' : '') +
-        '<input class="in" id="vcode" inputmode="numeric" placeholder="الكود (٦ أرقام)">' +
-        (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
-        '<button class="btn p" id="vgo">تأكيد الكود</button>' +
-        '<button class="btn s" id="back">رجوع</button></div>';
+    if (S.expired) {
+      return '<div class="card"><h1>الوقت خلص</h1>' +
+        '<p class="lead">مرت ١٠ دقايق من غير تأكيد. جرّب تاني من الأول.</p>' +
+        '<button class="btn p" id="back">رجوع</button></div>';
     }
-    return '<div class="card"><h1>مستنيين تأكيد الكود</h1>' +
-      '<p class="lead">الصفحة دي هتتحدث لوحدها أول ما الكود يتأكد.</p>' +
-      '<div class="spin"></div>' +
-      (S.claim && S.claim.status ? '<p class="hint">حالة الطلب: ' + esc(S.claim.status) + '</p>' : '') +
-      (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') + '</div>';
-  }
-
-  function verifyPhoneCode() {
-    var v = (($('vcode') || {}).value || '').replace(/[^\d]/g, '');
-    if (v.length !== 6) { S.err = 'اكتب الكود ٦ أرقام.'; render(); return }
-    if (DEMO) {
-      if (v === S.code) { S.step = 'done'; S.msg = 'تم التحقق من رقمك ✓'; S.err = '' }
-      else S.err = 'الكود مش مطابق. جرّب تاني.';
-      render(); return;
-    }
-    S.err = 'التحقق الفعلي مش متوصّل لسه في المعاينة.';
-    render();
+    return '<div class="card"><h1>مستنيين التأكيد</h1>' +
+      '<p class="lead">لو الرقم ده متسجل عندنا، هيوصلك تأكيد على واتساب ميعادك. ابعت أي رسالة من الرقم ده وهنعرف لوحدنا.</p>' +
+      '<div class="wait"><div class="spin"></div><p class="hint">الصفحة هتتقدم لوحدها أول ما نتأكد.</p></div>' +
+      (DEMO ? '<p class="hint">وضع العرض بدون حساب: بنحاكي التأكيد بعد ٨ ثواني.</p>' : '') +
+      (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
+      '<button class="btn s" id="back">رجوع</button></div>';
   }
 
   function viewAdd() {
@@ -251,12 +235,18 @@
   }
 
   function viewVerifyPhone() {
-    return '<div class="card"><h1>تحقق من رقمك</h1>' +
-      '<p class="lead">بعتنالك كود على واتساب الرقم اللي كتبته. اكتبه هنا عشان نأكد إن الرقم بتاعك.</p>' +
-      (DEMO && S.code ? '<p class="hint">وضع العرض بدون حساب: الكود اللي كان هيتبعت على واتساب هو <b dir="ltr">' + esc(S.code) + '</b></p>' : '') +
-      '<input class="in" id="vcode" inputmode="numeric" placeholder="الكود (٦ أرقام)">' +
+    if (S.expired) {
+      return '<div class="card"><h1>الوقت خلص</h1>' +
+        '<p class="lead">مرت ١٠ دقايق من غير ما نتأكد من الرقم. جرّب تاني.</p>' +
+        '<button class="btn p" id="backProf">رجوع للملف</button></div>';
+    }
+    var ph = S.verifyPhone || '';
+    return '<div class="card"><h1>هنأكد رقمك</h1>' +
+      '<p class="lead">هيوصلك تأكيد على واتساب ميعادك. ابعت أي رسالة على واتساب ميعادك من الرقم <b dir="ltr">' + esc(ph) + '</b> — وإحنا هنعرف لوحدنا.</p>' +
+      '<a class="btn p" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('تأكيد رقمي: ' + ph) + '" target="_blank" rel="noopener">افتح واتساب ميعادك</a>' +
+      '<div class="wait"><div class="spin"></div><p class="hint">مستنيين رسالتك… الصفحة هتتقدم لوحدها أول ما نتأكد.</p></div>' +
+      (DEMO ? '<p class="hint">وضع العرض بدون حساب: بنحاكي التأكيد بعد ٨ ثواني.</p>' : '') +
       (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
-      '<button class="btn p" id="vgo">تأكيد الكود</button>' +
       '<button class="btn s" id="backProf">رجوع للملف</button></div>';
   }
 
@@ -310,11 +300,11 @@
     var hit = null;
     DATA.forEach(function (c) { if (!hit && c.phone) hit = c });
     var code = makeCode();
-    var rec = { uid: S.user.uid, kind: 'phone', phone: encPhone(ph), dir: 'we_send', status: 'pending', createdAt: Date.now(), exp: Date.now() + 10 * 60 * 1000 };
+    var rec = { uid: S.user.uid, kind: 'phone', phone: encPhone(ph), dir: 'doctor_ping', status: 'pending', createdAt: Date.now(), exp: Date.now() + 10 * 60 * 1000 };
     DB.set('claims/' + code, rec).then(function () {
-      S.code = code; S.card = { name: 'رقم ' + ph };
-      S.step = 'wait'; S.msg = 'لو الرقم ده رقمك، هيوصلك كود على واتساب خلال دقايق.';
-      S.claim = rec; render(); watchClaim();
+      S.code = code; S.card = { name: 'رقم ' + ph }; S.claimFrom = 'phone'; S.expired = false;
+      S.step = 'wait'; S.msg = 'لو الرقم ده متسجل عندنا، هيوصلك تأكيد على واتساب.';
+      S.claim = rec; render(); watchClaim(); startClaimTimers();
     }).catch(function (e) { S.err = 'مقدرناش نبدأ التحقق: ' + (e && (e.code || e.message) || e); render() });
   }
 
@@ -368,24 +358,11 @@
     var ph = (($('p_phone') || {}).value || '').replace(/[^\d]/g, '');
     if (!/^01[0125]\d{8}$/.test(ph) && !/^0[2-9]\d{7,8}$/.test(ph)) { S.err = 'اكتب رقم صحيح الأول.'; render(); return }
     var code = makeCode();
-    var rec = { uid: S.user.uid, kind: 'phone', phone: encPhone(ph), dir: 'we_send', status: 'pending', createdAt: Date.now(), exp: Date.now() + 10 * 60 * 1000 };
+    var rec = { uid: S.user.uid, kind: 'phone', phone: encPhone(ph), dir: 'doctor_ping', status: 'pending', createdAt: Date.now(), exp: Date.now() + 10 * 60 * 1000 };
     DB.set('claims/' + code, rec).then(function () {
-      S.verifyPhone = ph; S.code = code; S.claim = rec; S.claimFrom = 'profile'; S.err = ''; S.step = 'verifyphone'; render();
-      if (!DEMO) watchClaim();
+      S.verifyPhone = ph; S.code = code; S.claim = rec; S.claimFrom = 'profile'; S.err = ''; S.step = 'verifyphone'; S.expired = false; render();
+      watchClaim(); startClaimTimers();
     }).catch(function (e) { S.err = 'مقدرناش نبدأ التحقق: ' + (e && (e.code || e.message) || e); render() });
-  }
-
-  function verifyProfileCode() {
-    var v = (($('vcode') || {}).value || '').replace(/[^\d]/g, '');
-    if (v.length !== 6) { S.err = 'اكتب الكود ٦ أرقام.'; render(); return }
-    var DB = dbApi();
-    var ok = DEMO ? (v === S.code) : false;
-    if (!ok) { S.err = 'الكود مش مطابق. جرّب تاني.'; render(); return }
-    var ph = S.verifyPhone || (($('p_phone') || {}).value || '').replace(/[^\d]/g, '');
-    if (!ph) { S.err = 'الرقم مش محفوظ. ارجع للملف واكتبه تاني.'; render(); return }
-    var patch = { phone: encPhone(ph), phoneVerified: true, updatedAt: Date.now() };
-    var fin = function () { S.prof = Object.assign({}, S.prof, patch); S.err = ''; S.step = 'profile'; render() };
-    if (DB && DB.update) DB.update('users/' + S.user.uid + '/profile', patch).then(fin).catch(fin); else fin();
   }
 
   function fallbackCopy(t) {
@@ -401,6 +378,10 @@
     if (S.claimFrom === 'profile') {
       S.prof = Object.assign({}, S.prof, { phoneVerified: true });
       S.step = 'profile'; S.err = '';
+    } else if (S.claimFrom === 'phone') {
+      S.linkedCard = '';
+      S.step = 'done'; S.err = '';
+      S.msg = 'تم تأكيد رقمك ✓';
     } else {
       S.linkedCard = (S.card && S.card.name) || '';
       S.step = 'done'; S.err = '';
@@ -418,11 +399,15 @@
     clearClaimTimers();
     S.expired = false;
     S._expT = setTimeout(function () {
-      if (S.step === 'claim' && !(S.claim && S.claim.status === 'verified')) { S.expired = true; render() }
+      if ((S.step === 'claim' || S.step === 'verifyphone' || S.step === 'wait') && !(S.claim && S.claim.status === 'verified')) { S.expired = true; render() }
     }, 10 * 60 * 1000);
     if (DEMO) {
       S._simT = setTimeout(function () {
-        if (S.step === 'claim') { if (!S.claim) S.claim = {}; S.claim.status = 'verified'; finishLink() }
+        if (S.step === 'claim' || S.step === 'verifyphone' || S.step === 'wait') {
+          if (!S.claim) S.claim = {};
+          S.claim.status = 'verified';
+          finishLink();
+        }
       }, 8000);
     }
   }
@@ -448,7 +433,6 @@
         else { fallbackCopy(t); done() }
       } catch (e) { fallbackCopy(t); done() }
     });
-    on('vgo', function () { if (S.step === 'verifyphone') verifyProfileCode(); else verifyPhoneCode(); });
     on('sendAdd', sendAdd);
     on('saveProf', saveProfile);
     document.querySelectorAll('[data-claim]').forEach(function (b) { b.onclick = function () { claimCard(b.getAttribute('data-claim')) } });
