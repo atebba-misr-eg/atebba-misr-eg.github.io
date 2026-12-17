@@ -7,6 +7,12 @@
 
   function $(id) { return document.getElementById(id) }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
+  function firstName(nm) {
+    var s = String(nm || '').replace(/\s+/g, ' ').trim();
+    s = s.replace(/^(?:(?:د|أ|ا|م|ط)\.|(?:دكتور|الدكتور|الدكتورة|مهندس)(?=\s)|Dr\.|Prof\.)\s*/i, '');
+    return s.split(' ')[0] || String(nm || '');
+  }
+
   function nrm(s) { return String(s || '').replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().toLowerCase() }
 
   /* تشفير الرقم بنفس طريقة الموقع (XOR بمفتاح miadak) */
@@ -94,7 +100,7 @@
 
   function viewHome() {
     var nm = (S.user && (S.user.name || S.user.email)) || '';
-    return '<div class="card"><h1>أهلاً ' + esc(nm.split(' ')[0]) + '</h1>' +
+    return '<div class="card"><h1>أهلاً ' + esc(firstName(nm)) + '</h1>' +
       '<p class="lead">إنت مسجل. تحب تربط كارت موجود في الدليل، ولا تضيف كارت جديد؟</p>' +
       '<button class="btn p" id="toSearch">أنا عندي كارت في الدليل</button>' +
       '<button class="btn" id="toAdd">أضف كارت جديد</button>' +
