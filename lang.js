@@ -1,0 +1,403 @@
+/* ميعادك — طبقة اللغة (عربي / إنجليزي)
+   بتحوّل نصوص الواجهة والتخصصات والمناطق لقايمة مترجمة ثابتة،
+   وأسماء الدكاترة والعناوين العربية بتفضل زي ما هي. */
+(function () {
+  var KEY = 'miadak_lang';
+  var L = 'ar';
+  try { L = localStorage.getItem(KEY) === 'en' ? 'en' : 'ar' } catch (e) {}
+
+  /* ===== التخصصات ===== */
+  var SPEC = {
+    'أسنان': 'Dentistry',
+    'أطفال وحديثي الولادة': 'Pediatrics & newborns',
+    'نساء وتوليد': 'Obstetrics & gynecology',
+    'باطنة': 'Internal medicine',
+    'عظام': 'Orthopedics',
+    'معامل تحاليل': 'Medical labs',
+    'جلدية': 'Dermatology',
+    'جراحة عامة': 'General surgery',
+    'قلب وأوعية دموية': 'Cardiology & vascular',
+    'عيون': 'Ophthalmology',
+    'أنف وأذن وحنجرة': 'ENT',
+    'مسالك بولية': 'Urology',
+    'مراكز أشعة': 'Radiology centers',
+    'صدر وجهاز تنفسي': 'Chest & respiratory',
+    'مخ وأعصاب': 'Neurology',
+    'علاج طبيعي وإصابات ملاعب': 'Physiotherapy & sports injuries',
+    'عيادات تخصصية': 'Specialty clinics',
+    'عيادات متخصصة': 'Specialist clinics',
+    'جراحة مخ وأعصاب': 'Neurosurgery',
+    'مركز طبي': 'Medical center',
+    'تخسيس وتغذية': 'Nutrition & weight loss',
+    'جراحة أوعية دموية': 'Vascular surgery',
+    'ممارسة عامة': 'General practice',
+    'جراحة تجميل': 'Plastic surgery',
+    'أورام': 'Oncology',
+    'نطق وتخاطب': 'Speech therapy',
+    'جهاز هضمي ومناظير': 'Gastroenterology & endoscopy',
+    'مستشفى عام': 'General hospital',
+    'روماتيزم': 'Rheumatology',
+    'كلى': 'Nephrology',
+    'علاج الآلام': 'Pain management',
+    'حقن مجهري وأطفال أنابيب': 'IVF & fertility',
+    'سكر وغدد صماء': 'Diabetes & endocrinology',
+    'نفسي': 'Psychiatry',
+    'الأشعة التداخلية': 'Interventional radiology',
+    'جراحة عمود فقري': 'Spine surgery',
+    'سمعيات': 'Audiology',
+    'طب الأسرة': 'Family medicine',
+    'ذكورة وعقم': 'Andrology & infertility',
+    'كبد': 'Hepatology',
+    'جراحة عامة ومناظير': 'General & laparoscopic surgery',
+    'أطفال': 'Pediatrics',
+    'مستشفى': 'Hospital',
+    'جراحة أطفال': 'Pediatric surgery',
+    'جراحة أورام': 'Surgical oncology',
+    'جراحة سمنة ومناظير': 'Bariatric & laparoscopic surgery',
+    'جراحة قلب وصدر': 'Cardiothoracic surgery',
+    'حساسية ومناعة': 'Allergy & immunology',
+    'طب المسنين': 'Geriatrics',
+    'طب بيطري': 'Veterinary',
+    'طب تقويمي': 'Chiropractic',
+    'أمراض دم': 'Hematology'
+  };
+
+  /* ===== المناطق ===== */
+  var AREA = {
+    'الزقازيق': 'Zagazig',
+    'فاقوس': 'Faqous',
+    'الحسينية': 'El-Husseiniya',
+    'العاشر من رمضان': '10th of Ramadan',
+    'بلبيس': 'Bilbeis',
+    'أبو كبير': 'Abu Kebir',
+    'منيا القمح': 'Minya El-Qamh',
+    'ديرب نجم': 'Diarb Negm',
+    'كفر صقر': 'Kafr Saqr',
+    'أبو حماد': 'Abu Hammad',
+    'أولاد صقر': 'Awlad Saqr',
+    'ههيا': 'Hihya',
+    'مشتول السوق': 'Mashtoul El-Souq',
+    'القرين': 'El-Qurein',
+    'الإبراهيمية': 'El-Ibrahimiya',
+    'صان الحجر': 'San El-Hagar',
+    'القنايات': 'El-Qanayat',
+    'منشأة أبو عمر': 'Monshaat Abu Omar',
+    'الإسماعيلية': 'Ismailia',
+    'بورسعيد': 'Port Said',
+    'ميت غمر': 'Mit Ghamr',
+    'التجمع الخامس': 'Fifth Settlement',
+    'الإياشا': 'El-Iyasha',
+    'مدينة نصر': 'Nasr City'
+  };
+
+  /* ===== المحافظات ===== */
+  var GOV = {
+    'القاهرة': 'Cairo', 'الجيزة': 'Giza', 'الإسكندرية': 'Alexandria', 'القليوبية': 'Qalyubia',
+    'الشرقية': 'Sharqia', 'الدقهلية': 'Dakahlia', 'الغربية': 'Gharbia', 'المنوفية': 'Monufia',
+    'البحيرة': 'Beheira', 'كفر الشيخ': 'Kafr El-Sheikh', 'دمياط': 'Damietta', 'بورسعيد': 'Port Said',
+    'الإسماعيلية': 'Ismailia', 'السويس': 'Suez', 'شمال سيناء': 'North Sinai', 'جنوب سيناء': 'South Sinai',
+    'الفيوم': 'Fayoum', 'بني سويف': 'Beni Suef', 'المنيا': 'Minya', 'أسيوط': 'Assiut',
+    'سوهاج': 'Sohag', 'قنا': 'Qena', 'الأقصر': 'Luxor', 'أسوان': 'Aswan',
+    'البحر الأحمر': 'Red Sea', 'الوادي الجديد': 'New Valley', 'مطروح': 'Matrouh'
+  };
+
+  /* ===== الأنواع ===== */
+  var TYPE = {
+    'دكتور': 'Doctor', 'صيدلية': 'Pharmacy', 'مركز طبي': 'Medical center',
+    'معمل تحاليل': 'Medical lab', 'مستشفى': 'Hospital', 'مركز أشعة': 'Radiology center'
+  };
+
+  /* ===== الأقسام ===== */
+  var CAT = {
+    'أطباء': 'Doctors', 'صيدليات': 'Pharmacies', 'معامل': 'Labs', 'أشعة': 'Radiology',
+    'مستشفيات': 'Hospitals', 'مراكز طبية': 'Medical centers', 'التصنيفات': 'Categories'
+  };
+
+  /* ===== نصوص الواجهة ===== */
+  var UI = {
+    'ميعادك': 'Miadak',
+    'دور على دكتور أو تخصص...': 'Search a doctor or specialty...',
+    'اكتب سؤالك هنا...': 'Type your question here...',
+    'ابحث': 'Search', 'بحث': 'Search', 'القائمة': 'Menu', 'الإشعارات': 'Notifications',
+    'تحديث': 'Refresh', 'تحديث الصفحة': 'Refresh page', 'إغلاق': 'Close',
+    'جديد على ميعادك': 'New on Miadak',
+    'أقرب دكتور ليك': 'Closest doctor to you',
+    'أقرب دكتور ليك · الحسينية': 'Closest doctor to you · El-Husseiniya',
+    'أقرب دكتور ليك بموقعك': 'Closest doctor to your location',
+    'الكل ‹': 'All ‹',
+    'كل التخصصات': 'All specialties',
+    'الأقسام': 'Sections',
+    'كل الأقسام': 'All sections',
+    'إظهار أقل': 'Show less',
+    'عرض كل الأقسام': 'Show all sections',
+    'نتيجة': 'result',
+    'فروع': 'branches',
+    'فرع': 'branch',
+    'كل الفروع': 'All branches',
+    'التفاصيل': 'Details',
+    'التفاصيل ‹': 'Details ‹',
+    'صفحة الكارت ‹': 'Card page ‹',
+    'صفحة الكارت': 'Card page',
+    'اتصال': 'Call', 'اتصال الفرع': 'Branch call',
+    'واتساب': 'WhatsApp', 'واتساب عام': 'WhatsApp',
+    'الرقم قريبًا': 'Number coming soon',
+    'الموقع': 'Map', 'الخريطة': 'Map',
+    'موثق VIP ذهبي': 'Verified VIP · Gold',
+    'موثق VIP أحمر': 'Verified VIP · Red',
+    'وكمان في:': 'Also in:',
+    'آخر تأكيد': 'Last confirmed',
+    'مفيش نتائج': 'No results',
+    'جرّب كلمة تانية أو شيّل الفلتر.': 'Try another word or clear the filter.',
+    'رتّب الأقرب ليا': 'Sort by nearest to me',
+    'كل المدن والمراكز': 'All cities and towns',
+    'المحافظة': 'Governorate', 'المدينة أو المركز': 'City or town',
+    'التخصص': 'Specialty', 'النوع': 'Type', 'المنطقة': 'Area', 'العنوان': 'Address',
+    'نبذة': 'About', 'مواعيد العمل': 'Working hours', 'الخدمات': 'Services',
+    'دكتور': 'Doctor',
+    'اتصال وواتساب': 'Call & WhatsApp',
+    'عرض لفترة محدودة': 'Limited-time offer',
+    'أعلن معنا': 'Advertise with us',
+    'أعلن معنا - عرض لفترة محدودة': 'Advertise with us · limited-time offer',
+    'الإعلان الصغير': 'Small ad', 'السلايدر الرئيسي': 'Main slider',
+    'احجز إعلانك على واتساب': 'Book your ad on WhatsApp',
+    'احجز على واتساب': 'Book on WhatsApp',
+    'أول أسبوع مجاني لعيادات الحسينية': 'First week free for El-Husseiniya clinics',
+    'مكان إعلانك هنا': 'Your ad here',
+    'عايز تعلن عن عيادتك أو معملك أو صيدليتك على ميعادك؟': 'Want to advertise your clinic, lab or pharmacy on Miadak?',
+    'اعرف التفاصيل على واتساب': 'Get details on WhatsApp',
+    'اشتراك موثق VIP': 'Verified VIP plan',
+    'بطاقة ذهبية في أول القسم وأولوية في البحث': 'Gold card at the top of its section and search priority',
+    'صور ومواعيد وخدمات': 'Photos, hours and services',
+    'اعرف المميزات': 'See the features',
+    'ظهور أكبر لمكانك في ميعادك': 'More visibility for your place on Miadak',
+    'أنت دكتور؟': 'Are you a doctor?',
+    'سجّل بياناتك في ميعادك مجانًا': 'Add your details to Miadak for free',
+    'الأكثر زيارة النهاردة': 'Most visited today',
+    'آخر ٧ أيام': 'Last 7 days',
+    'ميعادك · دليل مجاني للأطباء والمراكز في مصر': 'Miadak · a free directory of doctors and centers in Egypt',
+    'افتح ميعادك وشوف باقي الأماكن': 'Open Miadak and see the rest',
+    'البيانات بتتحدث من أصحابها وممكن تكون قديمة، اتأكد قبل ما تروح.': 'Data is updated by owners and may be out of date. Confirm before you go.',
+    'جميع الحقوق محفوظة': 'All rights reserved',
+    'الشروط والأحكام': 'Terms', 'الخصوصية': 'Privacy', 'الرئيسية': 'Home',
+    'لينكات سريعة': 'Quick links',
+    'كروت قريبة': 'Nearby cards',
+    'كارت للمشاركة والطباعة': 'Card for sharing and printing',
+    'نسخة نضيفة للطباعة ‹': 'Clean print version ‹',
+    'افتح الكارت كامل على ميعادك ‹': 'Open the full card on Miadak ‹',
+    'كل الأطباء والمراكز': 'All doctors and centers',
+    'مسار التصفح': 'Breadcrumb',
+    'كود QR لصفحة الكارت': 'QR code for the card page',
+    'لينكات داخلية': 'Internal links',
+    'فيسبوك': 'Facebook', 'انستجرام': 'Instagram', 'يوتيوب': 'YouTube', 'تيك توك': 'TikTok',
+    'مساء الخير': 'Good evening', 'صباح الخير': 'Good morning',
+    'دليل مجاني لأطباء وصيدليات ومعامل ومراكز أشعة في مصر': 'A free directory of doctors, pharmacies, labs and radiology centers in Egypt',
+    'كل الأماكن': 'All places',
+    'الإعلان الصغير 60 جنيه/أسبوع': 'Small ad · EGP 60/week',
+    'اعرض': 'Show', 'اقفل': 'Close', 'رجوع': 'Back', '‹ رجوع': '‹ Back',
+    'الرئيسية ‹': 'Home ‹'
+  };
+
+  /* ===== قواعد للنصوص المتغيّرة ===== */
+  var RULES = [
+    [/^(\d+)\s*نتيجة$/, '$1 results'],
+    [/^(\d+)\s*فروع$/, '$1 branches'],
+    [/^(\d+(?:\.\d+)?)\s*كم$/, '$1 km'],
+    [/^([\d,]+)\s*دكتور ومركز اتضافوا النهاردة$/, '$1 doctors and centers added today'],
+    [/^إحنا في (.+)، (.+) · ([\d,]+) دكتور قريب منك$/, 'You are in $1, $2 · $3 doctors near you'],
+    [/^دكتور (.+)$/, '$1 specialist'],
+    [/^(.+) في (.+)$/, '$1 in $2']
+  ];
+
+  var VOCAB = {};
+  [SPEC, AREA, GOV, TYPE, CAT].forEach(function (m) { Object.keys(m).forEach(function (k) { VOCAB[k] = m[k] }) });
+  var VKEYS = Object.keys(VOCAB).sort(function (a, b) { return b.length - a.length });
+
+  function vocabIn(s) {
+    var out = s;
+    VKEYS.forEach(function (k) { if (out.indexOf(k) >= 0) out = out.split(k).join(VOCAB[k]) });
+    return out;
+  }
+
+  function tr(s) {
+    if (!s) return s;
+    var key = s.trim();
+    if (!key) return s;
+    if (UI[key]) return s.replace(key, UI[key]);
+    if (VOCAB[key]) return s.replace(key, VOCAB[key]);
+    for (var i = 0; i < RULES.length; i++) {
+      var m = RULES[i][0].exec(key);
+      if (m) {
+        var rep = RULES[i][1].replace(/\$(\d)/g, function (_, n) { return tr(m[+n]) });
+        return s.replace(key, rep);
+      }
+    }
+    if (/[\u0600-\u06FF]/.test(key)) {
+      var parts = key.split(/(\s·\s|\s-\s|،\s)/);
+      if (parts.length > 1) {
+        var any = false;
+        var joined = parts.map(function (p) {
+          if (/^(\s·\s|\s-\s|،\s)$/.test(p)) return p;
+          var t = VOCAB[p.trim()] || UI[p.trim()];
+          if (t) { any = true; return t }
+          return p;
+        }).join('');
+        if (any) return s.replace(key, joined);
+      }
+      return s.replace(key, vocabIn(key));
+    }
+    return s;
+  }
+
+  /* ===== الترتيب العكسي للبحث بالإنجليزي ===== */
+  var RQ = {};
+  Object.keys(SPEC).forEach(function (k) { RQ[SPEC[k].toLowerCase()] = k; Object.keys(SPEC).forEach(function (j) {}) });
+  Object.keys(TYPE).forEach(function (k) { RQ[TYPE[k].toLowerCase()] = k });
+  Object.keys(AREA).forEach(function (k) { RQ[AREA[k].toLowerCase()] = k });
+  Object.keys(GOV).forEach(function (k) { RQ[GOV[k].toLowerCase()] = k });
+  Object.keys(SPEC).forEach(function (k) { RQ[k] = k });
+  function mapQuery(q) {
+    var s = String(q || '').trim();
+    if (!s) return s;
+    var low = s.toLowerCase();
+    if (RQ[low]) return RQ[low];
+    // مطابقة جزئية: أي تخصص إنجليزي جواه الكلمة اللي اتكتبت
+    var hit = null;
+    Object.keys(RQ).forEach(function (en) { if (!hit && en.indexOf(low) === 0) hit = RQ[en] });
+    return hit || s;
+  }
+
+  /* ===== الترجمة على مستوى الـDOM ===== */
+  var orig = new WeakMap();
+  var origAttr = new WeakMap();
+  var applying = false;
+
+  function translateTextNode(n) {
+    var v = n.nodeValue;
+    if (!v || !/[\u0600-\u06FF]/.test(v)) return;
+    var t = tr(v);
+    if (t === v) return;
+    if (!orig.has(n)) orig.set(n, v);
+    n.nodeValue = t;
+  }
+
+  function translateAttrs(el) {
+    ['placeholder', 'title', 'aria-label', 'alt'].forEach(function (a) {
+      var v = el.getAttribute && el.getAttribute(a);
+      if (!v || !/[\u0600-\u06FF]/.test(v)) return;
+      var t = tr(v);
+      if (t === v) return;
+      var m = origAttr.get(el) || {};
+      if (!m[a]) m[a] = v;
+      origAttr.set(el, m);
+      el.setAttribute(a, t);
+    });
+  }
+
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { translateTextNode(root); return }
+    if (root.nodeType !== 1) return;
+    translateAttrs(root);
+    var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null);
+    var n;
+    while ((n = tw.nextNode())) {
+      if (n.nodeType === 3) translateTextNode(n); else translateAttrs(n);
+    }
+  }
+
+  function restore(root) {
+    var tw = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = tw.nextNode())) { if (orig.has(n)) { n.nodeValue = orig.get(n); orig['delete'](n) } }
+    var els = (root || document.body).querySelectorAll ? (root || document.body).querySelectorAll('*') : [];
+    [].forEach.call(els, function (el) {
+      var m = origAttr.get(el);
+      if (!m) return;
+      Object.keys(m).forEach(function (a) { el.setAttribute(a, m[a]) });
+      origAttr['delete'](el);
+    });
+  }
+
+  var pending = null;
+  function schedule() {
+    if (applying || L !== 'en') return;
+    if (pending) return;
+    pending = setTimeout(function () { pending = null; applying = true; try { walk(document.body) } catch (e) {} applying = false }, 40);
+  }
+
+  function applyDir() {
+    var h = document.documentElement;
+    if (L === 'en') { h.setAttribute('lang', 'en'); h.setAttribute('dir', 'ltr'); h.classList.add('lang-en') }
+    else { h.setAttribute('lang', 'ar'); h.setAttribute('dir', 'rtl'); h.classList.remove('lang-en') }
+  }
+
+  var CSS = ''
+    + 'html.lang-en body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}'
+    + 'html.lang-en .addr,html.lang-en .card h2,html.lang-en h1,html.lang-en h2,html.lang-en h3{text-align:start}'
+    + '#langbtn{position:fixed;z-index:2147483000;top:calc(10px + env(safe-area-inset-top));inset-inline-start:10px;'
+    + 'background:#0B3A32;color:#7FDFBF;border:1px solid #14614f;border-radius:999px;padding:7px 13px;'
+    + 'font:800 12.5px/1 system-ui,Arial,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}'
+    + '#langbtn:active{transform:scale(.97)}';
+
+  function mount() {
+    var st = document.createElement('style');
+    st.textContent = CSS;
+    document.head.appendChild(st);
+    var b = document.createElement('button');
+    b.id = 'langbtn';
+    b.type = 'button';
+    b.setAttribute('aria-label', 'تغيير اللغة / Change language');
+    b.textContent = L === 'en' ? 'ع' : 'EN';
+    b.onclick = function () { setLang(L === 'en' ? 'ar' : 'en') };
+    document.body.appendChild(b);
+  }
+
+  function hookSearch() {
+    var q = document.getElementById('q');
+    if (!q || q.__langHooked) return;
+    q.__langHooked = true;
+    var native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    var raw = q.value;
+    Object.defineProperty(q, 'value', {
+      configurable: true,
+      get: function () { return L === 'en' ? mapQuery(raw) : raw },
+      set: function (v) { raw = v; native.set.call(q, v) }
+    });
+  }
+
+  function setLang(next) {
+    L = next === 'en' ? 'en' : 'ar';
+    try { localStorage.setItem(KEY, L) } catch (e) {}
+    var b = document.getElementById('langbtn');
+    if (b) b.textContent = L === 'en' ? 'ع' : 'EN';
+    if (L === 'en') { applyDir(); applying = true; walk(document.body); applying = false; hookSearch() }
+    else { applying = true; restore(document.body); applying = false; applyDir() }
+    // إعادة رسم نتائج البحث باللغة الجديدة
+    try {
+      var q = document.getElementById('q');
+      if (q) { var v = q.value; q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })) }
+    } catch (e) {}
+  }
+
+  function boot() {
+    applyDir();
+    mount();
+    hookSearch();
+    if (L === 'en') { applying = true; walk(document.body); applying = false }
+    var mo = new MutationObserver(function () { schedule() });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    // أدوات التشخيص للمعاينة
+    window.__langMiss = function () {
+      var seen = {}, out = [];
+      var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
+      while ((n = tw.nextNode())) {
+        var v = (n.nodeValue || '').trim();
+        if (v && /[\u0600-\u06FF]/.test(v) && !seen[v]) { seen[v] = 1; out.push(v) }
+      }
+      return out;
+    };
+    window.__langSet = setLang;
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
