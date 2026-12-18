@@ -404,3 +404,14 @@ a.more{display:block;text-align:center}
 .geonote{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;padding:9px 11px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:12.5px;font-weight:700}
 .geonote svg{width:15px;height:15px;color:var(--mint);flex:0 0 auto}
 .geonote button{margin-inline-start:auto;padding:7px 11px;border-radius:10px;background:var(--mint);border:1px solid var(--mint);color:var(--mint-ink);font:800 12.5px/1 inherit;cursor:pointer}
+
+/* زرار المشاركة + المفضلة + آخر دكاترة شوفتهم */
+.rbtn.shareb,.rbtn.favb{color:var(--mint)}
+.rbtn.shareb.done,.btn.icon.shareb.done{background:rgba(var(--mint-rgb),.18)}
+.favb.on{color:#e11d48}
+html[data-theme="night"] .favb.on{color:#fb7185}
+.recrow{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.recrow::-webkit-scrollbar{display:none}
+.recchip{flex:0 0 auto;max-width:230px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;text-decoration:none;color:inherit;display:block}
+.recchip b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recchip span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
