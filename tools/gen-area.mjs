@@ -57,7 +57,7 @@ try { ({ JSDOM, VirtualConsole } = req("jsdom")); } catch (e) { ({ JSDOM, Virtua
 const SITE_BASE = "https://atebba-misr-eg.github.io/";
 async function siteIdMap() {
   try {
-    const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+    const html = fs.readFileSync(path.join(ROOT, "tools/gen-source.html"), "utf8");
     const get = u => fs.readFileSync(path.join(ROOT, String(u).split("?")[0]), "utf8");
     const srcs = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]).filter(s => !/^https?:/.test(s));
     const clean = html.replace(/<script[^>]*src="[^"]*"[^>]*>\s*<\/script>/g, "");
@@ -89,7 +89,25 @@ function pageCanon(id) {
   } catch (e) {}
   return id;
 }
-const idOf = d => pageCanon(SITEIDS.get(gk(d)) || ALIAS[lid(d)] || lid(d));
+const PAGEIDS = new Set(fs.readdirSync(path.join(ROOT, "p")));
+// معرّفات الفروع (data-pid) اللي ملهاش صفحة لوحدها -> معرّف صفحة الكارت
+const BRANCH = (() => {
+  const m = {};
+  for (const id of PAGEIDS) {
+    try {
+      const t = fs.readFileSync(path.join(ROOT, "p", id, "index.html"), "utf8");
+      const re = /data-pid="([^"]+)"/g; let x;
+      while ((x = re.exec(t))) if (x[1] && x[1] !== id) m[x[1]] = id;
+    } catch (e) {}
+  }
+  return m;
+})();
+const idOf = d => {
+  let id = pageCanon(SITEIDS.get(gk(d)) || ALIAS[lid(d)] || lid(d));
+  if (!PAGEIDS.has(id) && BRANCH[id]) id = BRANCH[id];
+  if (!PAGEIDS.has(id)) { const alt = ALIAS[id] || BRANCH[ALIAS[id]]; if (alt && PAGEIDS.has(alt)) id = alt; }
+  return id;
+};
 
 const CSS = `:root{--g:#0f766e;--g2:#0b3f3b;--mut:#5b7773;--bg:#f3f7f6}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#14302c;font-family:Tahoma,Arial,sans-serif;line-height:1.7}

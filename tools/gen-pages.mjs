@@ -76,6 +76,12 @@ const extraCSS = `<style>
 .rel ul.relcards a{font-weight:700;color:#0b5f58;text-decoration:none}
 .rel .chip2{font-size:11.5px;color:#5f7471;background:#f3f7f6;border-radius:999px;padding:0 8px}
 .rel .area2{font-size:11.5px;color:#8a9a98}
+.citydir{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 0;padding:13px 15px;border-radius:16px;background:#0f766e;color:#fff;text-decoration:none;box-shadow:0 6px 18px #0f766e2e}
+.citydir .cdi{font-size:18px;line-height:1}
+.citydir .cdt{font-weight:900;font-size:15.5px}
+.citydir .cds{flex:1 1 100%;font-size:12.5px;color:#d6f2ec}
+html[data-theme="night"] .citydir{background:#12423A;color:#EAF6F2;border:1px solid rgba(127,215,191,.25);box-shadow:none}
+html[data-theme="night"] .citydir .cds{color:#9FC3BA}
 /* ---- ليل ميعادك على صفحة الكارت (بيتبع نفس اختيار المستخدم في الموقع) ---- */
 html[data-theme="night"]{--g:#7FD7BF;--g2:#7FD7BF;--ink:#EAF6F2;--mut:#9FC3BA;--bg:#0B3A32;--line:rgba(127,215,191,.18)}
 html[data-theme="night"] body{background:#0B3A32;color:#EAF6F2}
@@ -154,6 +160,11 @@ function nearbyFor(id) {
   add(sameFam.get(me.fam));
   add(cardIdx); // لو التخصص نادر: نكمّل من باقى الكروت عشان مفيش صفحة تفضل من غير لينكات
   return pick.slice(0, 6);
+}
+function cityDirBlock(g) {
+  const me = byId.get(g.id); if (!me || !me.area) return '';
+  const url = F.areaPageUrl(me.area); if (!url) return '';
+  return `<a class="citydir" href="${esc(url)}"><span class="cdi">📍</span><span class="cdt">دليل مدينة ${esc(me.area)}</span><span class="cds">كل الأطباء والمراكز في ${esc(me.area)} — دوس وشوف</span></a>`;
 }
 function relBlock(g) {
   const me = byId.get(g.id); if (!me) return '';
@@ -240,6 +251,7 @@ ${nub}
 ${body}
 <a class="more2" href="${SITE}/?spa=1#p=${esc(id)}">افتح الكارت كامل على ميعادك ‹</a><div class="qwrap"><div class="qrw"><div class="qrimg">${qrSvgFor(url,180)}</div><div class="qrt"><h3>كارت للمشاركة والطباعة</h3><p>ده كارت ${esc(name)} على ميعادك، فيه العنوان والمواعيد والرقم:</p></div></div><div class="qlink" dir="ltr">${esc(url)}</div><a class="qprint" href="${SITE}/print.html?p=${esc(id)}">نسخة نضيفة للطباعة ‹</a></div></div>
 ${rel}
+${cityDirBlock(g)}
 <a class="cta" href="${SITE}/">افتح ميعادك وشوف باقي الأماكن</a>
 </main>
 ${footer}
