@@ -523,7 +523,32 @@
     mapWords: function (text) {
       var s = String(text || ''), low = s.toLowerCase(), out = s;
       var pairs = [];
-      Object.keys(SPEC).forEach(function (k) { pairs.push([SPEC[k], k]) });
+      var ALIAS = {
+        'cardiologist': 'قلب وأوعية دموية', 'cardio': 'قلب وأوعية دموية', 'heart': 'قلب وأوعية دموية',
+        'dentist': 'أسنان', 'dental': 'أسنان', 'teeth': 'أسنان',
+        'pediatrician': 'أطفال وحديثي الولادة', 'pediatric': 'أطفال وحديثي الولادة', 'kids': 'أطفال وحديثي الولادة', 'children': 'أطفال وحديثي الولادة',
+        'gynecologist': 'نساء وتوليد', 'gynecology': 'نساء وتوليد', 'obgyn': 'نساء وتوليد', 'obstetrics': 'نساء وتوليد',
+        'orthopedic': 'عظام', 'orthopaedic': 'عظام', 'bones': 'عظام',
+        'dermatologist': 'جلدية', 'skin': 'جلدية',
+        'ophthalmologist': 'عيون', 'eye': 'عيون', 'eyes': 'عيون',
+        'ent': 'أنف وأذن وحنجرة', 'ear': 'أنف وأذن وحنجرة',
+        'urologist': 'مسالك بولية', 'kidney': 'كلى', 'nephrology': 'كلى',
+        'internist': 'باطنة', 'internal': 'باطنة',
+        'psychiatrist': 'نفسي', 'psychiatry': 'نفسي', 'mental': 'نفسي',
+        'physiotherapy': 'علاج طبيعي وإصابات ملاعب', 'physio': 'علاج طبيعي وإصابات ملاعب',
+        'neurologist': 'مخ وأعصاب', 'neuro': 'مخ وأعصاب',
+        'surgeon': 'جراحة عامة', 'surgery': 'جراحة عامة',
+        'lab': 'معمل تحاليل', 'labs': 'معمل تحاليل', 'laboratory': 'معمل تحاليل', 'analysis': 'معمل تحاليل',
+        'pharmacies': 'صيدلية', 'drugstore': 'صيدلية', 'chemist': 'صيدلية',
+        'radiology': 'مركز أشعة', 'xray': 'مركز أشعة', 'scan': 'مركز أشعة',
+        'clinics': 'مركز طبي', 'clinic': 'مركز طبي'
+      };
+      Object.keys(ALIAS).forEach(function (k) { pairs.push([k, ALIAS[k]]) });
+      Object.keys(SPEC).forEach(function (k) {
+        pairs.push([SPEC[k], k]);
+        var short = String(SPEC[k]).split(/\s*&\s*|\s*\(/)[0];
+        if (short && short.length > 3) pairs.push([short, k]);
+      });
       Object.keys(TYPE).forEach(function (k) { pairs.push([TYPE[k], k]) });
       Object.keys(AREA).forEach(function (k) { pairs.push([AREA[k], k]) });
       Object.keys(GOV).forEach(function (k) { pairs.push([GOV[k], k]) });
