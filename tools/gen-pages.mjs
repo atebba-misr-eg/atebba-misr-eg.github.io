@@ -276,7 +276,7 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
 },true);
 })();
 </script>
-<script src="/lang.js?v=10" defer></script></body></html>`;
+<script src="/lang.js?v=11" defer></script></body></html>`;
   pages.push({id, name, url, lastmod, page, title});
 }
 

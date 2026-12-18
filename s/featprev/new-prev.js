@@ -130,6 +130,8 @@ var IC={
  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-.9-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.4.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.5c-1.7 0-3.4-.5-4.8-1.4l-.3-.2-3.6.9 1-3.5-.2-.4A9.4 9.4 0 0 1 2.6 12c0-5.2 4.2-9.4 9.4-9.4 2.5 0 4.9 1 6.6 2.8a9.3 9.3 0 0 1 2.8 6.6c0 5.2-4.2 9.5-9.4 9.5z"/></svg>',
  call:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h4l2 5-2.5 1.5a12 12 0 0 0 6 6L15 16l5 2v4a15 15 0 0 1-16-16z"/></svg>',
  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-9.3A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.7C19 15.5 12 20 12 20z"/></svg>',
+ heartOn:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-9.3A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.7C19 15.5 12 20 12 20z"/></svg>',
  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/></svg>',
  doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.4-6 8-6s6.5 2 8 6"/></svg>',
@@ -163,6 +165,7 @@ function heroCard(p,label){
       '<a class="btn" href="#" data-wa="'+esc(p.id)+'"'+(p.wa?'':' aria-disabled="true"')+'>'+IC.wa+' واتساب</a>'+
       (p.map?'<a class="btn icon" href="'+esc(p.map)+'" target="_blank" rel="noopener" aria-label="الموقع">'+IC.pin+'</a>':'')+
       '<a class="btn icon shareb" href="#" data-share="'+esc(p.id)+'" aria-label="شارك">'+IC.share+'</a>'+
+      favBtn(p,'btn icon')+
     '</div></div>';
 }
 function rowCard(p){
@@ -175,6 +178,7 @@ function rowCard(p){
       '<a class="rbtn" href="#" data-wa="'+esc(p.id)+'"'+(p.wa?'':' aria-disabled="true"')+' aria-label="واتساب">'+IC.wa+'</a>'+
       '<a class="rbtn" href="tel:1" data-call="'+esc(p.id)+'" aria-label="اتصال">'+IC.call+'</a>'+
       '<a class="rbtn shareb" href="#" data-share="'+esc(p.id)+'" aria-label="شارك">'+IC.share+'</a>'+
+      favBtn(p,'rbtn')+
     '</div></div>';
 }
 function nounOf(c){ return c==="أطباء"?"دكتور":c==="صيدليات"?"صيدلية":c==="معامل"?"معمل":c==="أشعة"?"مركز أشعة":c==="مستشفيات"?"مستشفى":c==="مراكز طبية"?"مركز طبي":"مكان" }
@@ -203,6 +207,20 @@ function vipBlock(){
 function specMatch(p,s){ if(!s)return false; for(var i=0;i<p.specs.length;i++){ if(p.specs[i]===s) return true } return false }
 function specCount(s){ return PROV.filter(function(p){return specMatch(p,s)}).length }
 function specList(){ return SPECS.map(function(s){return [s,specCount(s)]}).sort(function(a,b){return b[1]-a[1]}) }
+var FAVKEY="miadak_favs";
+function favIds(){ try{ var a=JSON.parse(localStorage.getItem(FAVKEY)||"[]"); return Array.isArray(a)?a:[] }catch(e){ return [] } }
+function isFav(id){ return favIds().indexOf(id)>-1 }
+function toggleFav(id){ try{ var a=favIds(), i=a.indexOf(id); if(i>-1) a.splice(i,1); else a.unshift(id); localStorage.setItem(FAVKEY,JSON.stringify(a.slice(0,60))) }catch(e){} }
+function favBtn(p,cls){ return '<a class="'+(cls||"btn icon")+' favb'+(isFav(p.id)?" on":"")+'" href="#" data-fav="'+esc(p.id)+'" aria-label="'+(isFav(p.id)?"شيل من المفضلة":"أضف للمفضلة")+'" aria-pressed="'+(isFav(p.id)?"true":"false")+'">'+(isFav(p.id)?IC.heartOn:IC.heart)+'</a>' }
+function favBlock(){
+  var ids=favIds(), out=[];
+  for(var i=0;i<ids.length&&out.length<12;i++){ var p=PROV.filter(function(x){return x.id===ids[i]})[0]; if(p) out.push(p) }
+  if(!out.length) return "";
+  return '<div class="shead" id="favs"><h2>المفضلة</h2><span class="all">'+out.length+'</span></div>'+
+    '<div class="recrow">'+out.map(function(p){
+      return '<a class="recchip favchip" href="#" data-detail="'+esc(p.name)+'"><b>'+esc(p.name)+'</b><span>'+esc([p.spec||p.cat,p.area].filter(Boolean).join(" · "))+'</span></a>';
+    }).join("")+'</div>';
+}
 var RECKEY="miadak_recent";
 function recIds(){ try{ var a=JSON.parse(localStorage.getItem(RECKEY)||"[]"); return Array.isArray(a)?a:[] }catch(e){ return [] } }
 function recAdd(id){ if(!id) return; try{ var a=recIds().filter(function(x){return x!==id}); a.unshift(id); localStorage.setItem(RECKEY,JSON.stringify(a.slice(0,12))) }catch(e){} }
@@ -250,7 +268,7 @@ function homeView(){
   heroCard(hero,heroTitle)+
   (spec?'<button class="more" id="specall">شوف كل '+esc(spec)+' ('+specTotal+')</button>':'')+
   '<div class="hello"><h1>'+helloText()+'</h1><p>إحنا في الحسينية، الشرقية · '+nearCount("أطباء")+' دكتور قريب منك</p></div>'+
-  recBlock()+
+  favBlock()+recBlock()+
   '<button class="geo" id="geo">'+IC.pin+(STATE.geo?"بترتيب الأقرب لموقعك — اضغط للتحديث":"أقرب دكتور ليك بموقعك")+'</button>'+
   '<div class="chips" id="chips">'+CHIPS.map(function(c){return '<button class="chip" data-cat="'+c+'" aria-pressed="'+(STATE.cat===c&&!spec)+'">'+c+'</button>'}).join("")+'</div>'+
   '<div class="specbar" id="specbar">'+
@@ -885,6 +903,7 @@ function askGeo(btn){ btn.disabled=true; btn.textContent="بنجيب موقعك�
   var asf=el("authsafari"); if(asf)asf.onclick=function(){ try{ window.open("https://atebba-misr-eg.github.io/?signin=1","_blank") }catch(e){ location.href="https://atebba-misr-eg.github.io/?signin=1" } };
   var ah=el("acchome"); if(ah)ah.onclick=function(){ STATE.acc={role:"",step:0,user:null,err:"",busy:false}; go("home") };
   var ao=el("accout"); if(ao)ao.onclick=function(){ var MA=window.MiadakAuth; if(MA)MA.signOut(); STATE.acc={role:"",step:0,user:null,err:"",busy:false}; render() };
+  document.querySelectorAll("[data-fav]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); e.stopPropagation(); toggleFav(n.getAttribute("data-fav")); render() } });
   document.querySelectorAll("[data-share]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); shareCard(n.getAttribute("data-share"),n) } });
   document.querySelectorAll("[data-wa]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); if(n.getAttribute("aria-disabled")==="true")return; dial(n.getAttribute("data-wa"),"wa",n) } });
   document.querySelectorAll("[data-call]").forEach(function(n){ n.onclick=function(e){ e.preventDefault(); dial(n.getAttribute("data-call"),"tel",n) } });
