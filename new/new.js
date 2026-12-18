@@ -638,7 +638,8 @@ function detailView(){
       '<a class="btn primary" href="tel:1" data-call="'+esc(p.id)+'">'+IC.call+' اتصال</a>'+
       '<a class="btn" href="#" data-wa="'+esc(p.id)+'"'+(p.wa?'':' aria-disabled="true"')+'>'+IC.wa+' واتساب</a>'+
       (p.map?'<a class="btn icon" href="'+esc(p.map)+'" target="_blank" rel="noopener" aria-label="الموقع">'+IC.map+'</a>':'')+
-      '<button class="btn icon" id="detshare" aria-label="مشاركة">'+IC.star+'</button>'+
+      '<button class="btn icon" id="detshare" aria-label="مشاركة">'+IC.share+'</button>'+
+      '<button class="btn icon favb'+(isFav(p.id)?" on":"")+'" id="detfav" aria-label="'+(isFav(p.id)?"شيل من المفضلة":"أضف للمفضلة")+'" aria-pressed="'+(isFav(p.id)?"true":"false")+'">'+(isFav(p.id)?IC.heartOn:IC.heart)+'</button>'+
     '</div>'+
   '</div>'+
   (note?'<div class="sect"><h3>نبذة</h3><p>'+esc(note)+'</p></div>':'')+
@@ -876,6 +877,7 @@ function askGeo(btn){ btn.disabled=true; btn.textContent="بنجيب موقعك�
     ev("edit-request",{step:"send",pid:(p||{}).id});
   };
   var db=el("detback"); if(db)db.onclick=function(){ STATE.view=STATE.prev||"home"; render(); window.scrollTo(0,0) };
+  var df=el("detfav"); if(df)df.onclick=function(){ var p=STATE.sel; if(!p)return; toggleFav(p.id); render() };
   var ds=el("detshare"); if(ds)ds.onclick=function(){ var p=STATE.sel; if(!p)return; var u=SITE+"/p/"+p.id+"/";
     if(navigator.share){ navigator.share({title:p.name,url:u}).catch(function(){}) } else if(navigator.clipboard){ navigator.clipboard.writeText(u); ds.setAttribute("aria-label","اتنسخ") } };
   var pb=el("pageback"); if(pb)pb.onclick=function(){ go("home") };
