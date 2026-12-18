@@ -514,6 +514,30 @@
     } catch (e) {}
   }
 
+  /* واجهة برمجية بسيطة لباقي ملفات الموقع (زي الشات) */
+  window.MiadakLang = {
+    on: function () { return L === 'en' },
+    set: setLang,
+    tr: function (s) { return L === 'en' ? tr(s) : s },
+    spec: SPEC, area: AREA, type: TYPE,
+    mapWords: function (text) {
+      var s = String(text || ''), low = s.toLowerCase(), out = s;
+      var pairs = [];
+      Object.keys(SPEC).forEach(function (k) { pairs.push([SPEC[k], k]) });
+      Object.keys(TYPE).forEach(function (k) { pairs.push([TYPE[k], k]) });
+      Object.keys(AREA).forEach(function (k) { pairs.push([AREA[k], k]) });
+      Object.keys(GOV).forEach(function (k) { pairs.push([GOV[k], k]) });
+      pairs.sort(function (a, b) { return b[0].length - a[0].length });
+      pairs.forEach(function (pr) {
+        var en = String(pr[0]).toLowerCase(), ar = pr[1];
+        if (en.length < 3) return;
+        var re = new RegExp('(^|[^a-z])' + en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)', 'ig');
+        out = out.replace(re, function (m, a, b) { return a + ar + b });
+      });
+      return out;
+    }
+  };
+
   function boot() {
     applyDir();
     mount();
