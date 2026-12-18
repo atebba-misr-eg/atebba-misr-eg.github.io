@@ -11,6 +11,7 @@
 body{margin:0;background:#0b3a32;color:#e9f5f2;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:16px 14px 28px}
 h1{font-size:18px;margin:6px 0 4px}
 .sub{font-size:12.5px;color:#9fc4bc;margin:0 0 14px}
+.note{font-size:12.5px;color:#ffd9a0;background:#3b2a12;border:1px solid #6b4a1e;border-radius:12px;padding:9px 11px;margin:0 0 14px;line-height:1.6}
 .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .c{background:#12544a;border:1px solid #1d6a5e;border-radius:14px;padding:12px}
 .c.wide{grid-column:1/-1}
@@ -36,6 +37,7 @@ button{flex:1;border:0;background:#14b8a6;color:#04231f;border-radius:12px;paddi
 <body>
 <h1>أرقام ميعادك</h1>
 <p class="sub">صفحة خاصة — أرقام مجمّعة بس، مفيش أى بيانات شخصية.</p>
+<p class="note">الأرقام من أومامى، وفيها تأخير في التسجيل — تحت التدقيق، والأرقام الحقيقية أعلى.</p>
 <div class="g" id="g"></div>
 <div class="bar"><button type="button" id="r">تحديث الأرقام</button></div>
 <p class="f" id="f">بيحمّل...</p>
@@ -56,14 +58,14 @@ button{flex:1;border:0;background:#14b8a6;color:#04231f;border-radius:12px;paddi
       var bad=!gen||isNaN(gen.getTime());
       var stale=bad||((Date.now()-gen.getTime())>STALE_MIN*60000);
       var html="";
-      html+=cell("زيارات النهاردة", stale?null:f(v.today));
-      html+=cell("زيارات إمبارح", stale?null:f(v.yesterday));
-      html+=cell("زيارات آخر ٧ أيام", stale?null:f(v.last7), true);
-      html+=cell("تحميلات التطبيق النهاردة", stale?null:f(d.today));
-      html+=cell("إجمالى تحميلات التطبيق", stale?null:f(d.total));
+      html+=cell("زيارات النهاردة · أومامى", stale?null:f(v.today));
+      html+=cell("زيارات إمبارح · أومامى", stale?null:f(v.yesterday));
+      html+=cell("زيارات آخر ٧ أيام · أومامى", stale?null:f(v.last7), true);
+      html+=cell("تحميلات التطبيق النهاردة · عدّاد التحميلات", stale?null:f(d.today));
+      html+=cell("إجمالى تحميلات التطبيق · عدّاد التحميلات", stale?null:f(d.total));
       var today=cairoDay(new Date());
       var regOk=!!(g && g.date===today);
-      html+=cell("تسجيلات النهاردة", regOk?f(g.count):null, true);
+      html+=cell("تسجيلات النهاردة · عدّاد التسجيلات", regOk?f(g.count):null, true);
       document.getElementById("g").innerHTML=html;
       var bits=[];
       if(stale){ bits.push("الأرقام مش معروضة عن قصد: آخر تحديث ناجح للزيارات والتحميلات "+when(s.generated_at)+" — التحديث التلقائى متأخر أكتر من "+STALE_MIN+" دقيقة."); }
