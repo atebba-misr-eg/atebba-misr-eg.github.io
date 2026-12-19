@@ -75,7 +75,7 @@ export function descFor(card) {
   if (card.type === 'دكتور' && card.spec && !whereShort) open.push(`${card.name}، دكتور ${card.spec}.`);
   if (whereShort && needLabel && card.type !== 'دكتور') open.push(`${card.name}، ${lbl} ${whereShort}.`);
   if (whereShort && !needLabel && card.type !== 'دكتور') open.push(`${card.name} ${whereShort}.`);
-  if (whereShort) open.push(`${card.name}، ${whereShort}.`);
+  if (whereShort) open.push(`${card.name} ${whereShort}.`);
   if (needLabel && !whereShort) open.push(`${card.name}، ${lbl}.`);
   if (!open.length) open.push(`${card.name}.`);
   const parts = [open[h % open.length]];
@@ -91,7 +91,11 @@ export function descFor(card) {
   }
   if (multi) {
     const ar = [...new Set(card.branches.map(b => b.area).filter(Boolean))];
-    facts.push([`فيه ${toAr(card.branches.length)} فروع في: ${ar.join('، ')}.`, `الكارت فيه ${toAr(card.branches.length)} فروع: ${ar.join('، ')}.`][(h >>> 9) % 2]);
+    if (ar.length === card.branches.length) {
+      facts.push([`فيه ${toAr(card.branches.length)} فروع في: ${ar.join('، ')}.`, `الكارت فيه ${toAr(card.branches.length)} فروع: ${ar.join('، ')}.`][(h >>> 9) % 2]);
+    } else {
+      facts.push([`فيه فروع في: ${ar.join('، ')}.`, `الكارت فيه فروع في: ${ar.join('، ')}.`][(h >>> 9) % 2]);
+    }
   }
   const rich = facts.length > 0;
   if (rich) parts.push(facts[h % facts.length]);
