@@ -73,7 +73,7 @@ export function descFor(card) {
   // 1) الافتتاحية
   const open = [];
   if (card.type === 'دكتور' && card.spec && whereShort) open.push(`${card.name}، دكتور ${card.spec} ${whereShort}.`);
-  if (card.type === 'دكتور' && card.spec) open.push(`${card.name}، دكتور ${card.spec}.`);
+  if (card.type === 'دكتور' && card.spec && !whereShort) open.push(`${card.name}، دكتور ${card.spec}.`);
   if (whereShort && needLabel && card.type !== 'دكتور') open.push(`${card.name}، ${lbl} ${whereShort}.`);
   if (whereShort && !needLabel && card.type !== 'دكتور') open.push(`${card.name} ${whereShort}.`);
   if (whereShort) open.push(`${card.name}، ${whereShort}.`);
@@ -110,11 +110,12 @@ export function descFor(card) {
     parts.push(f);
   }
   // عدد الجُمل الختامية: ٠ / ١ / ٢ حسب الكارت — بس نضمن إن الفقرة مش قصيرة أوي
-  let wantC = (h >>> 17) % 3;
+  let wantC = (h >>> 17) % 4;
   for (let i = 0; i < C.length && wantC > 0; i++) {
     if (wc(parts.join(' ')) + wc(C[i]) > 60) continue;
     parts.push(C[i]); wantC--;
   }
   for (const c of C) { if (wc(parts.join(' ')) >= 20) break; if (parts.includes(c)) continue; if (wc(parts.join(' ')) + wc(c) > 60) continue; parts.push(c); }
+  if (wc(parts.join(' ')) < 20 && where) { const d = `الكارت موجود في ${dirWord(card.type, card.spec)} ${where} على ميعادك.`; if (!parts.includes(d) && wc(parts.join(' ')) + wc(d) <= 60) parts.push(d); }
   return parts.join(' ');
 }
