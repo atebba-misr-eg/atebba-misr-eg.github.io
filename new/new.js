@@ -508,7 +508,7 @@ register:{t:"سجل نفسك",h:function(){return ''+
 }},
 app:{t:"نزّل التطبيق",h:function(){return ''+
  '<p class="lead">تطبيق ميعادك على أندرويد — نفس الدليل اللي في الموقع، بيفتح أسرع وبيشتغل من غير ما تفتح المتصفح كل مرة.</p>'+
- '<a class="pbtn" href="'+APK+'">📲 نزّل التطبيق (APK)</a>'+
+ '<a class="pbtn" href="'+APK+'">📲 نزّل التطبيق (APK)'+(window.MIADAK_VER?' · '+window.MIADAK_VER:'')+'</a>'+
  '<div class="qrbox"><img src="/qr-app.png?v=3" alt="كود تحميل التطبيق" width="132" height="132"><span>أو امسح الكود بكاميرا الموبايل وهيفتحلك نفس رابط التنزيل.</span></div>'+
  '<h3>خطوات التنزيل</h3><ul>'+
    '<li>دوس على زر التنزيل فوق.</li>'+
