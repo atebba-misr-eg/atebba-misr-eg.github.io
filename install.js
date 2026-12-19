@@ -28,7 +28,7 @@ bn.querySelector("button.ibg").onclick=go;
 bn.querySelector(".ibl").onclick=function(){hb(true)};
 var nav=d.getElementById("nav");
 if(nav){var a=d.createElement("a");a.href="#";a.id="ninst";a.textContent="📲 ثبّت ميعادك على الشاشة";a.onclick=function(e){e.preventDefault();go()};var f=nav.querySelector(".nfoot");nav.insertBefore(a,f||null)}
-function maybe(){if(!later()&&(ios||dp)){setTimeout(function(){if(!sa()&&!later())bn.hidden=false},3500)}}
+function maybe(){if(!later()&&(ios||dp)){setTimeout(function(){if(!sa()&&!later()&&!window.__miadakUpdOpen)bn.hidden=false},3500)}}
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;maybe()});
 window.addEventListener("appinstalled",function(){dp=null;hb(false);if(a)a.hidden=true;track("install-done")});
 if(ios)maybe();

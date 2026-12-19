@@ -40,14 +40,22 @@
       '<button class="ug" type="button">حدّث</button>'+
       '<button class="ux" type="button" aria-label="إغلاق">×</button>';
     document.body.appendChild(bar);
+    window.__miadakUpdOpen = 1;
     try{
       var ib=document.getElementById("ib");
-      if(ib && !ib.hidden){ bar.style.bottom=(ib.offsetHeight+18)+"px" }
+      if(ib) ib.hidden = true;          /* شريط واحد بس: التحديث أهم من شريط التثبيت */
     }catch(e){}
     bar.querySelector(".ug").onclick = function(){ try{ window.umami&&window.umami.track("selfupd-click") }catch(e){} hard() };
     bar.querySelector(".ux").onclick = function(){
       try{ localStorage.setItem("miadak_upd_seen", build) }catch(e){}
       dismissed = build; bar.remove(); bar = null;
+      window.__miadakUpdOpen = 0;
+      try{                                   /* رجّع شريط التثبيت لو المستخدم ماكنش أجّله */
+        var ib = document.getElementById("ib");
+        var later = false;
+        try{ var t=+localStorage.getItem("miadak_inst_later"); later = !!(t && Date.now()-t < 7*864e5) }catch(e){}
+        if(ib && !later) ib.hidden = false;
+      }catch(e){}
     };
   }
 
