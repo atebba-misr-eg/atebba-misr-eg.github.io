@@ -40,6 +40,10 @@
       '<button class="ug" type="button">حدّث</button>'+
       '<button class="ux" type="button" aria-label="إغلاق">×</button>';
     document.body.appendChild(bar);
+    try{
+      var ib=document.getElementById("ib");
+      if(ib && !ib.hidden){ bar.style.bottom=(ib.offsetHeight+18)+"px" }
+    }catch(e){}
     bar.querySelector(".ug").onclick = function(){ try{ window.umami&&window.umami.track("selfupd-click") }catch(e){} hard() };
     bar.querySelector(".ux").onclick = function(){
       try{ localStorage.setItem("miadak_upd_seen", build) }catch(e){}
