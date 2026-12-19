@@ -67,7 +67,6 @@ export function descFor(card) {
   const where = card.area ? (card.gov ? `في ${card.area}، ${card.gov}` : `في ${card.area}`) : (card.gov ? `في ${card.gov}` : '');
   const whereShort = areaInName ? (card.gov ? `في ${card.gov}` : '') : where;
   const multi = (card.branches || []).length > 1;
-  const rich = !!(b0.hours || svc.length || multi);
   const needLabel = !nameHasType(card) && !!lbl;
 
   // 1) الافتتاحية
@@ -81,41 +80,50 @@ export function descFor(card) {
   if (!open.length) open.push(`${card.name}.`);
   const parts = [open[h % open.length]];
 
-  // 2) حقائق أساسية
-  const F = [];
-  const as = addrSentence(b0.addr, (h >>> 3), card.area);
-  if (as) F.push(as);
-  if (b0.hours) F.push([`مواعيد العمل: ${toAr(b0.hours)}.`, `أوقات العمل: ${toAr(b0.hours)}.`, `المواعيد المعلنة: ${toAr(b0.hours)}.`][(h >>> 5) % 3]);
+  // 2) حقيقة واحدة بس زيادة (مش العنوان — العنوان ظاهر تحت الكارت)
+  const facts = [];
+  if (b0.hours) facts.push([`مواعيد العمل: ${toAr(b0.hours)}.`, `أوقات العمل: ${toAr(b0.hours)}.`, `المواعيد المعلنة: ${toAr(b0.hours)}.`][(h >>> 5) % 3]);
   if (svc.length) {
-    const t = svc.slice(0, 5).join('، ') + (svc.length > 5 ? '، وغيرها' : '');
-    F.push([`الخدمات: ${t}.`, `من الخدمات المتاحة: ${t}.`, `خدمات مكتوبة على الكارت: ${t}.`][(h >>> 7) % 3]);
+    let n = 3;
+    let t = svc.slice(0, n).join('، ') + (svc.length > n ? '، وغيرها' : '');
+    while (n > 1 && wc(t) > 12) { n--; t = svc.slice(0, n).join('، ') + (svc.length > n ? '، وغيرها' : ''); }
+    facts.push([`الخدمات: ${t}.`, `من الخدمات المتاحة: ${t}.`, `خدمات مكتوبة على الكارت: ${t}.`][(h >>> 7) % 3]);
   }
   if (multi) {
     const ar = [...new Set(card.branches.map(b => b.area).filter(Boolean))];
-    F.push([`فيه ${toAr(card.branches.length)} فروع في: ${ar.join('، ')}.`, `الكارت فيه ${toAr(card.branches.length)} فروع: ${ar.join('، ')}.`][(h >>> 9) % 2]);
+    facts.push([`فيه ${toAr(card.branches.length)} فروع في: ${ar.join('، ')}.`, `الكارت فيه ${toAr(card.branches.length)} فروع: ${ar.join('، ')}.`][(h >>> 9) % 2]);
   }
-  if (b0.verified) F.push(['البيانات متحقق منها على ميعادك.', 'الكارت موثّق على ميعادك.'][(h >>> 10) % 2]);
+  const rich = facts.length > 0;
+  if (rich) parts.push(facts[h % facts.length]);
 
-  // 3) جُمل ختامية (بتتنوّع، وبتتشال خالص من شوية كروت)
+  // 3) جُمل ختامية — الرقم والدليل الأول، والتاريخ آخر حاجة (لأنه ظاهر في فوتر الكارت)
   const C = [];
   if (b0.phone) C.push([`الرقم متاح على الكارت.`, `فيه رقم تواصل على الكارت.`, `فيه زرار اتصال وواتساب على الكارت.`, `التواصل متاح من صفحة الكارت.`][(h >>> 11) % 4]);
+  if (where) C.push([`الكارت موجود في ${dirWord(card.type, card.spec)} ${where} على ميعادك.`, `تلاقيه كمان في ${dirWord(card.type, card.spec)} ${where}.`, `الكارت ضمن ${dirWord(card.type, card.spec)} ${where}.`][(h >>> 15) % 3]);
   const dt = arDate(b0.confirm);
   if (dt) C.push([`آخر تأكيد لبياناته: ${dt}.`, `البيانات متأكد منها في ${dt}.`, `آخر مراجعة للبيانات: ${dt}.`, `آخر تحديث للبيانات: ${dt}.`, `البيانات محدّثة في ${dt}.`][(h >>> 13) % 5]);
-  if (where) C.push([`الكارت موجود في ${dirWord(card.type, card.spec)} ${where} على ميعادك.`, `تلاقيه كمان في ${dirWord(card.type, card.spec)} ${where}.`, `الكارت ضمن ${dirWord(card.type, card.spec)} ${where}.`][(h >>> 15) % 3]);
+  if (b0.verified) C.push(['البيانات متحقق منها على ميعادك.', 'الكارت موثّق على ميعادك.'][(h >>> 10) % 2]);
 
-  const target = rich ? 46 : 26;
-  for (const f of F) {
+  // الطول: الكارت اللي معندوش مواعيد/خدمات/فروع الفقرة هي الحاملة للمعلومة (لحد ٤٠ كلمة)
+  const target = rich ? 26 : 38;
+  const maxLen = rich ? 34 : 40;
+  let wantC = (h % 4 === 0) ? 0 : 1;
+  for (const c of C) {
+    if (wantC <= 0) break;
     if (wc(parts.join(' ')) >= target) break;
-    if (wc(parts.join(' ')) + wc(f) > 60) continue;
-    parts.push(f);
+    if (parts.includes(c)) continue;
+    if (wc(parts.join(' ')) + wc(c) > maxLen) continue;
+    parts.push(c); wantC--;
   }
-  // عدد الجُمل الختامية: ٠ / ١ / ٢ حسب الكارت — بس نضمن إن الفقرة مش قصيرة أوي
-  let wantC = (h >>> 17) % 4;
-  for (let i = 0; i < C.length && wantC > 0; i++) {
-    if (wc(parts.join(' ')) + wc(C[i]) > 60) continue;
-    parts.push(C[i]); wantC--;
+  for (const c of C) {
+    if (wc(parts.join(' ')) >= 20) break;
+    if (parts.includes(c)) continue;
+    if (wc(parts.join(' ')) + wc(c) > maxLen) continue;
+    parts.push(c);
   }
-  for (const c of C) { if (wc(parts.join(' ')) >= 20) break; if (parts.includes(c)) continue; if (wc(parts.join(' ')) + wc(c) > 60) continue; parts.push(c); }
-  if (wc(parts.join(' ')) < 20 && where) { const d = `الكارت موجود في ${dirWord(card.type, card.spec)} ${where} على ميعادك.`; if (!parts.includes(d) && wc(parts.join(' ')) + wc(d) <= 60) parts.push(d); }
+  if (wc(parts.join(' ')) < 20) {
+    const d = where ? `الكارت موجود في ${dirWord(card.type, card.spec)} ${where} على ميعادك.` : '';
+    if (d && !parts.includes(d) && wc(parts.join(' ')) + wc(d) <= 60) parts.push(d);
+  }
   return parts.join(' ');
 }
