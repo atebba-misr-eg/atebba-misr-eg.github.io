@@ -169,16 +169,19 @@ function heroCard(p,label){
     '</div></div>';
 }
 function rowCard(p){
+  var meta=[];
+  if(p.spec||p.cat) meta.push(esc(p.spec||p.cat));
+  if(p.area) meta.push(esc(p.area));
+  if(p.dist!=null) meta.push('<span class="km">'+fmtKm(p.dist)+'</span>');
+  if(p.open==="open") meta.push('مفتوح الآن'); else if(p.open==="closed") meta.push('مقفول');
   return '<div class="row"><div class="av">'+esc(initials(p.name))+'</div>'+
     '<div class="tx"><b><a href="#" data-detail="'+esc(p.name)+'">'+esc(p.name)+'</a></b>'+
-      '<div class="sub">'+esc(p.spec||p.cat)+'</div>'+
-      '<div class="metas">'+(p.dist!=null?'<span class="b">'+fmtKm(p.dist)+'</span>':'')+badgeOpen(p)+
-        (p.area?'<span class="b">'+esc(p.area)+'</span>':'')+'</div></div>'+
+      '<div class="sub">'+meta.join('<span class="dot">·</span>')+'</div></div>'+
     '<div class="rbtns">'+
-      '<a class="rbtn" href="#" data-wa="'+esc(p.id)+'"'+(p.wa?'':' aria-disabled="true"')+' aria-label="واتساب">'+IC.wa+'</a>'+
-      '<a class="rbtn" href="tel:1" data-call="'+esc(p.id)+'" aria-label="اتصال">'+IC.call+'</a>'+
-      '<a class="rbtn shareb" href="#" data-share="'+esc(p.id)+'" aria-label="شارك">'+IC.share+'</a>'+
-      favBtn(p,'rbtn')+
+      '<a class="rbtn call" href="tel:1" data-call="'+esc(p.id)+'" aria-label="اتصال">'+IC.call+'</a>'+
+      '<a class="rbtn wa" href="#" data-wa="'+esc(p.id)+'"'+(p.wa?'':' aria-disabled="true"')+' aria-label="واتساب">'+IC.wa+'</a>'+
+      '<a class="rbtn ghost shareb" href="#" data-share="'+esc(p.id)+'" aria-label="شارك">'+IC.share+'</a>'+
+      favBtn(p,'rbtn ghost')+
     '</div></div>';
 }
 function nounOf(c){ return c==="أطباء"?"دكتور":c==="صيدليات"?"صيدلية":c==="معامل"?"معمل":c==="أشعة"?"مركز أشعة":c==="مستشفيات"?"مستشفى":c==="مراكز طبية"?"مركز طبي":"مكان" }
