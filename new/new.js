@@ -172,11 +172,11 @@ function rowCard(p){
   var meta=[];
   if(p.spec||p.cat) meta.push(esc(p.spec||p.cat));
   if(p.area) meta.push(esc(p.area));
-  if(p.dist!=null) meta.push('<span class="km">'+fmtKm(p.dist)+'</span>');
   if(p.open==="open") meta.push('مفتوح الآن'); else if(p.open==="closed") meta.push('مقفول');
   return '<div class="row"><div class="av">'+esc(initials(p.name))+'</div>'+
     '<div class="tx"><b><a href="#" data-detail="'+esc(p.name)+'">'+esc(p.name)+'</a></b>'+
-      '<div class="sub">'+meta.join('<span class="dot">·</span>')+'</div></div>'+
+      '<div class="sub"><span class="s1">'+meta.join('<span class="dot">·</span>')+'</span>'+
+        (p.dist!=null?'<span class="dot">·</span><span class="km">'+fmtKm(p.dist)+'</span>':'')+'</div></div>'+
     '<div class="rbtns">'+
       '<a class="rbtn call" href="tel:1" data-call="'+esc(p.id)+'" aria-label="اتصال">'+IC.call+'</a>'+
       '<a class="rbtn wa" href="#" data-wa="'+esc(p.id)+'"'+(p.wa?'':' aria-disabled="true"')+' aria-label="واتساب">'+IC.wa+'</a>'+

@@ -119,7 +119,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .row .tx{flex:1;min-width:0}
 .row .tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   font-size:16px;font-weight:800;line-height:1.3}
-.row .tx .sub{margin-top:3px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tx .sub{display:flex;align-items:baseline;margin-top:3px;font-size:12.5px;color:var(--muted);overflow:hidden;white-space:nowrap}
+.row .sub .s1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .sub .km{flex:0 0 auto}
 .row .sub .dot{opacity:.45;margin:0 4px}
 .row .sub .km{color:var(--mint);font-weight:700}
 .row .rbtns{display:flex;align-items:center;gap:5px;flex:0 0 auto}
