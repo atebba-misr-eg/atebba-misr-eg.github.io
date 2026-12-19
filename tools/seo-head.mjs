@@ -16,7 +16,7 @@ export const WEBSITE_LD = {
 export const UMAMI_ID = "37e0c2f7-07ae-4382-b650-4fd3b61615a5";
 // نفس تحميل Umami اللى على الرئيسية (مع فلتر البوتات) — بيتحط في كل صفحة من البلوك المشترك
 export const UMAMI = `<script>
-(function(){try{var ua=navigator.userAgent||"";var bot=/bingbot|BingPreview|Googlebot|HeadlessChrome|PhantomJS|Puppeteer|Playwright|crawler|spider|slurp|facebookexternalhit|AhrefsBot|SemrushBot|PetalBot|Bytespider|YandexBot|applebot/i.test(ua)||navigator.webdriver===true;if(bot)return;var s=document.createElement("script");s.defer=true;s.src="https://cloud.umami.is/script.js";s.setAttribute("data-website-id","${UMAMI_ID}");document.head.appendChild(s);}catch(e){}})();
+(function(){try{var ua=navigator.userAgent||"";if(ua.indexOf("MiadakCheck")>-1)return;var bot=/bingbot|BingPreview|Googlebot|HeadlessChrome|PhantomJS|Puppeteer|Playwright|crawler|spider|slurp|facebookexternalhit|AhrefsBot|SemrushBot|PetalBot|Bytespider|YandexBot|applebot/i.test(ua)||navigator.webdriver===true;if(bot)return;var s=document.createElement("script");s.defer=true;s.src="https://cloud.umami.is/script.js";s.setAttribute("data-website-id","${UMAMI_ID}");document.head.appendChild(s);}catch(e){}})();
 </script>`;
 
 export function seoHead(withIcons = true) {
