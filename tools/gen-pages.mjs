@@ -260,7 +260,7 @@ for (const g of groups) {
   });
   const multi = branches.length > 1;
   // ---- وصف الكارت (فقرة من بياناته) ----
-  const DESC_ON = process.env.MIADAK_DESC === '1';
+  const DESC_ON = process.env.MIADAK_DESC !== '0';
   const PREV_ID = process.env.DESC_PREVIEW_ID || '';
   const withDesc = DESC_ON || id === PREV_ID;
   const dText = descFor({id, name, type, spec, area, gov, branches: branches.map(b => ({area: b.area, addr: b.addr, hours: b.hours, svc: b.services, phone: b.hasPhone, confirm: b.confirm, verified: nrm(d['محقق']) === 'نعم'}))});
