@@ -103,6 +103,59 @@ html[data-theme="night"] .rel ul.relcards li{border-bottom-color:rgba(127,215,19
 html[data-theme="night"] .rel ul.relcards a,html[data-theme="night"] .rel .relrow a{color:#7FD7BF}
 html[data-theme="night"] footer{background:#062722;color:#9FC3BA}
 </style>`;
+// ---- ستايل الكارت الجديد (المعتمد من محمد) ----
+const cardCSS = `<style>
+.card{background:#fff;border:0;border-radius:26px;box-shadow:0 10px 30px rgba(11,58,50,.10);padding:20px 18px 0;margin:0 auto 0;overflow:hidden;max-width:520px}
+.chead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cname{margin:0;font-size:23px;font-weight:800;line-height:1.35;letter-spacing:-.2px;color:#0b3a32}
+.cbadge{display:inline-flex;align-items:center;gap:5px;background:#e3f1ee;color:#0f766e;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:999px;white-space:nowrap}
+.cchips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.cchip{font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;background:#e3f1ee;color:#0f766e}
+.cchip.carea{background:#fff;border:1px solid #dfeae8;color:#5d7873;font-weight:600}
+.cbio{margin:10px 0 0;font-size:13.5px;line-height:1.75;color:#456860;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.crow{display:flex;align-items:flex-start;gap:10px;margin-top:20px}
+.cic{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#0f766e}
+.cic svg{width:22px;height:22px}
+.cbody{flex:1;min-width:0}
+.clbl{font-size:12px;color:#5d7873;margin-bottom:3px}
+.cval{font-size:15.5px;font-weight:700;line-height:1.6;color:#0b3a32}
+.chr{height:1px;background:#dfeae8;margin:18px 0 0}
+.chours{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cpill{background:#fff3e0;color:#b45309;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.csvc{margin-top:18px}
+.csvc ul{margin:8px 0 0;padding:0;list-style:none}
+.csvc li{position:relative;padding-inline-start:16px;font-size:14.5px;line-height:1.95;color:#20463f;margin:0}
+.csvc li:before{content:"";position:absolute;inset-inline-start:0;top:12px;width:6px;height:6px;border-radius:50%;background:#14b8a6}
+.csvc.clamp li:nth-child(n+5){display:none}
+.cmore{margin-top:6px;font-size:13px;font-weight:700;color:#0f766e;background:none;border:0;padding:4px 0;cursor:pointer;font-family:inherit}
+.cacts{display:flex;gap:10px;margin:20px 0 0;padding:0;clear:none}
+.cacts .btn{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:7px;height:56px;padding:0 6px;border-radius:16px;font-size:15.5px;font-weight:800;text-decoration:none;border:0;font-family:inherit;cursor:pointer;margin:0;text-align:center;white-space:nowrap}
+.cacts .btn svg{width:19px;height:19px;flex:0 0 auto}
+.cacts .btn.call{background:#0f766e;color:#fff;box-shadow:0 8px 18px rgba(15,118,110,.28)}
+.cacts .btn.wa{background:#fff;color:#0f766e;border:1.5px solid #cfe6e2}
+.cacts .btn.alt{background:#fff;color:#0f766e;border:1.5px solid #cfe6e2}
+.cacts .btn.off{background:#eef2f1;color:#8aa09d;pointer-events:none;box-shadow:none}
+.cfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #dfeae8;margin-top:18px;padding:14px 0 16px;font-size:13px;color:#5d7873}
+.cshare{display:inline-flex;align-items:center;gap:7px;color:#0f766e;font-weight:700;background:none;border:0;padding:0;font-family:inherit;font-size:13.5px;cursor:pointer}
+.cshare svg{width:17px;height:17px}
+.cbranch{border-top:1px dashed #dfeae8;margin-top:18px;padding-top:2px}
+.cbranch-h{font-size:14px;font-weight:800;color:#0f766e;margin:12px 0 0}
+.cnote{font-size:12px;line-height:1.55;color:#5c7370;margin:10px 2px 0}
+html[data-theme="night"] .card{background:#12423A;box-shadow:none}
+html[data-theme="night"] .cname,html[data-theme="night"] .cval{color:#EAF6F2}
+html[data-theme="night"] .cbadge{background:rgba(127,215,191,.14);color:#7FD7BF}
+html[data-theme="night"] .cchip{background:rgba(127,215,191,.14);color:#7FD7BF}
+html[data-theme="night"] .cchip.carea{background:transparent;border-color:rgba(127,215,191,.25);color:#9FC3BA}
+html[data-theme="night"] .cbio,html[data-theme="night"] .clbl,html[data-theme="night"] .cfoot,html[data-theme="night"] .cnote{color:#9FC3BA}
+html[data-theme="night"] .chr{background:rgba(127,215,191,.18)}
+html[data-theme="night"] .cfoot{border-top-color:rgba(127,215,191,.18)}
+html[data-theme="night"] .csvc li{color:#EAF6F2}
+html[data-theme="night"] .cacts .btn.wa,html[data-theme="night"] .cacts .btn.alt{background:#16493F;color:#7FD7BF;border-color:rgba(127,215,191,.25)}
+html[data-theme="night"] .cacts .btn.off{background:#123c35;color:#6d8b85}
+html[data-theme="night"] .cshare{color:#7FD7BF}
+html[data-theme="night"] .cbranch{border-top-color:rgba(127,215,191,.18)}
+html[data-theme="night"] .cbranch-h{color:#7FD7BF}
+</style>`;
 const ICONJ = JSON.parse(fs.readFileSync(path.join(REPO, 'tools/icons.json'), 'utf8'));
 function iconSvg(name) { let id = 'stethoscope'; for (const [k, re] of ICONJ.rules) { try { if (new RegExp(re).test(name || '')) { id = k; break; } } catch (e) {} } const body = (ICONJ.icons[id] || ICONJ.icons.stethoscope || '').replace(/href=(['"])i\//g, "href=$1" + SITE + "/i/"); return `<svg viewBox="0 0 24 24" style="${ICONJ.style}" aria-hidden="true">${body}</svg>`; }
 
@@ -133,6 +186,15 @@ function ldType(d) {
   return 'MedicalClinic';
 }
 
+// ---- أيقونات الكارت الجديد ----
+const ICPIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+const ICCLK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+const ICCALL = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.4 0 .8-.2 1l-2.3 2.3z"/></svg>';
+const ICSHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+const ICOFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><path d="M4 4l16 16"/></svg>';
+const ARMON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const arNum = s => String(s || '').replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+const arDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); if (!m) return arNum(s); return arNum(+m[3]) + ' ' + (ARMON[+m[2] - 1] || '') + ' ' + arNum(m[1]); };
 const today = new Date().toISOString().slice(0, 10);
 // رقم نسخة الملفات المساعدة بنفس طريقة tools/bump-cache.mjs (هاش المحتوى) عشان صفحات /p/ ماتجيبش نسخة قديمة من الكاش
 const assetV = f => { try { return crypto.createHash('sha1').update(fs.readFileSync(path.join(REPO, f))).digest('hex').slice(0, 8); } catch (e) { return '1'; } };
@@ -190,7 +252,7 @@ for (const g of groups) {
   const branches = rows.map((b, bi) => {
     const n = parseNotes(b['ملاحظات']);
     const hours = nrm(b['مواعيد العمل']) || n.sch;
-    const services = nrm(b['الخدمات']) ? nrm(b['الخدمات']).split(/[،,]\s*/).map(nrm).filter(Boolean) : n.serv;
+    const services = nrm(b['الخدمات']) ? nrm(b['الخدمات']).split(/[،,·]\s*/).map(nrm).filter(Boolean) : n.serv;
     return {area: nrm(b['المنطقة']), gov: nrm((g.govs || [])[bi]) || nrm(g.gov), addr: nrm(b['العنوان']), map: /^https?:\/\//i.test(nrm(b['رابط الموقع'])) ? nrm(b['رابط الموقع']) : '', desc: safe(n.desc), nubsa: safe(nrm(b['نبذة'])), hours: safe(hours), services: services.map(safe).filter(Boolean), hasEm: n.em, hasPhone: b['فيه رقم'] === 'نعم', pid: (g.pids || [])[bi] || id, confirm: nrm(b['تاريخ التأكيد']), ph: phOf(id, nrm(b['العنوان'])), phOwn: phIsOwn(id, nrm(b['العنوان']))};
   });
   const multi = branches.length > 1;
@@ -214,18 +276,24 @@ for (const g of groups) {
   const ldJson = o => JSON.stringify(o).replace(/</g, '\\u003c');
 
   const dl = b => `<dl class="dl">${(b.gov || gov) ? `<dt>المحافظة</dt><dd>${esc(b.gov || gov)}</dd>` : ''}${b.area ? `<dt>المدينة أو المركز</dt><dd>${esc(b.area)}</dd>` : ''}${b.addr ? `<dt>العنوان</dt><dd>${esc(b.addr)}</dd>` : ''}${b.services.length ? `<dt>الخدمات</dt><dd><ul class="svc">${b.services.map(x => `<li>${esc(x)}</li>`).join('')}</ul></dd>` : ''}${b.desc ? `<dt>نبذة</dt><dd>${esc(b.desc)}</dd>` : ''}${b.hours ? `<dt>مواعيد العمل</dt><dd>${esc(b.hours)}</dd>` : ''}${b.hasEm ? `<dt>رقم الطوارئ</dt><dd>موجود على صفحة الكارت في ميعادك</dd>` : ''}${b.confirm ? `<dt>آخر تأكيد</dt><dd>${esc(b.confirm)}</dd>` : ''}</dl>`;
-  const acts = b => `<div class="acts">${b.ph ? `<a class="btn" data-ph="${esc(b.ph)}" href="#">📞 ${b.phOwn ? 'اتصال' : 'اتصال الفرع'}</a>` : (b.hasPhone ? `<a class="btn" data-pid="${esc(b.pid || id)}" href="#">📞 اتصال</a>` : `<span class="btn off" aria-disabled="true">📞 الرقم قريبًا</span>`)}${waOn(b.pid || id, b.hasPhone) ? `<a class="btn wa" data-waid="${esc(b.pid || id)}"${b.ph ? ` data-waph="${esc(b.ph)}"` : ''} href="#" aria-label="واتساب"><svg class="wi" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-3px;margin-inline-end:6px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> ${b.ph && !b.phOwn ? 'واتساب عام' : 'واتساب'}</a>` : `<span class="btn off waoff" aria-disabled="true"><svg class="wi" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-3px;margin-inline-end:6px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> الرقم قريبًا</span>`}${b.map ? `<a class="btn alt" href="${esc(b.map)}" target="_blank" rel="noopener">🗺️ الموقع</a>` : ''}</div>`;
+  const acts = b => `<div class="cacts">${b.ph ? `<a class="btn" data-ph="${esc(b.ph)}" href="#">${ICCALL}${b.phOwn ? 'اتصال' : 'اتصال الفرع'}</a>` : (b.hasPhone ? `<a class="btn" data-pid="${esc(b.pid || id)}" href="#">${ICCALL}اتصال</a>` : `<span class="btn off" aria-disabled="true">${ICCALL}الرقم قريبًا</span>`)}${waOn(b.pid || id, b.hasPhone) ? `<a class="btn wa" data-waid="${esc(b.pid || id)}"${b.ph ? ` data-waph="${esc(b.ph)}"` : ''} href="#" aria-label="واتساب"><svg class="wi" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-3px;margin-inline-end:6px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> ${b.ph && !b.phOwn ? 'واتساب عام' : 'واتساب'}</a>` : `<span class="btn off waoff" aria-disabled="true"><svg class="wi" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-3px;margin-inline-end:6px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> الرقم قريبًا</span>`}${b.map ? `<a class="btn alt" href="${esc(b.map)}" target="_blank" rel="noopener">🗺️ الموقع</a>` : ''}</div>`;
   const anyPh = branches.some(x => x.ph && !x.phOwn);
   const bnote = b => {
     if (b.phOwn) return '';
     if (!anyPh) return '';
     return b.ph
-      ? '<div class="bnote">☑️ «اتصال الفرع» بيوصّل لرقم الفرع ده — متحقق من منشور العيادة. «واتساب عام» لسه على رقم العيادة، مش رقم الفرع.</div>'
-      : '<div class="bnote">☐ «اتصال» بيفتح أرقام العيادة — الفرع مش محدد في المصدر، ومفيش رقم منسوب له.</div>';
+      ? '<div class="cnote">☑️ «اتصال الفرع» بيوصّل لرقم الفرع ده — متحقق من منشور العيادة. «واتساب عام» لسه على رقم العيادة، مش رقم الفرع.</div>'
+      : '<div class="cnote">☐ «اتصال» بيفتح أرقام العيادة — الفرع مش محدد في المصدر، ومفيش رقم منسوب له.</div>';
   };
   const nubTxt = branches.map(x => x.nubsa).find(Boolean) || '';
   const nub = nubTxt ? `<div class="nub"><div class="nt">نبذة</div><p>${esc(nubTxt)}</p></div>` : '';
-  const body = multi ? branches.map((b, i) => `<div class="branch"><h3>${esc(b.area || ('فرع ' + (i + 1)))}</h3>${dl(b)}${acts(b)}${bnote(b)}</div>`).join('') : dl(branches[0]) + acts(branches[0]) + bnote(branches[0]);
+  const addrRow = b => b.addr ? `<div class="crow"><div class="cic">${ICPIN}</div><div class="cbody"><div class="clbl">العنوان</div><div class="cval">${esc(b.addr)}</div></div></div>` : '';
+  const hoursRow = b => b.hours ? `<div class="chr"></div><div class="crow"><div class="cic">${ICCLK}</div><div class="cbody"><div class="clbl">المواعيد</div><div class="chours"><span class="cval">${esc(b.hours)}</span><span class="cpill">اتأكد قبل ما تروح</span></div></div></div>` : '';
+  const svcBlock = b => b.services.length ? `<div class="csvc"><div class="clbl">الخدمات</div><ul>${b.services.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+  const branchHtml = (b, i) => `${multi ? `<div class="cbranch">${b.area ? `<div class="cbranch-h">${esc(b.area)}</div>` : `<div class="cbranch-h">فرع ${arNum(i + 1)}</div>`}` : '<div>'}${addrRow(b)}${hoursRow(b)}${svcBlock(b)}${acts(b)}${bnote(b)}</div>`;
+  const body = branches.map(branchHtml).join('');
+  const isVerified = nrm(d['محقق']) === 'نعم';
+  const confTxt = arDate(branches.map(b => b.confirm).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop() || '');
   // كل فرع بيستخدم معرّفه هو، والرقم بيتجاب من الستور بنفس المعرّف
   const robots = PREVIEW ? 'noindex,nofollow' : 'index,follow';
   const canon = `<link rel="canonical" href="${url}">`;
@@ -242,14 +310,19 @@ ${canon}
 <meta name="theme-color" content="#0f766e">
 <script type="application/ld+json">${ldJson(ld)}</script>
 <script type="application/ld+json">${ldJson(crumbLd)}</script>
-${baseStyle}${extraCSS}${seoHead()}</head><body>
+${baseStyle}${extraCSS}${cardCSS}${seoHead()}</head><body>
 <header>${logoHdr}<h1>${esc(name)}</h1><p>${esc([label, area, gov].filter(Boolean).join(' - '))}</p></header>
 <main>
 <nav class="crumb" aria-label="مسار التصفح"><a href="${SITE}/">ميعادك</a> › <span>${esc(g.cat)}</span> › <span>${esc(name)}</span></nav>
-<div class="card"><i class="av big">${iconSvg(spec || type)}</i><h2>${esc(name)}</h2><span class="chip">${esc(type)}</span>${spec ? ` <span class="chip">${esc(spec)}</span>` : ''}${multi ? ` <span class="chip">${branches.length} فروع</span>` : ''}
-${nub}
+<div class="card">
+<div class="chead"><h2 class="cname">${esc(name)}</h2>${isVerified ? '<span class="cbadge">✓ محقق</span>' : ''}</div>
+<div class="cchips"><span class="cchip">${esc(label)}</span>${area ? `<span class="cchip carea">${esc([area, gov].filter(Boolean).join(' · '))}</span>` : ''}${multi ? `<span class="cchip">${arNum(branches.length)} فروع</span>` : ''}</div>
+${nubTxt ? `<div class="cbio">${esc(nubTxt)}</div>` : ''}
 ${body}
-<a class="more2" href="${SITE}/?spa=1#p=${esc(id)}">افتح الكارت كامل على ميعادك ‹</a><div class="qwrap"><div class="qrw"><div class="qrimg">${qrSvgFor(url,180)}</div><div class="qrt"><h3>كارت للمشاركة والطباعة</h3><p>ده كارت ${esc(name)} على ميعادك، فيه العنوان والمواعيد والرقم:</p></div></div><div class="qlink" dir="ltr">${esc(url)}</div><a class="qprint" href="${SITE}/print.html?p=${esc(id)}">نسخة نضيفة للطباعة ‹</a></div></div>
+<div class="cfoot"><button class="cshare" type="button" data-share="${esc(url)}">${ICSHARE} مشاركة الكارت</button><span>${confTxt ? 'آخر تأكيد: ' + confTxt : ''}</span></div>
+</div>
+<a class="more2" href="${SITE}/?spa=1#p=${esc(id)}">افتح الكارت كامل على ميعادك ‹</a>
+<div class="qwrap"><div class="qrw"><div class="qrimg">${qrSvgFor(url,180)}</div><div class="qrt"><h3>كارت للمشاركة والطباعة</h3><p>ده كارت ${esc(name)} على ميعادك، فيه العنوان والمواعيد والرقم:</p></div></div><div class="qlink" dir="ltr">${esc(url)}</div><a class="qprint" href="${SITE}/print.html?p=${esc(id)}">نسخة نضيفة للطباعة ‹</a></div>
 ${rel}
 ${cityDirBlock(g)}
 <a class="cta" href="${SITE}/">افتح ميعادك وشوف باقي الأماكن</a>
@@ -274,6 +347,27 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
   if(mob){open(mob)}else{off(a)}
  }).catch(function(){a.removeAttribute("data-busy");a.textContent="تعذر الجلب، جرب تاني";setTimeout(function(){a.textContent=t0},2500)});
 },true);
+})();
+</script>
+<script>
+(function(){
+ var AR="٠١٢٣٤٥٦٧٨٩";function ar(n){return String(n).replace(/[0-9]/g,function(d){return AR[+d]})}
+ var boxes=document.querySelectorAll(".csvc");
+ for(var i=0;i<boxes.length;i++){(function(box){
+   var ul=box.querySelector("ul");if(!ul)return;var n=ul.children.length;if(n<=4)return;
+   ul.classList.add("clamp");
+   var b=document.createElement("button");b.type="button";b.className="cmore";b.textContent="+"+ar(n-4)+" خدمات تانية";
+   b.onclick=function(){ul.classList.remove("clamp");if(b.parentNode)b.parentNode.removeChild(b)};
+   box.appendChild(b);
+ })(boxes[i])}
+ document.addEventListener("click",function(e){
+   var b=e.target.closest&&e.target.closest("[data-share]");if(!b)return;e.preventDefault();
+   var u=b.getAttribute("data-share"),t=b.textContent;
+   if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){});return}
+   var done=function(){b.textContent="اتنسخ الرابط ✓";setTimeout(function(){b.textContent=t},1800)};
+   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done).catch(function(){window.prompt("انسخ الرابط:",u)})}
+   else{window.prompt("انسخ الرابط:",u)}
+ },true);
 })();
 </script>
 <script src="/lang.js?v=11" defer></script></body></html>`;

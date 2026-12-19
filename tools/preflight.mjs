@@ -276,10 +276,10 @@ for (const [id, w] of want) {
   const h = fs.readFileSync(f, 'utf8');
   if (/http-equiv="refresh"/.test(h)) continue;
   const items = [];
-  for (const d of rs) for (const it of String(d['الخدمات'] || '').split(/[،,]\s*/).map(x => x.trim()).filter(Boolean)) items.push(it);
+  for (const d of rs) for (const it of String(d['الخدمات'] || '').split(/[،,·]\s*/).map(x => x.trim()).filter(Boolean)) items.push(it);
   if (!items.length) continue;
   svcCards++; svcItems += items.length;
-  if (!h.includes('<dt>الخدمات</dt>')) { svcBad.push(id + ' ' + w.name + ' (مفيش قسم الخدمات)'); continue; }
+  if (!h.includes('class="csvc"')) { svcBad.push(id + ' ' + w.name + ' (مفيش قسم الخدمات)'); continue; }
   const miss = [...new Set(items)].filter(it => !h.includes(it.replace(/&/g, '&amp;').replace(/</g, '&lt;')));
   if (miss.length) svcBad.push(id + ' ' + w.name + ' (خدمات ناقصة: ' + miss.join(' / ') + ')');
 }
