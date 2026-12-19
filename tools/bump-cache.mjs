@@ -20,7 +20,7 @@ for (const a of assets) {
 }
 // ملفات الواجهة الجديدة والجافاسكريبت المستقل (بمسارات فيها سلاش)
 {
-  const extra = ['bell.js','refresh.js','notify.js','appupd.js','new/new.js','new/new.css','new/auth.js','new/auth-config.js','new/onboard.js'];
+  const extra = ['appver.js','bell.js','refresh.js','notify.js','appupd.js','new/new.js','new/new.css','new/auth.js','new/auth-config.js','new/onboard.js'];
   for (const a of extra) {
     const p = path.join(root, a);
     if (!fs.existsSync(p)) continue;
