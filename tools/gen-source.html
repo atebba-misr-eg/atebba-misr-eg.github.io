@@ -45,6 +45,7 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
 (function(){
   try{
     var ua = navigator.userAgent || '';
+    if (ua.indexOf('MiadakCheck') > -1) return;
     var bot = /bingbot|BingPreview|Googlebot|HeadlessChrome|PhantomJS|Puppeteer|Playwright|crawler|spider|slurp|facebookexternalhit|AhrefsBot|SemrushBot|PetalBot|Bytespider|YandexBot|applebot/i.test(ua)
            || navigator.webdriver === true
            || !navigator.languages || navigator.languages.length === 0;
