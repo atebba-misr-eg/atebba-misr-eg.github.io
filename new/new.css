@@ -111,7 +111,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* results list */
 .rows{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
 /* القايمة المختصرة — الصف الجديد */
-.row{display:flex;align-items:center;gap:10px;background:var(--card);border:0;border-radius:18px;padding:11px 12px;min-width:0;max-width:100%;
+.row{display:flex;align-items:center;gap:9px;background:var(--card);border:0;border-radius:18px;padding:11px 12px;min-width:0;max-width:100%;
   box-shadow:0 6px 18px -12px rgba(15,47,44,.5)}
 .row .av{flex:0 0 44px;width:44px;height:44px;border-radius:15px;font-size:17px;
   background:linear-gradient(135deg,#dff3ef,#bfe8e0);color:var(--mint);
@@ -122,14 +122,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .row .tx .sub{display:flex;align-items:baseline;margin-top:3px;font-size:12.5px;color:var(--muted);overflow:hidden;white-space:nowrap}
 .row .sub .s1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .sub .km{flex:0 0 auto}
-.row .sub .dot{opacity:.45;margin:0 4px}
+.row .sub .dot{opacity:.45;margin:0 3px}
 .row .sub .km{color:var(--mint);font-weight:700}
-.row .rbtns{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.row .rbtns{display:flex;align-items:center;gap:4px;flex:0 0 auto}
 .rbtn{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:rgba(var(--mint-rgb),.14);color:var(--mint);border:1px solid var(--line)}
-.rbtn.call{width:40px;height:40px;background:linear-gradient(135deg,#13897e,#0f766e);color:#fff;border:0;
+.rbtn.call{width:38px;height:38px;background:linear-gradient(135deg,#13897e,#0f766e);color:#fff;border:0;
   box-shadow:0 6px 14px -6px rgba(var(--mint-rgb),.8)}
-.rbtn.wa{width:40px;height:40px;background:rgba(37,184,102,.12);color:#178a4a;border:0}
-.rbtn.ghost{width:30px;height:30px;background:transparent;border:0;color:var(--muted)}
+.rbtn.wa{width:38px;height:38px;background:rgba(37,184,102,.12);color:#178a4a;border:0}
+.rbtn.ghost{width:28px;height:28px;background:transparent;border:0;color:var(--muted)}
 .rbtn.ghost svg{width:17px;height:17px}
 .row .rbtn.ghost{color:var(--muted)}
 .rbtn[aria-disabled="true"]{opacity:.4}
