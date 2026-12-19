@@ -111,22 +111,24 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* results list */
 .rows{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
 /* القايمة المختصرة — الصف الجديد */
-.row{display:flex;align-items:center;gap:9px;background:var(--card);border:0;border-radius:18px;padding:11px 12px;min-width:0;max-width:100%;
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:"av name acts" ". meta meta";
+  align-items:center;column-gap:9px;row-gap:1px;background:var(--card);border:0;border-radius:18px;padding:10px 12px;min-width:0;max-width:100%;
   box-shadow:0 6px 18px -12px rgba(15,47,44,.5)}
-.row .av{flex:0 0 44px;width:44px;height:44px;border-radius:15px;font-size:17px;
+.row .av{grid-area:av;width:44px;height:44px;border-radius:15px;font-size:17px;
   background:linear-gradient(135deg,#dff3ef,#bfe8e0);color:var(--mint);
   box-shadow:inset 0 0 0 1px rgba(var(--mint-rgb),.12)}
-.row .tx{flex:1;min-width:0}
+.row .tx{grid-area:name;min-width:0}
 .row .tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   font-size:16px;font-weight:800;line-height:1.3}
-.row .tx .sub{display:flex;align-items:baseline;margin-top:3px;font-size:12.5px;color:var(--muted);overflow:hidden;white-space:nowrap;min-width:0}
+.row .sub{grid-area:meta;display:flex;align-items:baseline;margin-top:1px;font-size:12.5px;color:var(--muted);overflow:hidden;white-space:nowrap;min-width:0}
 .row .sub .s1{min-width:0;overflow:hidden;white-space:nowrap;flex:0 1 auto}
 .row .sub .s2{flex:0 0 auto}
 .row .sub .s2::before,.row .sub .km::before{content:"·";opacity:.45;margin:0 3px}
 .row .sub.nodot .s2::before{content:none}
 .row .sub .km{flex:0 0 auto}
 .row .sub .km{color:var(--mint);font-weight:700}
-.row .rbtns{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.row .rbtns{grid-area:acts;display:flex;align-items:center;gap:4px;align-self:center}
 .rbtn{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:rgba(var(--mint-rgb),.14);color:var(--mint);border:1px solid var(--line)}
 .rbtn.call{width:38px;height:38px;background:linear-gradient(135deg,#13897e,#0f766e);color:#fff;border:0;
   box-shadow:0 6px 14px -6px rgba(var(--mint-rgb),.8)}

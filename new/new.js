@@ -173,10 +173,10 @@ function rowCard(p){
   if(p.open==="open") spec=spec?spec+' · مفتوح الآن':'مفتوح الآن';
   else if(p.open==="closed") spec=spec?spec+' · مقفول':'مقفول';
   return '<div class="row"><div class="av">'+esc(initials(p.name))+'</div>'+
-    '<div class="tx"><b><a href="#" data-detail="'+esc(p.name)+'">'+esc(p.name)+'</a></b>'+
-      '<div class="sub"><span class="s1" data-full="'+spec+'">'+spec+'</span>'+
-        (p.area?'<span class="s2">'+esc(p.area)+'</span>':'')+
-        (p.dist!=null?'<span class="km">'+fmtKm(p.dist)+'</span>':'')+'</div></div>'+
+    '<div class="tx"><b><a href="#" data-detail="'+esc(p.name)+'">'+esc(p.name)+'</a></b></div>'+
+    '<div class="sub"><span class="s1" data-full="'+spec+'">'+spec+'</span>'+
+      (p.area?'<span class="s2">'+esc(p.area)+'</span>':'')+
+      (p.dist!=null?'<span class="km">'+fmtKm(p.dist)+'</span>':'')+'</div>'+
     '<div class="rbtns">'+
       '<a class="rbtn call" href="tel:1" data-call="'+esc(p.id)+'" aria-label="اتصال">'+IC.call+'</a>'+
       '<a class="rbtn wa" href="#" data-wa="'+esc(p.id)+'"'+(p.wa?'':' aria-disabled="true"')+' aria-label="واتساب">'+IC.wa+'</a>'+
