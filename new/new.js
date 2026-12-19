@@ -169,14 +169,14 @@ function heroCard(p,label){
     '</div></div>';
 }
 function rowCard(p){
-  var meta=[];
-  if(p.spec||p.cat) meta.push(esc(p.spec||p.cat));
-  if(p.area) meta.push(esc(p.area));
-  if(p.open==="open") meta.push('مفتوح الآن'); else if(p.open==="closed") meta.push('مقفول');
+  var spec=esc(p.spec||p.cat||"");
+  if(p.open==="open") spec=spec?spec+' · مفتوح الآن':'مفتوح الآن';
+  else if(p.open==="closed") spec=spec?spec+' · مقفول':'مقفول';
   return '<div class="row"><div class="av">'+esc(initials(p.name))+'</div>'+
     '<div class="tx"><b><a href="#" data-detail="'+esc(p.name)+'">'+esc(p.name)+'</a></b>'+
-      '<div class="sub"><span class="s1">'+meta.join('<span class="dot">·</span>')+'</span>'+
-        (p.dist!=null?'<span class="dot">·</span><span class="km">'+fmtKm(p.dist)+'</span>':'')+'</div></div>'+
+      '<div class="sub"><span class="s1" data-full="'+spec+'">'+spec+'</span>'+
+        (p.area?'<span class="s2">'+esc(p.area)+'</span>':'')+
+        (p.dist!=null?'<span class="km">'+fmtKm(p.dist)+'</span>':'')+'</div></div>'+
     '<div class="rbtns">'+
       '<a class="rbtn call" href="tel:1" data-call="'+esc(p.id)+'" aria-label="اتصال">'+IC.call+'</a>'+
       '<a class="rbtn wa" href="#" data-wa="'+esc(p.id)+'"'+(p.wa?'':' aria-disabled="true"')+' aria-label="واتساب">'+IC.wa+'</a>'+
@@ -802,7 +802,7 @@ function render(){
       (PREVIEW?'<a href="'+SITE+'/">الموقع الحالي <span>‹</span></a>':'<a href="/old/">النسخة القديمة <span>‹</span></a>')+
       '<a href="#" id="sheetrf" data-refresh="1">تحديث الصفحة <span>🔄</span></a>'+
       '<button class="x" id="sheetx">إغلاق</button></div></div>'+(STATE.specOpen?specPanel():'');
-  bind(); adsStart();
+  bind(); adsStart(); fitRows();
 }
 function pushView(){ try{ history.pushState({v:STATE.view,pg:STATE.page,prev:STATE.prev,sel:STATE.sel?STATE.sel.name:""},"",location.pathname+location.search) }catch(e){} }
 window.addEventListener("popstate",function(e){
@@ -814,6 +814,32 @@ window.addEventListener("popstate",function(e){
 });
 function go(v){ STATE.view=v; if(v==="results")STATE.limit=6; pushView(); render(); window.scrollTo(0,0); }
 window.__miadakOpenSpec=function(spec,city){ try{ STATE.spec=spec||""; STATE.city=city||""; STATE.q=""; if(STATE.spec)STATE.cat=""; go("results"); return true }catch(e){ return false } };
+function fitRows(){
+  var subs=document.querySelectorAll('.row .sub');
+  for(var i=0;i<subs.length;i++){
+    var sub=subs[i], s1=sub.querySelector('.s1'); if(!s1) continue;
+    var full=s1.getAttribute('data-full'); if(full==null) continue;
+    s1.style.display=''; sub.classList.remove('nodot');
+    s1.textContent=full;
+    if(!full) { s1.style.display='none'; sub.classList.add('nodot'); continue; }
+    if(s1.scrollWidth<=s1.clientWidth+1) continue;
+    var parts=full.split("·").map(function(x){return x.trim()}).filter(Boolean);
+    var done=false, k, c;
+    for(k=parts.length-1;k>=1&&!done;k--){
+      s1.textContent=parts.slice(0,k).join(" · ")+" …";
+      if(s1.scrollWidth<=s1.clientWidth+1) done=true;
+    }
+    if(done) continue;
+    var one=parts[0]||full;
+    for(c=one.length-1;c>2;c--){
+      s1.textContent=one.slice(0,c).trim()+" …";
+      if(s1.scrollWidth<=s1.clientWidth+1){ done=true; break }
+    }
+    if(!done){ s1.textContent=''; s1.style.display='none'; sub.classList.add('nodot') }
+  }
+}
+var fitT=null;
+window.addEventListener("resize",function(){ clearTimeout(fitT); fitT=setTimeout(fitRows,120) });
 function bind(){
   var b=el("burg"); if(b)b.onclick=function(){ el("sheet").classList.add("on") };
   var sx=el("sheetx"); if(sx)sx.onclick=function(){ el("sheet").classList.remove("on") };
