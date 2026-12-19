@@ -1,6 +1,7 @@
 // يولّد صفحة ثابتة لكل كارت: p/<id>/index.html + sitemap + صفحات التحويل. بيتشغّل إجباريًا من tools/publish.sh
 import fs from 'fs';
 import crypto from 'crypto';
+import { descFor } from './desc.mjs';
 import path from 'path';
 import { loadCfg } from './famlib.mjs';
 import { seoHead } from './seo-head.mjs';
@@ -138,6 +139,7 @@ const cardCSS = `<style>
 .cfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #dfeae8;margin-top:18px;padding:14px 0 16px;font-size:13px;color:#5d7873}
 .cshare{display:inline-flex;align-items:center;gap:7px;color:#0f766e;font-weight:700;background:none;border:0;padding:0;font-family:inherit;font-size:13.5px;cursor:pointer}
 .cshare svg{width:17px;height:17px}
+.cdesc{margin:10px 2px 0;font-size:14px;line-height:1.85;color:#456860}
 .cbranch{border-top:1px dashed #dfeae8;margin-top:18px;padding-top:2px}
 .cbranch-h{font-size:14px;font-weight:800;color:#0f766e;margin:12px 0 0}
 .cnote{font-size:12px;line-height:1.55;color:#5c7370;margin:10px 2px 0}
@@ -146,6 +148,7 @@ html[data-theme="night"] .cname,html[data-theme="night"] .cval{color:#EAF6F2}
 html[data-theme="night"] .cbadge{background:rgba(127,215,191,.14);color:#7FD7BF}
 html[data-theme="night"] .cchip{background:rgba(127,215,191,.14);color:#7FD7BF}
 html[data-theme="night"] .cchip.carea{background:transparent;border-color:rgba(127,215,191,.25);color:#9FC3BA}
+html[data-theme="night"] .cdesc{color:#9FC3BA}
 html[data-theme="night"] .cbio,html[data-theme="night"] .clbl,html[data-theme="night"] .cfoot,html[data-theme="night"] .cnote{color:#9FC3BA}
 html[data-theme="night"] .chr{background:rgba(127,215,191,.18)}
 html[data-theme="night"] .cfoot{border-top-color:rgba(127,215,191,.18)}
@@ -256,6 +259,12 @@ for (const g of groups) {
     return {area: nrm(b['المنطقة']), gov: nrm((g.govs || [])[bi]) || nrm(g.gov), addr: nrm(b['العنوان']), map: /^https?:\/\//i.test(nrm(b['رابط الموقع'])) ? nrm(b['رابط الموقع']) : '', desc: safe(n.desc), nubsa: safe(nrm(b['نبذة'])), hours: safe(hours), services: services.map(safe).filter(Boolean), hasEm: n.em, hasPhone: b['فيه رقم'] === 'نعم', pid: (g.pids || [])[bi] || id, confirm: nrm(b['تاريخ التأكيد']), ph: phOf(id, nrm(b['العنوان'])), phOwn: phIsOwn(id, nrm(b['العنوان']))};
   });
   const multi = branches.length > 1;
+  // ---- وصف الكارت (فقرة من بياناته) ----
+  const DESC_ON = process.env.MIADAK_DESC === '1';
+  const PREV_ID = process.env.DESC_PREVIEW_ID || '';
+  const withDesc = DESC_ON || id === PREV_ID;
+  const dText = descFor({id, name, type, spec, area, gov, branches: branches.map(b => ({area: b.area, addr: b.addr, hours: b.hours, svc: b.services, phone: b.hasPhone, confirm: b.confirm, verified: nrm(d['محقق']) === 'نعم'}))});
+  const dClip = (t, n) => { const w = String(t).split(' '); let out = ''; for (const x of w) { if ((out + ' ' + x).trim().length > n) break; out = (out + ' ' + x).trim(); } return out ? out + '…' : String(t).slice(0, n); };
   const title = `${name}${label && label !== name ? ' - ' + label : ''}${area ? ' في ' + area : ''} | ميعادك`;
   const addrFull = [branches[0].area, branches[0].addr].filter(Boolean).join(' - ');
   let desc = `${name}${label ? ' - ' + label : ''}${area ? ' في ' + area : ''}${gov ? '، ' + gov : ''}.${branches[0].addr ? ' العنوان: ' + branches[0].addr + '.' : ''}${branches[0].hours ? ' المواعيد: ' + branches[0].hours + '.' : ''} بيانات الحجز والموقع على ميعادك.`;
@@ -302,11 +311,11 @@ for (const g of groups) {
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{if(localStorage.getItem("miadak_theme")==="night")document.documentElement.setAttribute("data-theme","night")}catch(e){}</script>
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
+<meta name="description" content="${esc(withDesc ? dClip(dText, 158) : desc)}">
 <meta name="robots" content="${robots}">
 ${canon}
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><meta property="og:site_name" content="ميعادك">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(ogDesc)}"><meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(withDesc ? dClip(dText, 158) : ogDesc)}"><meta property="og:url" content="${url}">
 <meta name="theme-color" content="#0f766e">
 <script type="application/ld+json">${ldJson(ld)}</script>
 <script type="application/ld+json">${ldJson(crumbLd)}</script>
@@ -318,6 +327,7 @@ ${baseStyle}${extraCSS}${cardCSS}${seoHead()}</head><body>
 <div class="chead"><h2 class="cname">${esc(name)}</h2>${isVerified ? '<span class="cbadge">✓ محقق</span>' : ''}</div>
 <div class="cchips"><span class="cchip">${esc(label)}</span>${area ? `<span class="cchip carea">${esc([area, gov].filter(Boolean).join(' · '))}</span>` : ''}${multi ? `<span class="cchip">${arNum(branches.length)} فروع</span>` : ''}</div>
 ${nubTxt ? `<div class="cbio">${esc(nubTxt)}</div>` : ''}
+${withDesc ? `<p class="cdesc">${esc(dText)}</p>` : ''}
 ${body}
 <div class="cfoot"><button class="cshare" type="button" data-share="${esc(url)}">${ICSHARE} مشاركة الكارت</button><span>${confTxt ? 'آخر تأكيد: ' + confTxt : ''}</span></div>
 </div>
@@ -392,6 +402,23 @@ if (bad) throw new Error('فيه صفحات فيها أرقام: ' + bad);
 fs.rmSync(path.join(OUT, 'p'), {recursive: true, force: true});
 fs.mkdirSync(path.join(OUT, 'p'), {recursive: true});
 for (const p of pages) { fs.mkdirSync(path.join(OUT, 'p', p.id), {recursive: true}); fs.writeFileSync(path.join(OUT, 'p', p.id, 'index.html'), p.page); }
+// ---- نسخة معاينة مخفية لكارت واحد بالوصف الجديد ----
+{
+  const PID = process.env.DESC_PREVIEW_ID || '';
+  if (PID) {
+    const pv = pages.find(x => x.id === PID);
+    if (!pv) throw new Error('كارت المعاينة مش موجود: ' + PID);
+    const pvUrl = `${SITE}/s/newdesc/`;
+    let html = pv.page
+      .replace(/<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex,nofollow">')
+      .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${pvUrl}">`)
+      .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${pvUrl}">`);
+    if (!/class="cdesc"/.test(html)) throw new Error('الوصف مش ظاهر في صفحة المعاينة');
+    fs.mkdirSync(path.join(OUT, 's', 'newdesc'), { recursive: true });
+    fs.writeFileSync(path.join(OUT, 's', 'newdesc', 'index.html'), html);
+    console.log('preview: s/newdesc/index.html <- ' + PID);
+  }
+}
 
 // ---- صفحات تحويل للمعرّفات القديمة (alias) -> المعرّف الحالى ----
 const aliasMap = JSON.parse(fs.readFileSync(path.join(REPO, 'ids-alias.json'), 'utf8'));
