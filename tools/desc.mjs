@@ -107,7 +107,8 @@ export function descFor(card) {
   // الطول: الكارت اللي معندوش مواعيد/خدمات/فروع الفقرة هي الحاملة للمعلومة (لحد ٤٠ كلمة)
   const target = rich ? 26 : 38;
   const maxLen = rich ? 34 : 40;
-  let wantC = (h % 4 === 0) ? 0 : 1;
+  const zeroCloser = (h % 3 !== 0) && wc(parts.join(' ')) >= 16;
+  let wantC = zeroCloser ? 0 : 1;
   for (const c of C) {
     if (wantC <= 0) break;
     if (wc(parts.join(' ')) >= target) break;
@@ -116,12 +117,13 @@ export function descFor(card) {
     parts.push(c); wantC--;
   }
   for (const c of C) {
+    if (zeroCloser) break;
     if (wc(parts.join(' ')) >= 20) break;
     if (parts.includes(c)) continue;
     if (wc(parts.join(' ')) + wc(c) > maxLen) continue;
     parts.push(c);
   }
-  if (wc(parts.join(' ')) < 20) {
+  if (!zeroCloser && wc(parts.join(' ')) < 20) {
     const d = where ? `الكارت موجود في ${dirWord(card.type, card.spec)} ${where} على ميعادك.` : '';
     if (d && !parts.includes(d) && wc(parts.join(' ')) + wc(d) <= 60) parts.push(d);
   }
