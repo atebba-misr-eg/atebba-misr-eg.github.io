@@ -126,7 +126,7 @@ const cardCSS = `<style>
 .csvc ul{margin:8px 0 0;padding:0;list-style:none}
 .csvc li{position:relative;padding-inline-start:16px;font-size:14.5px;line-height:1.95;color:#20463f;margin:0}
 .csvc li:before{content:"";position:absolute;inset-inline-start:0;top:12px;width:6px;height:6px;border-radius:50%;background:#14b8a6}
-.csvc.clamp li:nth-child(n+5){display:none}
+.csvc ul.clamp li:nth-child(n+5){display:none}
 .cmore{margin-top:6px;font-size:13px;font-weight:700;color:#0f766e;background:none;border:0;padding:4px 0;cursor:pointer;font-family:inherit}
 .cacts{display:flex;gap:10px;margin:20px 0 0;padding:0;clear:none}
 .cacts .btn{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:7px;height:56px;padding:0 6px;border-radius:16px;font-size:15.5px;font-weight:800;text-decoration:none;border:0;font-family:inherit;cursor:pointer;margin:0;text-align:center;white-space:nowrap}
