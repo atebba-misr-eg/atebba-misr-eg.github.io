@@ -140,8 +140,11 @@ const cardCSS = `<style>
 .cshare{display:inline-flex;align-items:center;gap:7px;color:#0f766e;font-weight:700;background:none;border:0;padding:0;font-family:inherit;font-size:13.5px;cursor:pointer}
 .cshare svg{width:17px;height:17px}
 .cdesc{margin:10px 2px 0;font-size:14px;line-height:1.85;color:#456860}
-.cbranch{border-top:1px dashed #dfeae8;margin-top:18px;padding-top:2px}
-.cbranch-h{font-size:14px;font-weight:800;color:#0f766e;margin:12px 0 0}
+.cbrlist{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.cbranch{border:1px solid #e1ebe9;border-radius:16px;background:#fbfdfc;padding:12px;box-shadow:0 2px 8px #0f2f2c0d}
+.cbranch-h{font-size:14.5px;font-weight:800;color:#0f766e;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.cbr-area{font-weight:800;font-size:14.5px;color:#0f766e}
+.cbr-badge{margin-inline-start:auto;font-size:11px;font-weight:800;color:#0b5f58;background:#e6f4f1;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .cnote{font-size:12px;line-height:1.55;color:#5c7370;margin:10px 2px 0}
 html[data-theme="night"] .card{background:#12423A;box-shadow:none}
 html[data-theme="night"] .cname,html[data-theme="night"] .cval{color:#EAF6F2}
@@ -156,8 +159,10 @@ html[data-theme="night"] .csvc li{color:#EAF6F2}
 html[data-theme="night"] .cacts .btn.wa,html[data-theme="night"] .cacts .btn.alt{background:#16493F;color:#7FD7BF;border-color:rgba(127,215,191,.25)}
 html[data-theme="night"] .cacts .btn.off{background:#123c35;color:#6d8b85}
 html[data-theme="night"] .cshare{color:#7FD7BF}
-html[data-theme="night"] .cbranch{border-top-color:rgba(127,215,191,.18)}
+html[data-theme="night"] .cbranch{background:#12211f;border-color:rgba(127,215,191,.18);box-shadow:none}
 html[data-theme="night"] .cbranch-h{color:#7FD7BF}
+html[data-theme="night"] .cbr-area{color:#7FD7BF}
+html[data-theme="night"] .cbr-badge{background:#16302c;color:#7FD7BF}
 </style>`;
 const ICONJ = JSON.parse(fs.readFileSync(path.join(REPO, 'tools/icons.json'), 'utf8'));
 function iconSvg(name) { let id = 'stethoscope'; for (const [k, re] of ICONJ.rules) { try { if (new RegExp(re).test(name || '')) { id = k; break; } } catch (e) {} } const body = (ICONJ.icons[id] || ICONJ.icons.stethoscope || '').replace(/href=(['"])i\//g, "href=$1" + SITE + "/i/"); return `<svg viewBox="0 0 24 24" style="${ICONJ.style}" aria-hidden="true">${body}</svg>`; }
@@ -299,8 +304,8 @@ for (const g of groups) {
   const addrRow = b => b.addr ? `<div class="crow"><div class="cic">${ICPIN}</div><div class="cbody"><div class="clbl">العنوان</div><div class="cval">${esc(b.addr)}</div></div></div>` : '';
   const hoursRow = b => b.hours ? `<div class="chr"></div><div class="crow"><div class="cic">${ICCLK}</div><div class="cbody"><div class="clbl">المواعيد</div><div class="chours"><span class="cval">${esc(b.hours)}</span><span class="cpill">اتأكد قبل ما تروح</span></div></div></div>` : '';
   const svcBlock = b => b.services.length ? `<div class="csvc"><div class="clbl">الخدمات</div><ul>${b.services.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
-  const branchHtml = (b, i) => `${multi ? `<div class="cbranch">${b.area ? `<div class="cbranch-h">${esc(b.area)}</div>` : `<div class="cbranch-h">فرع ${arNum(i + 1)}</div>`}` : '<div>'}${addrRow(b)}${hoursRow(b)}${svcBlock(b)}${acts(b)}${bnote(b)}</div>`;
-  const body = branches.map(branchHtml).join('');
+  const branchHtml = (b, i) => `${multi ? `<div class="cbranch"><div class="cbranch-h"><span class="cbr-area">${esc(b.area || ('فرع ' + arNum(i + 1)))}</span><span class="cbr-badge">${i === 0 ? 'الفرع الرئيسي' : 'فرع'}</span></div>` : '<div>'}${addrRow(b)}${hoursRow(b)}${svcBlock(b)}${acts(b)}${bnote(b)}</div>`;
+  const body = multi ? `<div class="cbrlist">${branches.map(branchHtml).join('')}</div>` : branches.map(branchHtml).join('');
   const isVerified = nrm(d['محقق']) === 'نعم';
   const confTxt = arDate(branches.map(b => b.confirm).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop() || '');
   // كل فرع بيستخدم معرّفه هو، والرقم بيتجاب من الستور بنفس المعرّف

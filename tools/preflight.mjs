@@ -119,6 +119,7 @@ function countCards(html, get, rows) {
       cards: w.document.querySelectorAll('.card').length,
       calloffs: w.document.querySelectorAll('.calloff').length,
       calls: w.document.querySelectorAll('a.call[data-pid],a.call[data-ph]').length,
+      noCall: [...w.document.querySelectorAll('.card')].filter(c => !c.querySelector('.calloff,a.call[data-pid],a.call[data-ph]')).length,
       vip: w.document.querySelectorAll('.vipcard').length,
       ads: (w.ADS || []).length,
       errors: errors.slice(0, 4)
@@ -178,7 +179,8 @@ if (r.ads === 0) fail('مفيش إعلانات محليًا');
 if (r.badtier && r.badtier.length) fail('قيمة تمييز مش معروفة في data.csv: ' + r.badtier.join(', '));
 if (!r.calloffs) fail('مفيش أى زرار اتصال رمادى للكروت اللى من غير رقم');
 if (!r.calls) fail('مفيش أى زرار اتصال أخضر شغال');
-if ((r.calloffs + r.calls) !== r.cards) fail('عدد زراير الاتصال (' + r.calloffs + ' رمادى + ' + r.calls + ' أخضر) مش مطابق لعدد الكروت ' + r.cards);
+if (r.noCall) fail('فيه ' + r.noCall + ' كارت من غير أى زرار اتصال');
+if ((r.calloffs + r.calls) < r.cards) fail('عدد زراير الاتصال (' + r.calloffs + ' رمادى + ' + r.calls + ' أخضر) أقل من عدد الكروت ' + r.cards);
 // مسار الزحف الثابت: /all/ فيه لينك لكل كارت + لينك من الرئيسية + السايت ماب
 const allFile = path.join(root, 'all/index.html');
 if (!fs.existsSync(allFile)) fail('مفيش صفحة الزحف all/index.html — شغّل node tools/gen-crawl.mjs');

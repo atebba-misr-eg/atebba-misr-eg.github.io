@@ -66,7 +66,7 @@ function addressOK(d){
 function cardComplete(d){return d["فيه رقم"]=="نعم"&&addressOK(d)}
 function rowOK(d){const q=norm($("q").value),t=$("type").value,sp=$("spec").value,a=$("area").value,g=$("gov").value;
  return (!cat||catOf(d)==cat)&&(!t||d["النوع"]==t)&&(!sp||(SPAL[d["التخصص"]]||d["التخصص"])==sp)&&(!g||govOf(d)==g)&&(!a||anrm(d["المنطقة"])==anrm(a))&&
-  (!q||norm([d["الاسم"],d["التخصص"],govOf(d),d["المنطقة"],d["العنوان"],d["النوع"]].join(" ")).includes(q))}
+  (!q||(function(){const hay=norm([d["الاسم"],d["التخصص"],govOf(d),d["المنطقة"],d["العنوان"],d["النوع"]].join(" "));return q.split(/\s+/).filter(Boolean).every(function(w){return hay.indexOf(w)>-1})})())}
 function groupBy(rows){const m=new Map();rows.forEach(d=>{const k=gk(d);if(!m.has(k))m.set(k,[]);m.get(k).push(d)});return [...m.values()]}
 let userPos=null;
 function coords(d){const ml=d["رابط الموقع"]||"";const m=/query=(-?\d+\.\d+)(?:%2C|,)(-?\d+\.\d+)/.exec(ml)||/@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(ml);return m?[+m[1],+m[2]]:null}
@@ -130,8 +130,7 @@ function render(){
  $("list").innerHTML=res.map(rs=>{const d=rs[0],tot=data.filter(x=>gk(x)==gk(d)).length,others=[...new Set(rs.slice(1).map(x=>x["المنطقة"]).filter(Boolean))].filter(x=>x!=d["المنطقة"]);
   const vp=isVip(d),vt=vipTier(d);return `<div class="card${vp?" vipcard"+(vt==="red"?" red":""):""}" data-id="${lid(d)}">${vp?photoHtml(d):`<i class="av">${iconSvg(catOf(d))}</i>`}${vp?(vt==="red"?'<div class="vipstrip redstrip">موثق VIP أحمر</div>':'<div class="vipstrip">⭐ موثق VIP ذهبي</div>'):""}${d["العيادة"]?`<div class="clinic">${esc(d["العيادة"])}</div>`:""}<h2>${esc(d["الاسم"])}</h2>
   ${typeTag(d)} ${tot>1?`<span class="tag">${tot} فروع</span>`:""}
-  <div class="addr">${esc(d["المنطقة"])}${d["العنوان"]?" - "+esc(d["العنوان"]):""}</div>${dtag(rs)}
-  ${others.length?`<div class="muted">وكمان في: ${esc(others.join("، "))}</div>`:""}
+  ${tot>1?(()=>{const allb=data.filter(x=>gk(x)==gk(d)),brs=rs.concat(allb.filter(x=>rs.indexOf(x)<0));return `<div class="cbrlist">`+brs.slice(0,3).map((b,i)=>`<div class="cbr"><div class="cbr-top"><span class="cbr-area">${esc(b["المنطقة"])}</span><span class="cbr-badge">${i===0?"الفرع الرئيسي":"فرع"}</span></div><div class="cbr-addr">${esc(b["العنوان"]||"")}</div><div class="cbr-acts"><div class="btns">${btns(b)}</div></div></div>`).join("")+(brs.length>3?`<div class="muted">و${brs.length-3} فروع تانية — دوس «كل الفروع»</div>`:"")+`</div>`})():`<div class="addr">${esc(d["المنطقة"])}${d["العنوان"]?" - "+esc(d["العنوان"]):""}</div>${dtag(rs)}${others.length?`<div class="muted">وكمان في: ${esc(others.join("، "))}</div>`:""}`}
   <div class="btns">${btns(d)}</div>${vp?socialBtns(d):""}${shbtn(d)}
   <a class="more" href="#p=${lid(d)}">${tot>1?"كل الفروع":"التفاصيل"} ‹</a>
   <a class="plink" href="/p/${lid(d)}/" title="${esc(d["الاسم"])} - صفحة على ميعادك">صفحة الكارت ‹</a>
@@ -165,7 +164,7 @@ function show(){
  const bnote=b=>{if(bphIsOwn(b))return "";if(!anyPh)return "";var ph=bphOf(b);
   return '<div class="bnote">'+(ph?'☑️ «اتصال الفرع» بيوصّل لرقم الفرع ده — متحقق من منشور العيادة. «واتساب عام» لسه على رقم العيادة، مش رقم الفرع.':'☐ «اتصال» بيفتح أرقام العيادة — الفرع مش محدد في المصدر، ومفيش رقم منسوب له.')+'</div>'};
  const body=rows.length==1?(dl(d)+`<div class="btns big">${btns(d)}</div>`+bnote(d)):
- rows.map((b,i)=>`<div class="branch"><h3>${esc(b["المنطقة"]||("فرع "+(i+1)))}</h3>${dl(b)}<div class="btns big">${btns(b)}</div>${bnote(b)}</div>`).join("");
+ `<div class="cbrlist">`+rows.map((b,i)=>`<div class="cbr"><div class="cbr-top"><span class="cbr-area">${esc(b["المنطقة"]||("فرع "+(i+1)))}</span><span class="cbr-badge">${i===0?"الفرع الرئيسي":"فرع"}</span></div>${dl(b)}<div class="btns big">${btns(b)}</div>${bnote(b)}</div>`).join("")+`</div>`;
  $("detail").innerHTML=`<a class="back" href="#" id="back">› رجوع للقائمة</a><div class="card"><i class="av big">${iconSvg(catOf(d))}</i><h1>${esc(d["الاسم"])}</h1>
   ${typeTag(d)} ${rows.length>1?`<span class="tag">${rows.length} فروع</span>`:""}
   ${body}
