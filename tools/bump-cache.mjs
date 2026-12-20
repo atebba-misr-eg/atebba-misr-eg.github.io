@@ -20,7 +20,7 @@ for (const a of assets) {
 }
 // ملفات الواجهة الجديدة والجافاسكريبت المستقل (بمسارات فيها سلاش)
 {
-  const extra = ['appver.js','bell.js','refresh.js','notify.js','appupd.js','new/new.js','new/new.css','new/auth.js','new/auth-config.js','new/onboard.js'];
+  const extra = ['appver.js','bell.js','refresh.js','notify.js','appupd.js','selfupd.js','new/new.js','new/new.css','new/auth.js','new/auth-config.js','new/onboard.js'];
   for (const a of extra) {
     const p = path.join(root, a);
     if (!fs.existsSync(p)) continue;
@@ -39,7 +39,7 @@ for (const a of assets) {
   const pages = fs.readdirSync(root).filter(f => f.endsWith('.html') && f !== 'index.html').sort();
   const hb = crypto.createHash('sha1');
   for (const f of pages) { hb.update(f); hb.update(fs.readFileSync(path.join(root, f))); }
-  for (const a of assets.concat(['bell.js','refresh.js','notify.js','appupd.js','new/new.js','new/new.css','new/onboard.js'])) { const p = path.join(root, a); if (fs.existsSync(p)) { hb.update(a); hb.update(fs.readFileSync(p)); } }
+  for (const a of assets.concat(['bell.js','refresh.js','notify.js','appupd.js','selfupd.js','new/new.js','new/new.css','new/onboard.js','data.csv'])) { const p = path.join(root, a); if (fs.existsSync(p)) { hb.update(a); hb.update(fs.readFileSync(p)); } }
   const build = hb.digest('hex').slice(0, 8);
   const metaRe = /<meta name="miadak-build" content="[a-z0-9]*">/;
   if (metaRe.test(html)) html = html.replace(metaRe, '<meta name="miadak-build" content="' + build + '">');
