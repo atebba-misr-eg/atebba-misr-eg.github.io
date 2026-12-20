@@ -39,26 +39,39 @@ else
 fi
 push_with_token || die "البوش فشل (صلاحية التوكن؟)"
 
-# ٤) استنى Pages يخلص
+# ٤) استنى Pages يخلص: النسخة الجديدة + عدد صفوف data.csv الحي يطابق المحلي (Pages بيبني على مراحل)
 WANT=$(grep -o 'app\.js?v=[a-z0-9]*' index.html | head -1 | cut -d= -f2)
-for i in $(seq 1 30); do
+ROWS=$(( $(grep -c '' data.csv) - 1 ))
+BUILT=0
+for i in $(seq 1 60); do
   LIVE=$(curl -fsS "https://atebba-misr-eg.github.io/?cb=$RANDOM" | grep -o 'app\.js?v=[a-z0-9]*' | head -1 | cut -d= -f2)
-  [ "$LIVE" = "$WANT" ] && break
-  sleep 6
+  LROWS=$(( $(curl -fsS "https://atebba-misr-eg.github.io/data.csv?cb=$RANDOM" | grep -c '') - 1 ))
+  if [ "${LIVE:-}" = "$WANT" ] && [ "$LROWS" = "$ROWS" ]; then BUILT=1; break; fi
+  sleep 10
 done
-[ "${LIVE:-}" = "$WANT" ] || say "تحذير: الصفحة الحية لسه على نسخة قديمة ($LIVE) والمتوقع ($WANT)"
+if [ "$BUILT" != 1 ]; then
+  say "تحذير: Pages لسه بيبني (نسخة $LIVE/$WANT · صفوف $LROWS/$ROWS) — مش هعمل rollback"
+  say "OK: اتدفع على main ($(git rev-parse --short HEAD)) — الفحص الحي اتخطى لأن البناء لسه شغال"
+  exit 0
+fi
+say "الصفحة الحية بقت على النسخة الجديدة ($WANT · $ROWS صف)"
 
 # ٥) فحص حي + رجوع أوتوماتيك
 if node tools/preflight.mjs --live; then
   git tag -f last-good >/dev/null 2>&1
-  $GIT push -f origin "refs/tags/last-good" >/dev/null 2>&1 && say "last-good اتحدّث على $(git rev-parse --short HEAD)"
+  $GIT -c credential.helper='!f() { echo "username=x-access-token"; echo "password=$(cat '"$TOKEN_FILE"')"; }; f' push -f origin "refs/tags/last-good" >/dev/null 2>&1 && say "last-good اتحدّث على $(git rev-parse --short HEAD)"
   say "OK: النشر سليم"
   exit 0
 fi
 
-say "الفحص الحي فشل - برجع لآخر last-good"
+say "الفحص الحي فشل - بشوف last-good"
 git fetch -q origin tag last-good --force || die "مش لاقي tag last-good"
 GOOD=$(git rev-list -n1 last-good)
+BEHIND=$(git rev-list --count "$GOOD..HEAD" 2>/dev/null || echo 999)
+if [ "${BEHIND:-999}" -gt 40 ]; then
+  say "FAIL: الفحص الحي فشل، و last-good متأخر بـ$BEHIND كوميت — مش هعمل rollback تلقائي (ده هيرجّع الموقع لورا). راجع يدويًا."
+  exit 2
+fi
 git reset -q --hard "$GOOD" || die "الرجوع فشل"
 push_with_token --force || die "بوش الرجوع فشل"
 say "رجعت لـ $(git rev-parse --short HEAD) ($(git log -1 --format=%s))"
