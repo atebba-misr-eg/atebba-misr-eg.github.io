@@ -122,7 +122,13 @@ header p{margin:0;color:#cfe8e3;font-size:14px}
 .top a{background:#ffffff22;color:#fff;text-decoration:none;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700}
 .crumb{font-size:12.5px;color:var(--mut);margin:14px 0 0}
 .crumb a{text-decoration:none}
-.intro{background:#fff;border-radius:18px;padding:14px 16px;margin:12px 0 18px;box-shadow:0 1px 4px #0000000d;font-size:14.5px}
+.intro{background:#fff;border-radius:18px;padding:14px 16px;margin:12px 0 14px;box-shadow:0 1px 4px #0000000d;font-size:14.5px;line-height:1.95}
+.faq{background:#fff;border-radius:18px;padding:6px 16px 12px;margin:0 0 18px;box-shadow:0 1px 4px #0000000d}
+.faq h2{font-size:16px;margin:12px 0 6px;color:#0b5f58}
+.faq details{border-top:1px solid #e8f0ee;padding:9px 0}
+.faq details:first-of-type{border-top:0}
+.faq summary{font-weight:800;font-size:14px;cursor:pointer;color:#12302d}
+.faq p{margin:7px 0 0;font-size:13.5px;line-height:1.9;color:#3b524f}
 .grp{background:#fff;border-radius:18px;padding:14px 16px;margin:0 0 14px;box-shadow:0 1px 4px #0000000d}
 .grp h2{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .grp h2 a{text-decoration:none}
@@ -147,6 +153,64 @@ function typePhrase(list) {
   return Object.keys(TYPE_NAMES).filter(t => c[t]).map(t => `${c[t]} ${TYPE_NAMES[t]}`).join(" و");
 }
 
+
+// ---- فقرة فريدة + أسئلة شائعة من أرقام المدينة نفسها (مفيش أى كلام متخمّن) ----
+function cityFacts(list, area, gov) {
+  const cnt = t => list.filter(r => nrm(r["النوع"]) === t).length;
+  const docs = cnt("دكتور"), pharm = cnt("صيدلية"), labs = cnt("معمل تحاليل"), hosps = cnt("مستشفى"), rads = cnt("مركز أشعة"), meds = cnt("مركز طبي");
+  const specCount = new Map();
+  list.filter(r => nrm(r["النوع"]) === "دكتور").forEach(r => { const sp = nrm(r["التخصص"]); if (sp) specCount.set(sp, (specCount.get(sp) || 0) + 1); });
+  const top = [...specCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ar")).slice(0, 3);
+  const withPhone = list.filter(r => nrm(r["فيه رقم"]) === "نعم").length;
+  const areas = new Set(list.map(r => nrm(r["العنوان"])).filter(Boolean));
+  const ar = n => String(n).replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[+d]);
+  const h = s => { let x = 0; for (const c of String(s)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
+  const pick = (arr) => arr[h(area) % arr.length];
+  const parts = [];
+  parts.push(pick([
+    `في ${area} على ميعادك ${ar(docs)} دكتور و${ar(list.length - docs)} صيدلية ومعمل ومركز، كلهم بعنوان ورقم تليفون.`,
+    `${area} فيها ${ar(list.length)} مكان مسجّل على ميعادك، منهم ${ar(docs)} دكتور و${ar(list.length - docs)} بين صيدلية ومعمل ومستشفى ومركز.`,
+    `الدليل بيجمع ${ar(list.length)} مكان في ${area}${gov ? " (" + gov + ")" : ""}، ${ar(docs)} منهم دكاترة.`
+  ]));
+  if (top.length) {
+    parts.push(pick([
+      `أكتر التخصصات اللي فيها دكاترة: ${top.map(t => `${t[0]} (${ar(t[1])})`).join(" · ")}.`,
+      `التخصصات الأكبر عندنا في ${area}: ${top.map(t => `${t[0]} ${ar(t[1])} دكتور`).join("، ")}.`,
+      `لو بتدوّر على تخصص معيّن، أكتر اللي موجودين: ${top.map(t => `${t[0]} (${ar(t[1])})`).join(" و")}.`
+    ]));
+  }
+  const rest = [];
+  if (pharm) rest.push(`${ar(pharm)} صيدلية`);
+  if (labs) rest.push(`${ar(labs)} معمل تحاليل`);
+  if (rads) rest.push(`${ar(rads)} مركز أشعة`);
+  if (hosps) rest.push(`${ar(hosps)} مستشفى`);
+  if (meds) rest.push(`${ar(meds)} مركز طبي`);
+  if (rest.length) parts.push(pick([
+    `وفيه كمان ${rest.join(" و")}.`,
+    `غير الدكاترة، فيه ${rest.join("، ")}.`,
+    `أما باقي الأماكن: ${rest.join(" و")}.`
+  ]));
+  const samples = list.slice(0, 40).map(r => nrm(r["الاسم"])).filter(Boolean);
+  if (samples.length) {
+    const a1 = samples[h(area) % samples.length];
+    const a2 = samples[(h(area) + 7) % samples.length];
+    if (a1 && a2 && a1 !== a2) parts.push(pick([
+      `من الأماكن المسجّلة فيها: ${a1}، و${a2}.`,
+      `وتلاقي كمان ${a1} و${a2} على نفس الدليل.`,
+      `زي ${a1} و${a2} — كلهم على ميعادك بعنوانهم.`
+    ]));
+  }
+  if (withPhone) parts.push(pick([
+    `${ar(withPhone)} مكان منهم فيه رقم تليفون على الكارت، والباقي بنكمّل أرقامه.`,
+    `الأرقام متسجلة لـ${ar(withPhone)} مكان، وتقدر تتصل من صفحة الكارت على طول.`
+  ]));
+  const faq = [];
+  faq.push([`كام دكتور في ${area}؟`, `على ميعادك ${ar(docs)} دكتور في ${area}${top.length ? "، أكترهم في " + top[0][0] : ""}.`]);
+  if (top.length) faq.push([`إيه أكتر التخصصات المتاحة في ${area}؟`, top.map(t => `${t[0]}: ${ar(t[1])} دكتور`).join("، ") + "."]);
+  if (pharm || labs || rads || hosps) faq.push([`فيه صيدليات ومعامل ومستشفيات في ${area}؟`, `أيوه: ${[pharm ? ar(pharm) + " صيدلية" : "", labs ? ar(labs) + " معمل تحاليل" : "", rads ? ar(rads) + " مركز أشعة" : "", hosps ? ar(hosps) + " مستشفى" : ""].filter(Boolean).join("، ")}.`]);
+  return { intro: parts.join(" "), faq: faq.slice(0, 3) };
+}
+
 function build(area) {
   const a = AREAS[area];
   const list = rows.filter(r => canonArea(r["المنطقة"]) === area);
@@ -163,6 +227,8 @@ function build(area) {
   const isDoc = g => /^دكتور/.test(g.f.label) ? 0 : 1;
   groupsArr.sort((x, y) => isDoc(x) - isDoc(y) || y.n - x.n || x.f.label.localeCompare(y.f.label, "ar"));
   const n = list.length, nf = groupsArr.length;
+  const facts = cityFacts(list, area, gov);
+  const thin = n < 30;
 
   const h1 = `دليل أطباء ${area}`;
   const title = `دليل أطباء ${area} | ميعادك`;
@@ -204,7 +270,7 @@ function build(area) {
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="${thin ? "noindex,follow" : "index,follow"}">
 <link rel="canonical" href="${SITE}/d/${esc(a.slug)}.html">
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><meta property="og:site_name" content="ميعادك">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}/d/${esc(a.slug)}.html">
@@ -217,7 +283,8 @@ function build(area) {
 <div class="top"><a href="${SITE}/">الرئيسية</a><a href="${SITE}/specialties.html">كل التخصصات والمناطق</a>${otherLinks}</div></header>
 <div class="wrap">
 <nav class="crumb" aria-label="مسار التصفح"><a href="${SITE}/">ميعادك</a> › <a href="${SITE}/specialties.html">التخصصات والمناطق</a> › <span>${esc(area)}</span></nav>
-<div class="intro">دليل أطباء <b>${esc(area)}</b> على ميعادك بيجمع ${esc(typePhrase(list))} في ${nf} تخصص، مقسّمين تحت. دوس على اسم أى دكتور أو مركز تشوف صفحته بالعنوان والمواعيد وطريقة الاتصال.</div>
+<div class="intro"><p>${esc(facts.intro)}</p></div>
+<div class="faq"><h2>أسئلة شائعة عن ${esc(area)}</h2>${facts.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
 ${groups}
 <footer><b style="color:#fff">ميعادك</b><br>البيانات بتتحدث من أصحابها وممكن تكون قديمة، اتأكد قبل ما تروح.<br><a href="${SITE}/">الرئيسية</a><a href="${SITE}/specialties.html">كل التخصصات والمناطق</a></footer>
 </div></body></html>
