@@ -309,7 +309,8 @@ for (const g of groups) {
   const isVerified = nrm(d['محقق']) === 'نعم';
   const confTxt = arDate(branches.map(b => b.confirm).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop() || '');
   // كل فرع بيستخدم معرّفه هو، والرقم بيتجاب من الستور بنفس المعرّف
-  const robots = PREVIEW ? 'noindex,nofollow' : 'index,follow';
+  const NOIDX = (() => { try { return new Set(JSON.parse(fs.readFileSync(path.join(REPO, 'noindex-ids.json'), 'utf8'))); } catch (e) { return new Set(); } })();
+  const robots = PREVIEW ? 'noindex,nofollow' : (NOIDX.has(id) ? 'noindex,follow' : 'index,follow');
   const canon = `<link rel="canonical" href="${url}">`;
   const rel = relBlock(g);
   const page = `<!doctype html>
