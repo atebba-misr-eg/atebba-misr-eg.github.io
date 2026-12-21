@@ -1,12 +1,8 @@
-// بيحدد أي كارت يتفهرس وأي كارت لأ — القاعدة محسوبة من data.csv نفسها كل تشغيل،
-// مش قايمة ثابتة، عشان أي كارت يتعبّى بياناته يرجع indexable لوحده.
-//
-// القاعدة:
-//   فيه (نبذة) أو (مواعيد العمل) أو (الخدمات)  → index,follow
-//   عليه إعلان/باقة/مميز                          → index,follow دايمًا
-//   غير كده                                       → noindex,follow (الصفحة شغالة للناس وبتنقل اللينكات)
-//
-// صفحات مالهاش صف في data.csv بتتساب زي ما هي (البناء الأصلي بيعملها noindex أصلًا).
+// بيحدد أي كارت يتفهرس وأي كارت لأ — القاعدة محسوبة من data.csv نفسها كل تشغيل.
+// فيه (نبذة) أو (مواعيد العمل) أو (الخدمات) بقيمة حقيقية  → index,follow
+// عليه إعلان/باقة/مميز                                → index,follow دايمًا
+// غير كده                                             → noindex,follow
+// القيم زي "غير متاح حاليًا" أو "-" مش بيانات وبتتحسب فاضي.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -33,6 +29,12 @@ function parseCSV(t) {
   return rows;
 }
 
+const PLACEHOLDER = new Set(['غير متاح حاليًا', 'غير متاح حاليا', 'غير متاح', '-', '—', 'لا', 'لا يوجد', 'مش متاح', 'لايوجد']);
+const real = (v) => {
+  const t = (v || '').trim();
+  return t.length > 0 && !PLACEHOLDER.has(t);
+};
+
 const rows = parseCSV(fs.readFileSync(CSV, 'utf8').replace(/^\uFEFF/, ''));
 const head = rows[0];
 const col = (n) => head.indexOf(n);
@@ -43,7 +45,7 @@ const flags = new Map();
 for (const r of rows.slice(1)) {
   const name = (r[iName] || '').trim();
   if (!name) continue;
-  const hasData = [(r[iAbout] || ''), (r[iHours] || ''), (r[iSvc] || '')].some((v) => v.trim());
+  const hasData = [(r[iAbout] || ''), (r[iHours] || ''), (r[iSvc] || '')].some(real);
   const paid = [(r[iPack] || ''), (r[iFeat] || ''), (r[iSub] || '')].some((v) => v.trim());
   flags.set(name, { hasData, paid });
 }
@@ -60,19 +62,16 @@ for (const id of fs.readdirSync(P)) {
   let name = '';
   try { name = (JSON.parse(ld[1]).name || '').trim(); } catch { }
   const rec = flags.get(name);
-  if (!rec) { stats.untouched++; continue; }   // صفحة مالها بيانات أصلًا — البناء بيعملها noindex
+  if (!rec) { stats.untouched++; continue; }
 
   const shouldIndex = rec.hasData || rec.paid;
   if (shouldIndex) stats.indexable++; else stats.blocked++;
 
   const want = shouldIndex ? 'index,follow' : 'noindex,follow';
-  const meta = `<meta name="robots" content="${want}">`;
+  const meta = '<meta name="robots" content="' + want + '">';
   let next;
-  if (/<meta name="robots"[^>]*>/.test(html)) {
-    next = html.replace(/<meta name="robots"[^>]*>/, meta);
-  } else {
-    next = html.replace('</head>', meta + '</head>');
-  }
+  if (/<meta name="robots"[^>]*>/.test(html)) next = html.replace(/<meta name="robots"[^>]*>/, meta);
+  else next = html.replace('</head>', meta + '</head>');
   if (next !== html) {
     stats.changed++;
     if (!DRY) fs.writeFileSync(file, next);
