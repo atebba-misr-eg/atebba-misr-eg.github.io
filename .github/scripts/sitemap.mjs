@@ -85,8 +85,10 @@ if (fs.existsSync(pDir)) {
 }
 
 // حالة آخر تعديل لكل صفحة
-let state = {};
-try { state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch {}
+let raw = {};
+try { raw = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch {}
+const state = raw && raw.urls ? raw.urls : raw;
+const prevPages = (raw && raw.pages) || 0;
 
 const nextState = {};
 const changed = [];
@@ -102,9 +104,8 @@ const urls = pages.map(({ url, file }) => {
 urls.sort((a, b) => (a.url === '/' ? -1 : b.url === '/' ? 1 : a.url.localeCompare(b.url, 'en')));
 
 // حماية: لو عدد الصفحات قل بشكل غريب، منكتبش حاجة (نفس فلسفة فحص النشر)
-const prevCount = Object.keys(state).length;
-if (prevCount > 100 && urls.length < prevCount * 0.9) {
-  console.error(`ABORT: عدد الصفحات نزل من ${prevCount} لـ ${urls.length}. مش هكتب sitemap.`);
+if (prevPages > 100 && pages.length < prevPages * 0.9) {
+  console.error(`ABORT: عدد صفحات الموقع نزل من ${prevPages} لـ ${pages.length}. مش هكتب sitemap.`);
   process.exit(1);
 }
 
@@ -117,7 +118,7 @@ ${urls.map((u) => `<url><loc>${BASE}${u.url}</loc><lastmod>${u.lastmod}</lastmod
 if (!DRY) {
   fs.writeFileSync(OUT_FILE, xml);
   fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
-  fs.writeFileSync(STATE_FILE, JSON.stringify(nextState) + '\n');
+  fs.writeFileSync(STATE_FILE, JSON.stringify({ pages: pages.length, urls: nextState }) + '\n');
 }
 
 console.log(`sitemap: ${urls.length} صفحة، ${changed.length} صفحة اتغيرت${DRY ? ' (تجربة، مفيش كتابة)' : ''}`);
