@@ -1,0 +1,75 @@
+name: uptime
+# فحص دوري إن موقع ميعادك شغال. لو وقع: تنبيه على تليجرام + Issue مفتوح في المستودع
+# (الـIssue بيمنع تكرار التنبيه كل شوية، وبيقفل لوحده لما الموقع يرجع).
+#
+# محتاج سيكرتين في المستودع (Settings → Secrets and variables → Actions):
+#   TELEGRAM_BOT_TOKEN  توكن بوت من @BotFather على تليجرام
+#   TELEGRAM_CHAT_ID    اختياري، الافتراضي رقم محمد على تليجرام
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: افحص الموقع
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -u
+          URL="https://atebba-misr-eg.github.io/"
+          TITLE="site-down-auto"
+
+          CODE=$(curl -sS -o /tmp/home.html -w '%{http_code}' -m 25 "$URL" 2>/dev/null || echo 000)
+          MARK=$(grep -c 'ميعادك' /tmp/home.html 2>/dev/null || echo 0)
+          CODE2=$(curl -sS -o /tmp/all.html -w '%{http_code}' -m 25 "${URL}all/" 2>/dev/null || echo 000)
+          BYTES2=$(wc -c < /tmp/all.html 2>/dev/null || echo 0)
+
+          DOWN=no
+          [ "$CODE" = "200" ] || DOWN=yes
+          [ "$MARK" -gt 0 ] || DOWN=yes
+          [ "$CODE2" = "200" ] || DOWN=yes
+          [ "$BYTES2" -gt 20000 ] || DOWN=yes
+
+          echo "home=$CODE marker=$MARK all=$CODE2 all_bytes=$BYTES2 => down=$DOWN"
+
+          OPEN=$(gh issue list --state open --search "in:title $TITLE" --json number --jq 'length' 2>/dev/null || echo 0)
+          echo "open_incidents=$OPEN"
+
+          send_tg() {
+            if [ -z "${TG_TOKEN:-}" ]; then
+              echo "WARN: مفيش TELEGRAM_BOT_TOKEN — تنبيه تليجرام مش شغال. ضيفه من Settings -> Secrets and variables -> Actions."
+              return 0
+            fi
+            CHAT="${TG_CHAT:-208487070}"
+            curl -sS -m 20 -o /tmp/tg.out -w 'telegram_http=%{http_code}\n' \
+              -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+              -H 'Content-Type: application/json' \
+              -d "{\"chat_id\":\"${CHAT}\",\"text\":\"$1\"}" || echo "telegram_send_failed"
+          }
+
+          if [ "$DOWN" = "yes" ]; then
+            if [ "$OPEN" = "0" ]; then
+              gh issue create --title "$TITLE" --body "الفحص لقي إن الموقع مش شغال. الرئيسية: HTTP $CODE (علامة ميعادك: $MARK) — /all/: HTTP $CODE2 ($BYTES2 بايت) — $(date -u '+%Y-%m-%d %H:%M UTC'). الـIssue بيتقفل لوحده أول ما الفحص يرجع سليم." || true
+              send_tg "🔴 موقع ميعادك واقف\nالرئيسية: HTTP ${CODE} — كل الكروت: HTTP ${CODE2}\nhttps://atebba-misr-eg.github.io/"
+            else
+              echo "فيه Issue مفتوح رقم $OPEN — مش هبعت تنبيه تاني"
+            fi
+          else
+            if [ "$OPEN" != "0" ]; then
+              gh issue close "$OPEN" --comment "الموقع رجع شغال" || true
+              send_tg "🟢 موقع ميعادك رجع شغال\nhttps://atebba-misr-eg.github.io/"
+            fi
+          fi
