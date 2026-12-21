@@ -1,0 +1,47 @@
+name: sitemap
+# بيجدد sitemap.xml من صفحات الموقع نفسها.
+# ملاحظة: بعد تشغيل الـAction ده، sitemap.xml بقه ملكه هو — أي نشر من برة مش لازم يكتبه،
+# والـAction هيصححه في أقرب تشغيل.
+on:
+  schedule:
+    - cron: '30 2 * * *'   # كل يوم 02:30 UTC = 04:30 بتوقيت القاهرة
+  workflow_dispatch:
+  push:
+    paths:
+      - 'p/**'
+      - 's/**'
+      - 'd/**'
+      - '*.html'
+      - 'data.csv'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sitemap
+  cancel-in-progress: true
+
+jobs:
+  build-sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: ابني sitemap.xml
+        run: node .github/scripts/sitemap.mjs
+
+      - name: احفظ التغيير
+        run: |
+          git config user.name "miadak-bot"
+          git config user.email "atebba-misr-eg@users.noreply.github.com"
+          git add sitemap.xml .github/sitemap-state.json
+          if git diff --cached --quiet; then
+            echo "مفيش تغيير في الـsitemap"
+          else
+            git commit -m "sitemap: تحديث تلقائي"
+            git push
+          fi
