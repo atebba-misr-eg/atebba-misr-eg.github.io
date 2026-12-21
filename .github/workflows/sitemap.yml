@@ -1,10 +1,7 @@
 name: sitemap
-# 1) بيظبط ميتا robots لكل كارت حسب البيانات (فاضي = noindex,follow)
-# 2) بيجدد sitemap.xml من صفحات الموقع (noindex بتتشال أوتوماتيك)
-# ملاحظة: sitemap.xml و ميتا الكروت بقوا ملك الـAction ده — أي نشر من برة هيترجع يتظبط في أقرب تشغيل.
 on:
   schedule:
-    - cron: '30 2 * * *'   # كل يوم 02:30 UTC = 04:30 بتوقيت القاهرة
+    - cron: '30 2 * * *'
   workflow_dispatch:
   push:
     paths:
@@ -13,38 +10,29 @@ on:
       - 'd/**'
       - '*.html'
       - 'data.csv'
-
 permissions:
   contents: write
-
 concurrency:
   group: sitemap
-  cancel-in-progress: true
-
+  cancel-in-progress: false
 jobs:
   build-sitemap:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - name: ظبط الفهرسة حسب البيانات
+      - name: indexability
         run: node .github/scripts/indexability.mjs
-
-      - name: ابني sitemap.xml
+      - name: sitemap
         run: node .github/scripts/sitemap.mjs
-
-      - name: احفظ التغيير
+      - name: commit
         run: |
+          set -euo pipefail
           git config user.name "miadak-bot"
           git config user.email "atebba-misr-eg@users.noreply.github.com"
-          git add sitemap.xml .github/sitemap-state.json p
-          if git diff --cached --quiet; then
-            echo "مفيش تغيير"
-          else
-            git commit -m "sitemap + فهرسة: تحديث تلقائي"
-            git push
-          fi
+          git add -A
+          STAGED=$(git diff --cached --name-only | wc -l)
+          echo "staged: $STAGED"
+          if [ "$STAGED" = "0" ]; then echo "no change"; else git commit -m "sitemap + indexability: auto"; git push; fi
