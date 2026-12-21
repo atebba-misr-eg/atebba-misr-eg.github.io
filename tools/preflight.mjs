@@ -203,8 +203,22 @@ ok('لينك قناة اليوتيوب موجود في فوتر الرئيسية
 const smap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
 if (smap.indexOf('<loc>https://atebba-misr-eg.github.io/all/</loc>') < 0) fail('صفحة /all/ مش في السايت ماب');
 const smapP = (smap.match(/<loc>https:\/\/atebba-misr-eg\.github\.io\/p\/[^<]+<\/loc>/g) || []).length;
-if (smapP < r.cards) fail('السايت ماب فيه ' + smapP + ' صفحة كارت والمتوقع ' + r.cards + ' — شغّل node tools/seo-links.mjs');
-ok('مسار الزحف: /all/ فيه ' + allLinks.size + ' لينك كارت، لينك من الرئيسية، والسايت ماب فيه ' + smapP + ' صفحة كارت');
+// سياسة السايت ماب الجديدة (workflow indexability): السايت ماب فيه صفحات الكروت القابلة للفهرسة بس.
+// المطلوب: كل كارت robots بتاعه index,follow يكون في السايت ماب، ومفيش كارت noindex فيه.
+const pDir = path.join(root, 'p');
+const pIds = fs.existsSync(pDir) ? fs.readdirSync(pDir).filter(d => fs.existsSync(path.join(pDir, d, 'index.html'))) : [];
+const indexable = [];
+for (const id of pIds) {
+  const h = fs.readFileSync(path.join(pDir, id, 'index.html'), 'utf8');
+  const m = /<meta name="robots" content="([^"]*)"/.exec(h);
+  if (m && m[1].trim() === 'index,follow') indexable.push(id);
+}
+const smapIds = new Set([...smap.matchAll(/<loc>https:\/\/atebba-misr-eg\.github\.io\/p\/([^<\/]+)\/<\/loc>/g)].map(m => m[1]));
+const missingIdx = indexable.filter(id => !smapIds.has(id));
+if (missingIdx.length) fail('كروت قابلة للفهرسة ومش في السايت ماب (' + missingIdx.length + '): ' + missingIdx.slice(0, 5).join(', ') + ' — شغّل node .github/scripts/sitemap.mjs');
+const badInSmap = [...smapIds].filter(id => !indexable.includes(id));
+if (badInSmap.length) fail('السايت ماب فيه كروت noindex (' + badInSmap.length + '): ' + badInSmap.slice(0, 5).join(', ') + ' — شغّل node .github/scripts/sitemap.mjs');
+ok('مسار الزحف: /all/ فيه ' + allLinks.size + ' لينك كارت، لينك من الرئيسية، والسايت ماب فيه ' + smapP + ' صفحة كارت قابلة للفهرسة من ' + indexable.length);
 // صفحات المدينة /d/ لازم تكون في السايت ماب
 const dDir = path.join(root, 'd');
 const dFiles = fs.existsSync(dDir) ? fs.readdirSync(dDir).filter(f => f.endsWith('.html')) : [];

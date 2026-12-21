@@ -659,7 +659,7 @@ function detailView(){
     '</div>'+
   '</div>'+
   (note?'<div class="sect"><h3>نبذة</h3><p>'+esc(note)+'</p></div>':'')+
-  (hrs?'<div class="sect"><h3>مواعيد العمل</h3><p>'+esc(hrs)+'</p></div>':'')+
+  (hrs?'<div class="sect"><h3>مواعيد العمل</h3><p>'+esc(hrs)+'</p><small class="hrnote" style="display:block;margin-top:4px;font-size:11.5px;line-height:1.6;opacity:.72">المواعيد قابلة للتغيير، اتصل قبل ما تروح</small></div>':'')+
   (svcs.length?'<div class="sect"><h3>الخدمات</h3><div class="svcs">'+svcs.map(function(s){return '<span class="svc">'+esc(s)+'</span>'}).join("")+'</div></div>':'')+
   (brs.length>1?'<div class="sect"><h3>الفروع ('+brs.length+')</h3><div class="cbrlist">'+brs.map(branchMini).join("")+'</div></div>':'')+
   '<a class="more" href="'+SITE+'/p/'+esc(p.id)+'/">افتح صفحة الكارت الكاملة</a>'+

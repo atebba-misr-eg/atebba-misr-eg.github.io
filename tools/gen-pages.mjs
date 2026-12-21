@@ -140,6 +140,7 @@ const cardCSS = `<style>
 .cshare{display:inline-flex;align-items:center;gap:7px;color:#0f766e;font-weight:700;background:none;border:0;padding:0;font-family:inherit;font-size:13.5px;cursor:pointer}
 .cshare svg{width:17px;height:17px}
 .cdesc{margin:10px 2px 0;font-size:14px;line-height:1.85;color:#456860}
+.hrnote{margin:6px 2px 0;font-size:11.5px;line-height:1.6;color:#6d8b84}
 .cbrlist{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .cbranch{border:1px solid #e1ebe9;border-radius:16px;background:#fbfdfc;padding:12px;box-shadow:0 2px 8px #0f2f2c0d}
 .cbranch-h{font-size:14.5px;font-weight:800;color:#0f766e;margin:0 0 6px;display:flex;align-items:center;gap:8px}
@@ -333,7 +334,7 @@ ${baseStyle}${extraCSS}${cardCSS}${seoHead()}</head><body>
 <div class="chead"><h2 class="cname">${esc(name)}</h2>${isVerified ? '<span class="cbadge">✓ محقق</span>' : ''}</div>
 <div class="cchips"><span class="cchip">${esc(label)}</span>${area ? `<span class="cchip carea">${esc([area, gov].filter(Boolean).join(' · '))}</span>` : ''}${multi ? `<span class="cchip">${arNum(branches.length)} فروع</span>` : ''}</div>
 ${nubTxt ? `<div class="cbio">${esc(nubTxt)}</div>` : ''}
-${withDesc ? `<p class="cdesc">${esc(dText)}</p>` : ''}
+${withDesc ? `<p class="cdesc">${esc(dText)}</p>` + (branches[0].hours ? `<p class="hrnote">المواعيد قابلة للتغيير، اتصل قبل ما تروح</p>` : '') : ''}
 ${body}
 <div class="cfoot"><button class="cshare" type="button" data-share="${esc(url)}">${ICSHARE} مشاركة الكارت</button><span>${confTxt ? 'آخر تأكيد: ' + confTxt : ''}</span></div>
 </div>
