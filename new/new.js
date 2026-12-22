@@ -275,6 +275,8 @@ function homeView(){
   }).join("");
   return '<div class="hdr"><div class="logo">ميعاد<b>ك</b></div><div class="sp"></div>'+
     '<button class="nb" id="nb" type="button" aria-label="الإشعارات"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="dot"></span></button><button class="rf" id="rf" type="button" aria-label="تحديث الصفحة"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V9h-5.5"/></svg></button><span class="citychip">'+IC.pin+' الحسينية</span><button class="burger" id="burg" aria-label="القائمة"><i></i></button></div>'+
+  '<div class="trialbar"><span class="tb-ic">●</span><span><b>ميعادك دلوقتي في نسخته التجريبية</b> · بنكمّل البيانات كل يوم، والنسخة الأساسية لسه جايّة.</span></div>'+
+  
   (function(){ var n=newTodayCount(); return n>0?'<button class="newb" id="newb" type="button"><span class="nbi">'+IC.star+'</span><span class="nbt"><b>جديد على ميعادك</b><i>'+n+' دكتور ومركز اتضافوا النهاردة</i></span><span class="nbc">‹</span></button>':''; })()+
   '<div class="search"><label class="box">'+IC.search+'<input id="q" type="search" placeholder="دور على دكتور أو تخصص..." value="'+esc(STATE.q)+'" aria-label="بحث"></label>'+
     '<button class="go" id="go" aria-label="ابحث">'+IC.search+'</button></div>'+

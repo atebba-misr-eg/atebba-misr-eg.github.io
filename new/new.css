@@ -458,3 +458,10 @@ html[data-theme="night"] .cbrarea{color:#7FD7BF}
 html[data-theme="night"] .cbraddr{color:#9FC3BA}
 html[data-theme="night"] .cbrmore{color:#9FC3BA}
 html[data-theme="night"] .cbrbadge{background:#16302c;color:#7FD7BF}
+
+/* شريط النسخة التجريبية */
+.trialbar{display:flex;align-items:flex-start;gap:8px;margin:2px 0 10px;padding:9px 12px;border-radius:14px;
+  background:rgba(var(--mint-rgb),.07);border:1px solid var(--line);color:var(--muted);
+  font-size:12.5px;font-weight:700;line-height:1.65}
+.trialbar b{color:var(--text);font-weight:900}
+.trialbar .tb-ic{flex:0 0 auto;color:var(--mint);font-size:9px;line-height:1.9;opacity:.9}
