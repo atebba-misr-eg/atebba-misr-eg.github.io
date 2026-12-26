@@ -5,7 +5,6 @@ Disallow: /data.csv
 Disallow: /pending.csv
 Disallow: /stats/
 Disallow: /tools/
-Disallow: /new/
 Disallow: /t/
 Disallow: /test/
 Disallow: /push-test/
