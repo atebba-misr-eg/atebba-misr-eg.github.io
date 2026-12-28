@@ -75,7 +75,7 @@
       rows.forEach(function (r) {
         var name = (r['الاسم'] || '').trim(); if (!name) return;
         var key = name + '|' + (r['التخصص'] || '').trim();
-        if (!out[key]) out[key] = { id: ((r['معرف'] || '').trim() || lid(r)), name: name, spec: (r['التخصص'] || '').trim(), type: (r['النوع'] || '').trim(), area: (r['المنطقة'] || '').trim(), addr: (r['العنوان'] || '').trim(), phone: (r['فيه رقم'] || '').trim() === 'نعم', branches: 0 };
+        if (!out[key]) out[key] = { id: ((r['معرف'] || '').trim() || lid(r)), name: name, spec: (r['التخصص'] || '').trim(), type: (r['النوع'] || '').trim(), area: (r['المنطقة'] || '').trim(), addr: (r['العنوان'] || '').trim(), phone: (r['فيه رقم'] || '').trim() === 'نعم', branches: 0, bio: (r['نبذة'] || '').trim(), hours: (r['مواعيد العمل'] || '').trim() };
         out[key].branches++;
       });
       DATA = Object.keys(out).map(function (k) { return out[k] });
@@ -117,6 +117,8 @@
     else if (S.step === 'done') body = viewDone();
     else if (S.step === 'profile') body = viewProfile();
     else if (S.step === 'verifyphone') body = viewVerifyPhone();
+    else if (S.step === 'edit') body = viewEdit();
+    else if (S.step === 'status') body = viewStatus();
     app.innerHTML = shell(body);
     bind();
   }
@@ -138,6 +140,7 @@
       '<p class="lead">إنت مسجل. تحب تربط كارت موجود في الدليل، ولا تضيف كارت جديد؟</p>' +
       '<button class="btn p' + (profComplete() ? '' : ' off') + '" id="toSearch">أنا عندي كارت في الدليل' + (profComplete() ? '' : ' 🔒') + '</button>' +
       '<button class="btn' + (profComplete() ? '' : ' off') + '" id="toAdd">أضف كارت جديد' + (profComplete() ? '' : ' 🔒') + '</button>' +
+      (S.myCard ? '<button class="btn p" id="toEdit">عدّل بيانات كارتّي</button><button class="btn" id="toStatus">حالة طلباتي</button>' : '') +
       '<button class="btn" id="toProfile">ملفي الشخصي</button>' +
       (profComplete()
         ? '<p class="hint">ملفك كامل ✓ — تقدر تدوّر على كارتك أو تضيف كارت جديد.</p>'
@@ -460,6 +463,8 @@
       S.msg = 'تم تأكيد رقمك ✓';
     } else {
       S.linkedCard = (S.card && S.card.name) || '';
+      S.myCard = S.card || null;
+      saveLink(S.card);
       S.step = 'done'; S.err = '';
       S.msg = 'تم ربط الكارت بحسابك ✓ أي تعديل على بيانات الكارت بيتحول للمراجعة الأول.';
     }
@@ -477,6 +482,101 @@
     S._expT = setTimeout(function () {
       if ((S.step === 'claim' || S.step === 'verifyphone' || S.step === 'wait') && !(S.claim && S.claim.status === 'verified')) { S.expired = true; render() }
     }, 10 * 60 * 1000);
+  }
+
+
+  /* ===== ربط الكارت بحساب الدكتور + شاشة التعديل + حالة الطلبات ===== */
+  function saveLink(c) {
+    var DB = dbApi(); if (!DB || !S.user || !c) return;
+    var rec = { id: c.id || '', name: c.name || '', spec: c.spec || '', ts: Date.now() };
+    try { DB.set('users/' + S.user.uid + '/card', rec).catch(function () {}) } catch (e) {}
+  }
+  function loadLink() {
+    var DB = dbApi(); if (!DB || !S.user) return Promise.resolve(null);
+    return DB.get('users/' + S.user.uid + '/card').then(function (v) {
+      if (!v || !v.name) return null;
+      var hit = DATA.filter(function (x) { return (v.id && x.id === v.id) || x.name === v.name })[0];
+      return hit || { id: v.id || '', name: v.name, spec: v.spec || '', area: '', addr: '', bio: '', hours: '' };
+    }).catch(function () { return null });
+  }
+
+  function viewEdit() {
+    var c = S.myCard || {};
+    return '<div class="card"><h1>حدّث بيانات كارتك</h1>' +
+      '<p class="lead">أي تعديل هنا بيتبعت للمراجعة الأول، ومش بينشر على طول. سيب الخانة فاضية لو مش عايز تغيّرها.</p>' +
+      '<div class="hint" style="margin:0 0 10px">الكارت: <b>' + esc(c.name || '') + '</b>' + (c.spec ? ' · ' + esc(c.spec) : '') + '</div>' +
+      '<label class="lb">النبذة (سطر واحد عنك)</label>' +
+      '<textarea class="in" id="e_bio" maxlength="240" placeholder="مثال: استشاري باطنة - جامعة الزقازيق">' + esc(c.bio || '') + '</textarea>' +
+      '<label class="lb">مواعيد العمل</label>' +
+      '<input class="in" id="e_hours" maxlength="160" placeholder="مثال: يوميًا من ٤ م إلى ١٠ م — الجمعة مغلق" value="' + esc(c.hours || '') + '">' +
+      '<label class="lb">العنوان</label>' +
+      '<input class="in" id="e_addr" maxlength="200" placeholder="العنوان بالتفصيل" value="' + esc(c.addr || '') + '">' +
+      '<label class="lb">تليفون الكارت (اختياري)</label>' +
+      '<input class="in" id="e_phone" inputmode="numeric" maxlength="20" placeholder="01xxxxxxxxx — سيبه فاضي لو مش هتغيّره">' +
+      (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
+      '<button class="btn p" id="sendEdit"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'بنبعت…' : 'ابعت للمراجعة') + '</button>' +
+      '<button class="btn s" id="back">رجوع</button></div>';
+  }
+
+  function submitEdit() {
+    var DB = dbApi(); var c = S.myCard; if (!c) { S.step = 'home'; render(); return }
+    var f = function (id) { var e = $(id); return e ? e.value.trim() : '' };
+    var bio = f('e_bio'), hours = f('e_hours'), addr = f('e_addr'), ph = f('e_phone').replace(/[^0-9+]/g, '');
+    var changed = (bio !== (c.bio || '')) || (hours !== (c.hours || '')) || (addr !== (c.addr || '')) || !!ph;
+    if (!changed) { S.err = 'مفيش أي تغيير. عدّل حاجة الأول.'; render(); return }
+    if (ph && ph.length < 7) { S.err = 'رقم التليفون مش مظبوط.'; render(); return }
+    var payload = {
+      'الاسم': c.name || '', 'النوع': c.type || 'دكتور', 'التخصص': c.spec || '', 'المنطقة': c.area || '',
+      'العنوان': addr, 'التليفون': ph, 'مواعيد العمل': hours, 'نبذة': bio,
+      'نوع الطلب': 'تعديل بيانات كارت', 'cardId': c.id || '',
+      'ملاحظات': 'تعديل من الدكتور صاحب الكارت — كارت ' + (c.id || '')
+    };
+    S.busy = true; S.err = ''; render();
+    var ctl = window.AbortController ? new AbortController() : null;
+    var tm = setTimeout(function () { if (ctl) ctl.abort() }, 15000);
+    fetch(SUBMIT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(tm); return r.json() })
+      .then(function (j) {
+        if (!j || !j.ok) throw 0;
+        var rec = { uid: S.user.uid, kind: 'edit', cardId: c.id || '', cardName: c.name || '', bio: bio, hours: hours, address: addr, phone: ph ? encPhone(ph) : '', status: 'pending', createdAt: Date.now() };
+        if (DB && S.user) {
+          try { DB.push('requests', rec).catch(function () {}) } catch (e) {}
+          try { DB.push('users/' + S.user.uid + '/requests', rec).catch(function () {}) } catch (e) {}
+        }
+        S.busy = false; S.step = 'status'; S.msg = 'تعديلك اتحول للمراجعة ✓ مش هينشر غير بعد ما نراجعه.'; render();
+      })
+      .catch(function () { clearTimeout(tm); S.busy = false; S.err = 'حصلت مشكلة في الإرسال. جرّب تاني بعد شوية.'; render() });
+  }
+
+  function arDate(ts) {
+    try { var d = new Date(ts); return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) + ' · ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) } catch (e) { return '' }
+  }
+  var ST_AR = { pending: 'قيد المراجعة', approved: 'اتنشر ✓', published: 'اتنشر ✓', rejected: 'مرفوض' };
+  function viewStatus() {
+    var rows = (S.reqs || []).slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0) }).map(function (r) {
+      var st = ST_AR[r.status] || 'قيد المراجعة';
+      var kind = r.kind === 'edit' ? 'تعديل بيانات' : 'إضافة كارت';
+      return '<div class="row" style="display:block"><div class="ri">' +
+        '<b>' + esc(kind) + ' — ' + esc(r.cardName || r.name || '') + '</b>' +
+        '<span>' + esc(arDate(r.createdAt)) + '</span>' +
+        '<span class="ar">الحالة: <b>' + esc(st) + '</b>' + (r.status === 'rejected' && r.reason ? ' — السبب: ' + esc(r.reason) : '') + '</span>' +
+        (r.bio ? '<span class="ar">النبذة: ' + esc(String(r.bio).slice(0, 90)) + '</span>' : '') +
+        (r.hours ? '<span class="ar">المواعيد: ' + esc(String(r.hours).slice(0, 70)) + '</span>' : '') +
+        '</div></div>';
+    }).join('');
+    return '<div class="card"><h1>حالة طلباتي</h1>' +
+      (S.msg ? '<p class="ok">' + esc(S.msg) + '</p>' : '') +
+      '<p class="lead">دي الطلبات اللي بعتها من حسابك، وحالتها عند المراجعة.</p>' +
+      (rows ? '<div class="list">' + rows + '</div>' : '<p class="hint">مفيش طلبات لسه. أول ما تبعت تعديل هيظهر هنا.</p>') +
+      (S.reqsErr ? '<p class="hint">' + esc(S.reqsErr) + '</p>' : '') +
+      '<button class="btn s" id="back">رجوع</button></div>';
+  }
+  function loadReqs() {
+    var DB = dbApi(); if (!DB || !S.user) return Promise.resolve([]);
+    return DB.get('users/' + S.user.uid + '/requests').then(function (v) {
+      if (!v) return [];
+      return Object.keys(v).map(function (k) { var o = v[k] || {}; o._k = k; return o });
+    }).catch(function () { S.reqsErr = 'مقدرناش نقرا الطلبات دلوقتي. جرّب تحديث الصفحة.'; return [] });
   }
 
   function bind() {
@@ -502,6 +602,9 @@
       } catch (e) { fallbackCopy(t); done() }
     });
     on('sendAdd', sendAdd);
+    on('sendEdit', submitEdit);
+    on('toEdit', function () { S.step = 'edit'; S.err = ''; S.msg = ''; render() });
+    on('toStatus', function () { S.step = 'status'; S.err = ''; loadReqs().then(function (r) { S.reqs = r; render() }); render() });
     on('saveProf', saveProfile);
     document.querySelectorAll('[data-claim]').forEach(function (b) { b.onclick = function () { claimCard(b.getAttribute('data-claim')) } });
     var ph = $('p_photo');
@@ -525,8 +628,22 @@
   function boot() {
     var MA = auth();
     var ready = (MA && MA.ready) ? MA.ready() : Promise.resolve();
+    var m = /^#p=([a-z0-9]+)$/.exec(location.hash || '');
+    if (m) S.prefillId = m[1];
     ready.then(function (u) { S.user = u || (MA && MA.user()); return loadCards() }).then(function () {
-      if (S.user) { return loadProfile().then(function () { S.step = profComplete() ? 'home' : 'profile' }) }
+      if (S.prefillId) {
+        var c = DATA.filter(function (x) { return x.id === S.prefillId })[0];
+        if (c) { S.q = c.name; S.results = [c]; S.searched = true; S.fromCard = true }
+      }
+      if (S.user) {
+        return loadProfile().then(function () {
+          return loadLink().then(function (c2) {
+            if (c2) S.myCard = c2;
+            if (S.fromCard && profComplete()) S.step = 'search';
+            else S.step = profComplete() ? 'home' : 'profile';
+          });
+        });
+      }
     }).catch(function () {}).then(render);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

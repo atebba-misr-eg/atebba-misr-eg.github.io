@@ -23,6 +23,9 @@ node tools/gen-pages.mjs --repo . --out . || die "توليد صفحات الكر
 # ٠ب) توحيد الهيد (أيقونات + og + بيانات WebSite) في كل الصفحات
 node tools/head-seo.mjs --write || die "توحيد الهيد فشل - مفيش نشر"
 
+# ٠ج) السايت ماب من مصدره الوحيد — gen-pages بيدمج بلوكات قديمة فيها كروت noindex
+node .github/scripts/sitemap.mjs || die "توليد السايت ماب فشل - مفيش نشر"
+
 # ١) فحص محلي إلزامي
 bash check.sh || die "الفحص المحلي فشل - مفيش نشر"
 

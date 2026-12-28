@@ -164,6 +164,9 @@ html[data-theme="night"] .cbranch{background:#12211f;border-color:rgba(127,215,1
 html[data-theme="night"] .cbranch-h{color:#7FD7BF}
 html[data-theme="night"] .cbr-area{color:#7FD7BF}
 html[data-theme="night"] .cbr-badge{background:#16302c;color:#7FD7BF}
+
+.cowner{display:block;margin:10px 0 0;padding:9px 10px;text-align:center;font-size:13px;font-weight:700;color:#0f766e;text-decoration:none;border:1px dashed #9ec9c2;border-radius:10px;background:#f2faf8}
+html[data-theme="night"] .cowner{color:#7FD7BF;border-color:#2c6f66;background:#0d2b27}
 </style>`;
 const ICONJ = JSON.parse(fs.readFileSync(path.join(REPO, 'tools/icons.json'), 'utf8'));
 function iconSvg(name) { let id = 'stethoscope'; for (const [k, re] of ICONJ.rules) { try { if (new RegExp(re).test(name || '')) { id = k; break; } } catch (e) {} } const body = (ICONJ.icons[id] || ICONJ.icons.stethoscope || '').replace(/href=(['"])i\//g, "href=$1" + SITE + "/i/"); return `<svg viewBox="0 0 24 24" style="${ICONJ.style}" aria-hidden="true">${body}</svg>`; }
@@ -337,6 +340,7 @@ ${nubTxt ? `<div class="cbio">${esc(nubTxt)}</div>` : ''}
 ${withDesc ? `<p class="cdesc">${esc(dText)}</p>` + (branches[0].hours ? `<p class="hrnote">المواعيد قابلة للتغيير، اتصل قبل ما تروح</p>` : '') : ''}
 ${body}
 <div class="cfoot"><button class="cshare" type="button" data-share="${esc(url)}">${ICSHARE} مشاركة الكارت</button><span>${confTxt ? 'آخر تأكيد: ' + confTxt : ''}</span></div>
+<a class="cowner" href="${SITE}/doctor/#p=${esc(id)}">ده كارتّي — حدّث بياناتك</a>
 </div>
 <a class="more2" href="${SITE}/?spa=1#p=${esc(id)}">افتح الكارت كامل على ميعادك ‹</a>
 <div class="qwrap"><div class="qrw"><div class="qrimg">${qrSvgFor(url,180)}</div><div class="qrt"><h3>كارت للمشاركة والطباعة</h3><p>ده كارت ${esc(name)} على ميعادك، فيه العنوان والمواعيد والرقم:</p></div></div><div class="qlink" dir="ltr">${esc(url)}</div><a class="qprint" href="${SITE}/print.html?p=${esc(id)}">نسخة نضيفة للطباعة ‹</a></div>
