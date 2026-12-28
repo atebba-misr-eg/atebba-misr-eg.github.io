@@ -23,7 +23,9 @@ node tools/gen-pages.mjs --repo . --out . || die "توليد صفحات الكر
 # ٠ب) توحيد الهيد (أيقونات + og + بيانات WebSite) في كل الصفحات
 node tools/head-seo.mjs --write || die "توحيد الهيد فشل - مفيش نشر"
 
-# ٠ج) السايت ماب من مصدره الوحيد — gen-pages بيدمج بلوكات قديمة فيها كروت noindex
+# ٠ج) نفس خطوات الـworkflow (indexability ثم سايت ماب) — gen-pages بيدمج بلوكات قديمة فيها كروت noindex،
+#     ولو سبناها كده الفحص بيفشل والـworkflow بيبعت كوميت تاني بيعمل تعارض في البوش
+node .github/scripts/indexability.mjs || die "تحديد الفهرس فشل - مفيش نشر"
 node .github/scripts/sitemap.mjs || die "توليد السايت ماب فشل - مفيش نشر"
 
 # ١) فحص محلي إلزامي
@@ -43,12 +45,36 @@ fi
 push_with_token || die "البوش فشل (صلاحية التوكن؟)"
 
 # ٤) استنى Pages يخلص: النسخة الجديدة + عدد صفوف data.csv الحي يطابق المحلي (Pages بيبني على مراحل)
-WANT=$(grep -o 'app\.js?v=[a-z0-9]*' index.html | head -1 | cut -d= -f2)
+# رقم نسخة الهوم الحقيقي (أول ?v= في index.html). لو فاضي: مفيش نشر، عشان ما نطابقش نصين فاضيين ونقول نجاح بدري.
+WANT=$(grep -o '?v=[a-z0-9]\{6,\}' index.html | head -1 | cut -d= -f2)
+[ -n "$WANT" ] || die "مش لاقي رقم نسخة في index.html — مش هقدر أتأكد إن Pages بنى النسخة الجديدة"
+HEAD_SHA=$(git rev-parse HEAD)
 ROWS=$(( $(grep -c '' data.csv) - 1 ))
+say "بنستنى Pages يبني $HEAD_SHA (نسخة $WANT)"
+
+# ٤أ) تأكيد البناء من GitHub نفسه (مش متأثر بكاش الموقع). لو التوكن مش مسموح له بـPages، بنكمّل على فحص اللايف.
+API_OK=0
+for i in $(seq 1 12); do
+  B=$(curl -sS -H "Authorization: Bearer $(cat "$TOKEN_FILE")" -H 'Accept: application/vnd.github+json' \
+      "https://api.github.com/repos/$REPO/pages/builds/latest?cb=$RANDOM" 2>/dev/null || true)
+  BST=$(printf '%s' "$B" | grep -o '"status"[[:space:]]*:[[:space:]]*"[a-z]*"' | head -1 | cut -d'"' -f4)
+  BCM=$(printf '%s' "$B" | grep -o '"commit"[[:space:]]*:[[:space:]]*"[a-f0-9]*"' | head -1 | cut -d'"' -f4)
+  case "$BST" in
+    built) if [ "${BCM:-}" = "$HEAD_SHA" ]; then API_OK=1; say "GitHub: البناء خلص لـ$HEAD_SHA"; break
+           else say "GitHub: آخر بناء لسه على ${BCM:-?} — بستنى"; fi ;;
+    errored|errored_manually) die "بناء Pages فشل على GitHub (status=$BST) — راجع Actions" ;;
+    building|queued|"") : ;;
+    *) say "GitHub build status: $BST" ;;
+  esac
+  sleep 5
+done
+[ "$API_OK" = 1 ] || say "تحذير: مقدرتش أأكد البناء من GitHub API (توكن من غير صلاحية Pages؟) — هعتمد على فحص اللايف"
+
+# ٤ب) تأكيد اللايف: النسخة الجديدة + عدد صفوف data.csv (كاش الصفحات ١٠ دقايق، فاللوب ١٠ دقايق)
 BUILT=0
 for i in $(seq 1 60); do
-  LIVE=$(curl -fsS "https://atebba-misr-eg.github.io/?cb=$RANDOM" | grep -o 'app\.js?v=[a-z0-9]*' | head -1 | cut -d= -f2)
-  LROWS=$(( $(curl -fsS "https://atebba-misr-eg.github.io/data.csv?cb=$RANDOM" | grep -c '') - 1 ))
+  LIVE=$(curl -fsS "https://atebba-misr-eg.github.io/?cb=$RANDOM$i" | grep -o '?v=[a-z0-9]\{6,\}' | head -1 | cut -d= -f2)
+  LROWS=$(( $(curl -fsS "https://atebba-misr-eg.github.io/data.csv?cb=$RANDOM$i" | grep -c '') - 1 ))
   if [ "${LIVE:-}" = "$WANT" ] && [ "$LROWS" = "$ROWS" ]; then BUILT=1; break; fi
   sleep 10
 done
